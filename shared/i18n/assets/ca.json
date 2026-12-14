@@ -14,6 +14,7 @@
       "userNameDisplay": "Mostra el nom d'usuari",
       "userIconDisplay": "Mostra la foto de perfil",
       "superChatBarDisplay": "Mostra la barra de Super Chat",
+      "pollsAndPinnedMessagesDisplay": "Mostra les enquestes i els missatges fixats",
       "backgroundColor": "Color de fons",
       "fontColor": "Color del text",
       "fontFamily": "Tipus de lletra",

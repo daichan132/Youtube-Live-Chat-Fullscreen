@@ -44,6 +44,7 @@ describe('migrateV6ToV7', () => {
         showUserName: false,
         showUserIcon: true,
         showSuperChatBar: false,
+        showPollsAndPinnedMessages: true,
       },
       display: {
         idleVisibility: 'auto-hide',

@@ -33,6 +33,7 @@ export type ChatAppearance = {
   showUserName: boolean
   showUserIcon: boolean
   showSuperChatBar: boolean
+  showPollsAndPinnedMessages: boolean
 }
 
 export type ChatDisplay = {

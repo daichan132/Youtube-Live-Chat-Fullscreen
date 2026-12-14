@@ -14,6 +14,7 @@
       "userNameDisplay": "แสดงชื่อผู้ใช้",
       "userIconDisplay": "แสดงรูปโปรไฟล์",
       "superChatBarDisplay": "แสดงแถบ Super Chat",
+      "pollsAndPinnedMessagesDisplay": "แสดงแบบสำรวจและข้อความที่ปักหมุด",
       "backgroundColor": "สีพื้นหลัง",
       "fontColor": "สีข้อความ",
       "fontFamily": "แบบอักษร",

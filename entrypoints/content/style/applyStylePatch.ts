@@ -1,5 +1,5 @@
 import type { ChatProfile, RGBA } from '@/shared/settings/model'
-import { IFRAME_CHAT_BODY_CLASS } from '../features/YTDLiveChatIframe/constants/styleContract'
+import { IFRAME_CHAT_BODY_CLASS, IFRAME_HIDE_POLLS_AND_PINS_CLASS } from '../features/YTDLiveChatIframe/constants/styleContract'
 import { YLC_FONT_COLOR_PROPERTIES } from '../hooks/ylcStyleChange/ylcStyleConstants'
 import { type ChatStyleEnvironment, type ChatStylePatch, compileStylePatch } from './compileStylePatch'
 import { ensureFontLoaded } from './fontLoader'
@@ -100,6 +100,7 @@ export const applyChatProfileToDocument = (document: Document, profile: ChatProf
         ? (environment.membershipDefaultColor ?? readYouTubeMembershipDefaultColor(document))
         : null,
   })
+  document.body?.classList.toggle(IFRAME_HIDE_POLLS_AND_PINS_CLASS, !profile.appearance.showPollsAndPinnedMessages)
   applyStylePatch(document, patch)
   return patch
 }

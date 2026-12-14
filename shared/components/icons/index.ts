@@ -26,6 +26,7 @@ export {
   TbMoon,
   TbPaint,
   TbPalette,
+  TbPin,
   TbPlus,
   TbReset,
   TbSettings2,

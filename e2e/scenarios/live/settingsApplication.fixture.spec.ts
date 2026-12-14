@@ -142,3 +142,65 @@ test(
     await expect(nativeChat.locator('[data-ylc-preview-message]')).toHaveCSS('margin-top', '0px')
   },
 )
+
+test('hides polls and pins only in the overlay and restores the native cards on exit', { tag: '@fixture' }, async ({
+  page,
+  extension,
+}, testInfo) => {
+  await patchOverlayStore(extension, { profile: { display: { idleVisibility: 'always-visible', contentMode: 'full-chat' } } })
+  const scenario = new YouTubeScenario(page)
+  const overlay = new ExtensionOverlay(page)
+  await scenario.load(state)
+  await scenario.enterFullscreen()
+  await overlay.expectChatLoaded({ timeout: 12000 })
+  const chat = page.frameLocator('iframe[data-ylc-chat]')
+  await chat.locator('yt-live-chat-renderer').first().evaluate(renderer => {
+    renderer.insertAdjacentHTML('afterbegin', `
+      <yt-live-chat-banner-renderer data-card="pin"><div id="contents">
+        <yt-live-chat-text-message-renderer in-collapsed-banner>Pinned</yt-live-chat-text-message-renderer>
+      </div></yt-live-chat-banner-renderer>
+      <yt-live-chat-action-panel-renderer data-card="poll"><yt-live-chat-poll-renderer>Poll</yt-live-chat-poll-renderer></yt-live-chat-action-panel-renderer>
+      <yt-live-chat-banner-renderer data-card="notice">Notice</yt-live-chat-banner-renderer>
+      <yt-live-chat-action-panel-renderer data-card="other">Other action</yt-live-chat-action-panel-renderer>
+      <yt-live-chat-text-message-renderer data-card="message">Message</yt-live-chat-text-message-renderer>
+    `)
+  })
+  const pin = chat.locator('[data-card="pin"]')
+  const poll = chat.locator('[data-card="poll"]')
+  await expect(pin).toBeVisible()
+  await expect(poll).toBeVisible()
+  await overlay.openSettings()
+  const settings = overlay.settingsFrame()
+  const toggle = settings.getByRole('switch', { name: 'Show Polls and Pinned Messages', exact: true })
+  await expect(toggle).toBeChecked()
+  await toggle.uncheck()
+  await expect(pin).toHaveCSS('display', 'none')
+  await expect(poll).toHaveCSS('display', 'none')
+  await pin.locator('yt-live-chat-text-message-renderer').evaluate(node => node.removeAttribute('in-collapsed-banner'))
+  await poll.evaluate(node => {
+    node.insertAdjacentHTML('afterend', `<yt-live-chat-banner-renderer data-card="results">
+      <yt-live-chat-banner-poll-renderer>Results</yt-live-chat-banner-poll-renderer>
+    </yt-live-chat-banner-renderer>`)
+  })
+  const results = chat.locator('[data-card="results"]')
+  await expect(results).toHaveCSS('display', 'none')
+  await expect(pin).toHaveCSS('display', 'none')
+  for (const card of ['notice', 'other', 'message']) await expect(chat.locator(`[data-card="${card}"]`)).toBeVisible()
+  await page.screenshot({ path: testInfo.outputPath('chat-elements.png') })
+  await settings.getByRole('button', { name: 'Undo style change', exact: true }).click()
+  for (const card of [pin, poll, results]) await expect(card).toBeVisible()
+  await settings.getByRole('button', { name: 'Redo style change', exact: true }).click()
+  await expect.poll(async () => {
+    const stored = await extension.storage.get([APPEARANCE_STORAGE_KEY])
+    return (stored[APPEARANCE_STORAGE_KEY] as { value: { profile: ChatProfile } }).value.profile.appearance.showPollsAndPinnedMessages
+  }).toBe(false)
+  await settings.getByRole('button', { name: 'Close', exact: true }).click()
+  await overlay.openSettings()
+  await expect(toggle).not.toBeChecked()
+  await settings.getByRole('button', { name: 'Close', exact: true }).click()
+  for (const card of [pin, poll, results]) await expect(card).toHaveCSS('display', 'none')
+  await scenario.exitFullscreen()
+  await overlay.expectChatDetached({ timeout: 12000 })
+  const native = page.frameLocator('iframe#chatframe')
+  for (const card of ['pin', 'poll', 'results']) await expect(native.locator(`[data-card="${card}"]`)).toBeVisible()
+})

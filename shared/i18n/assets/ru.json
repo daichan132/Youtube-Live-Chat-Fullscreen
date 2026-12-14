@@ -14,6 +14,7 @@
       "userNameDisplay": "Показывать имена пользователей",
       "userIconDisplay": "Показывать аватары",
       "superChatBarDisplay": "Показывать панель Super Chat",
+      "pollsAndPinnedMessagesDisplay": "Показывать опросы и закреплённые сообщения",
       "backgroundColor": "Цвет фона",
       "fontColor": "Цвет текста",
       "fontFamily": "Шрифт",

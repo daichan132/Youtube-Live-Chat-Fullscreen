@@ -47,8 +47,13 @@ afterEach(() => {
 })
 
 describe('iframe styles contract', () => {
-  it('keeps direct display none limited to the native close control', () => {
-    expect(directDisplayNoneSelectors()).toEqual(['body.custom-yt-app-live-chat-extension yt-live-chat-header-renderer > #close-button'])
+  it('limits direct hiding to the native close control and opted-out polls and pins', () => {
+    const hidden = 'body.custom-yt-app-live-chat-extension.ylc-hide-polls-and-pins'
+    expect(directDisplayNoneSelectors()).toEqual([
+      'body.custom-yt-app-live-chat-extension yt-live-chat-header-renderer > #close-button',
+      `${hidden} yt-live-chat-banner-renderer:has(yt-live-chat-text-message-renderer, yt-live-chat-banner-poll-renderer), ` +
+        `${hidden} yt-live-chat-action-panel-renderer:has(yt-live-chat-poll-renderer)`,
+    ])
   })
 
   it('keeps the transparent iframe body covering the viewport', () => {

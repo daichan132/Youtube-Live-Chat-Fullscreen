@@ -14,6 +14,7 @@
       "userNameDisplay": "顯示使用者名稱",
       "userIconDisplay": "顯示使用者頭像",
       "superChatBarDisplay": "顯示 Super Chat 欄",
+      "pollsAndPinnedMessagesDisplay": "顯示投票和置頂訊息",
       "backgroundColor": "背景顏色",
       "fontColor": "字型顏色",
       "fontFamily": "字型",
