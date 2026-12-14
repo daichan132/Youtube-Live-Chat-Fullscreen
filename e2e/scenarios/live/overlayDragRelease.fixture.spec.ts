@@ -87,6 +87,7 @@ const cases: Array<{
   via?: Point
   focusComposer?: boolean
   stopHostPointerUp?: boolean
+  expectRightEdge?: boolean
   releaseOverChat?: boolean
   loseCaptureDuringDrag?: boolean
 }> = [
@@ -99,7 +100,7 @@ const cases: Array<{
   {
     name: 'capture being released before dropping over the chat iframe',
     layout: { x: 100, y: 80, width: 400, height: 300 },
-    delta: { x: -40, y: -100 },
+    endpoint: { x: 250, y: 280 },
     releaseOverChat: true,
     loseCaptureDuringDrag: true,
   },
@@ -107,14 +108,21 @@ const cases: Array<{
   {
     name: 'a release over the initial and clamped chat iframe area',
     layout: { x: 100, y: 80, width: 400, height: 300 },
-    delta: { x: -40, y: -100 },
+    endpoint: { x: 250, y: 280 },
     releaseOverChat: true,
+  },
+  {
+    name: 'dragging a standard chat to the right edge',
+    layout: { x: 100, y: 80, width: 400, height: 300 },
+    endpoint: { x: 1279, y: 400 },
+    expectRightEdge: true,
   },
   { name: 'the upper-left viewport clamp', layout: { x: 100, y: 80, width: 400, height: 300 }, endpoint: { x: 1, y: 1 } },
   {
     name: 'the lower-right clamp with maximum chat dimensions',
     layout: { x: 100, y: 50, width: 832, height: 648 },
-    endpoint: { x: 1278, y: 718 },
+    endpoint: { x: 1279, y: 719 },
+    expectRightEdge: true,
   },
   {
     name: 'returning from a clamped point before release',
@@ -132,7 +140,8 @@ const cases: Array<{
     name: 'a 320x240 player with the control rail overlapping the chat',
     layout: { x: 10, y: 10, width: 240, height: 180 },
     viewport: { width: 320, height: 240 },
-    endpoint: { x: 318, y: 238 },
+    endpoint: { x: 319, y: 239 },
+    expectRightEdge: true,
   },
   {
     name: 'a host player stopping pointerup propagation',
@@ -186,8 +195,8 @@ for (const probe of cases) {
     const delta = probe.delta ?? { x: 0, y: 0 }
     const endpoint = probe.endpoint ?? { x: start.x + delta.x, y: start.y + delta.y }
     const expected = {
-      x: Math.min(Math.max(initial.x + endpoint.x - start.x, 10), viewport.width - initial.width - 10),
-      y: Math.min(Math.max(initial.y + endpoint.y - start.y, 10), viewport.height - initial.height - 10),
+      x: probe.expectRightEdge ? viewport.width - initial.width : Math.min(Math.max(initial.x + endpoint.x - start.x, 0), viewport.width - initial.width),
+      y: Math.min(Math.max(initial.y + endpoint.y - start.y, 0), viewport.height - initial.height),
       width: initial.width,
       height: initial.height,
     }
@@ -232,6 +241,11 @@ for (const probe of cases) {
       pointerDown = false
       released = await overlay.getGeometry()
       await expectLayout(overlay, expected)
+      if (probe.expectRightEdge) {
+        const right = await page.locator('iframe[data-ylc-chat]').evaluate(iframe => iframe.getBoundingClientRect().right)
+        expect(right).toBe(viewport.width)
+        await page.screenshot({ path: testInfo.outputPath('right-edge.png') })
+      }
       await expect(page.locator('[data-ylc-drag-shield]')).toHaveCount(0)
       await page.waitForTimeout(700)
       await expectLayout(overlay, expected)
