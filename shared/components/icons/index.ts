@@ -16,6 +16,7 @@ export {
   TbDeviceDesktop,
   TbDownload,
   TbEye,
+  TbFilter,
   TbGripVertical,
   TbHeart,
   TbHeartDollar,

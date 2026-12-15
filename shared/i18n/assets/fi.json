@@ -15,6 +15,8 @@
       "userIconDisplay": "Näytä profiilikuva",
       "superChatBarDisplay": "Näytä Super Chat -palkki",
       "pollsAndPinnedMessagesDisplay": "Näytä kyselyt ja kiinnitetyt viestit",
+      "membersOnly": "Näytä vain jäsenten viestit",
+      "membersOnlyDescription": "Striimaajan ja valvojien viestit sekä Super Chatit näkyvät edelleen.",
       "backgroundColor": "Taustaväri",
       "fontColor": "Tekstin väri",
       "fontFamily": "Fonttiperhe",

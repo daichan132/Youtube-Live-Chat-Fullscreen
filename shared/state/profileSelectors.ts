@@ -19,6 +19,7 @@ export const effectiveAppearanceAtoms = {
   showUserIcon: atom(get => get(effectiveProfileAtom).appearance.showUserIcon),
   showSuperChatBar: atom(get => get(effectiveProfileAtom).appearance.showSuperChatBar),
   showPollsAndPinnedMessages: atom(get => get(effectiveProfileAtom).appearance.showPollsAndPinnedMessages),
+  hideRegularMessages: atom(get => get(effectiveProfileAtom).appearance.hideRegularMessages),
 }
 
 export const effectiveDisplayAtoms = {

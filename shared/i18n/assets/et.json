@@ -15,6 +15,8 @@
       "userIconDisplay": "Näita profiilipilti",
       "superChatBarDisplay": "Näita Super Chati riba",
       "pollsAndPinnedMessagesDisplay": "Kuva küsitlused ja kinnitatud sõnumid",
+      "membersOnly": "Kuva ainult liikmete sõnumid",
+      "membersOnlyDescription": "Striimija ja moderaatorite sõnumid ning Super Chatid jäävad nähtavaks.",
       "backgroundColor": "Taustavärv",
       "fontColor": "Teksti värv",
       "fontFamily": "Kirjatüüp",

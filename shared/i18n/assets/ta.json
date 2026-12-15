@@ -15,6 +15,8 @@
       "userIconDisplay": "சுயவிவரப் படத்தைக் காட்டு",
       "superChatBarDisplay": "Super Chat பட்டியைக் காட்டு",
       "pollsAndPinnedMessagesDisplay": "வாக்கெடுப்புகளையும் பின் செய்த மெசேஜ்களையும் காட்டு",
+      "membersOnly": "உறுப்பினர்களின் செய்திகளை மட்டும் காட்டு",
+      "membersOnlyDescription": "ஸ்ட்ரீமர் மற்றும் மதிப்பீட்டாளர்களின் செய்திகளும் Super Chatகளும் தொடர்ந்து காட்டப்படும்.",
       "backgroundColor": "பின்னணி நிறம்",
       "fontColor": "எழுத்துரு நிறம்",
       "fontFamily": "எழுத்துரு குடும்பம்",

@@ -15,6 +15,8 @@
       "userIconDisplay": "显示用户头像",
       "superChatBarDisplay": "显示 Super Chat 栏",
       "pollsAndPinnedMessagesDisplay": "显示投票和置顶消息",
+      "membersOnly": "仅显示会员消息",
+      "membersOnlyDescription": "主播和管理员的消息以及超级留言仍会显示。",
       "backgroundColor": "背景色",
       "fontColor": "字体颜色",
       "fontFamily": "字体",

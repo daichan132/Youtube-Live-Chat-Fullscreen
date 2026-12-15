@@ -15,6 +15,8 @@
       "userIconDisplay": "إظهار صور الملفات الشخصية",
       "superChatBarDisplay": "إظهار شريط Super Chat",
       "pollsAndPinnedMessagesDisplay": "عرض استطلاعات الرأي والرسائل المثبّتة",
+      "membersOnly": "عرض رسائل الأعضاء فقط",
+      "membersOnlyDescription": "تظل رسائل صاحب البث والمشرفين ورسائل Super Chat ظاهرة.",
       "backgroundColor": "لون الخلفية",
       "fontColor": "لون النص",
       "fontFamily": "الخط",

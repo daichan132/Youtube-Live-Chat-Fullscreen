@@ -21,6 +21,8 @@
       "userIconDisplay": "Show Profile Pictures",
       "superChatBarDisplay": "Show Super Chat Bar",
       "pollsAndPinnedMessagesDisplay": "Show Polls and Pinned Messages",
+      "membersOnly": "Show Members' Messages Only",
+      "membersOnlyDescription": "Messages from the streamer and moderators, along with Super Chats, stay visible.",
       "backgroundColor": "Background Colour",
       "fontColor": "Text Colour",
       "fontFamily": "Font",

@@ -15,6 +15,8 @@
       "userIconDisplay": "প্রোফাইল ছবি দেখান",
       "superChatBarDisplay": "Super Chat বার দেখান",
       "pollsAndPinnedMessagesDisplay": "পোল ও পিন করা মেসেজ দেখান",
+      "membersOnly": "শুধু সদস্যদের বার্তা দেখান",
+      "membersOnlyDescription": "স্ট্রিমার ও মডারেটরদের বার্তা এবং Super Chat দেখা যাবে।",
       "backgroundColor": "পটভূমির রঙ",
       "fontColor": "ফন্টের রঙ",
       "fontFamily": "ফন্ট ফ্যামিলি",

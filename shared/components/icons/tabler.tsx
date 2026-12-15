@@ -18,6 +18,12 @@ const Tabler = ({ size = 24, children, ...props }: IconProps & { children: React
   </svg>
 )
 
+export const TbFilter = (props: IconProps) => (
+  <Tabler {...props}>
+    <path d='M3 4h18v3l-7 7v5l-4 2v-7L3 7z' />
+  </Tabler>
+)
+
 export const TbClock = (props: IconProps) => (
   <Tabler {...props}>
     <path d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0' />

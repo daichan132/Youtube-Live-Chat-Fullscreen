@@ -15,6 +15,8 @@
       "userIconDisplay": "הצגת תמונות פרופיל",
       "superChatBarDisplay": "הצגת סרגל Super Chat",
       "pollsAndPinnedMessagesDisplay": "הצגת סקרים והודעות מוצמדות",
+      "membersOnly": "הצגת הודעות של חברי מועדון בלבד",
+      "membersOnlyDescription": "הודעות המשדר והמנהלים וכן הודעות Super Chat ימשיכו להופיע.",
       "backgroundColor": "צבע רקע",
       "fontColor": "צבע טקסט",
       "fontFamily": "גופן",

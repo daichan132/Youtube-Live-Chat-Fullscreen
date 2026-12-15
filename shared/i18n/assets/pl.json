@@ -15,6 +15,8 @@
       "userIconDisplay": "Pokaż zdjęcia profilowe",
       "superChatBarDisplay": "Pokaż pasek Super Chat",
       "pollsAndPinnedMessagesDisplay": "Pokaż ankiety i przypięte wiadomości",
+      "membersOnly": "Pokazuj tylko wiadomości wspierających",
+      "membersOnlyDescription": "Wiadomości prowadzącego i moderatorów oraz wiadomości Superczatu pozostaną widoczne.",
       "backgroundColor": "Kolor tła",
       "fontColor": "Kolor tekstu",
       "fontFamily": "Krój czcionki",
