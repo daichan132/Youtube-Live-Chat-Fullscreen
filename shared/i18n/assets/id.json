@@ -15,6 +15,7 @@
       "userIconDisplay": "Tampilkan foto profil",
       "superChatBarDisplay": "Tampilkan bilah Super Chat",
       "pollsAndPinnedMessagesDisplay": "Tampilkan polling dan pesan yang disematkan",
+      "membersOnly": "Hanya tampilkan pesan anggota",
       "backgroundColor": "Warna latar belakang",
       "fontColor": "Warna teks",
       "fontFamily": "Font",

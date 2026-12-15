@@ -74,6 +74,9 @@ describe('settings equality', () => {
       showPollsAndPinnedMessages: profile => {
         profile.appearance.showPollsAndPinnedMessages = !profile.appearance.showPollsAndPinnedMessages
       },
+      hideRegularMessages: profile => {
+        profile.appearance.hideRegularMessages = !profile.appearance.hideRegularMessages
+      },
       idleVisibility: profile => {
         profile.display.idleVisibility = 'auto-hide'
       },

@@ -13,6 +13,7 @@ import {
   IFRAME_CHAT_ONLY_TRANSITION_CLASS,
   IFRAME_CHAT_SCROLL_FOLLOWING_CLASS,
   IFRAME_HIDE_POLLS_AND_PINS_CLASS,
+  IFRAME_HIDE_REGULAR_MESSAGES_CLASS,
   IFRAME_STYLE_MARKER_ATTR,
 } from '../constants/styleContract'
 import { createIframeAttachment, createManagedLiveIframe, type IframeAttachment } from './iframeAttachment'
@@ -255,6 +256,7 @@ describe('iframeAttachment', () => {
     doc.body.classList.add(
       IFRAME_CHAT_BODY_CLASS,
       IFRAME_HIDE_POLLS_AND_PINS_CLASS,
+      IFRAME_HIDE_REGULAR_MESSAGES_CLASS,
       IFRAME_CHAT_SCROLL_FOLLOWING_CLASS,
       IFRAME_CHAT_ONLY_CLASS,
       IFRAME_CHAT_ONLY_MODE_CLASS,
@@ -287,6 +289,7 @@ describe('iframeAttachment', () => {
     expect(iframe.getAttribute('allowtransparency')).toBe('native-value')
     expect(doc.body.classList.contains(IFRAME_CHAT_BODY_CLASS)).toBe(false)
     expect(doc.body.classList.contains(IFRAME_HIDE_POLLS_AND_PINS_CLASS)).toBe(false)
+    expect(doc.body.classList.contains(IFRAME_HIDE_REGULAR_MESSAGES_CLASS)).toBe(false)
     expect(doc.body.classList.contains(IFRAME_CHAT_ONLY_CLASS)).toBe(false)
     expect(doc.body.classList.contains(IFRAME_CHAT_SCROLL_FOLLOWING_CLASS)).toBe(false)
     expect(doc.body.classList.contains(IFRAME_CHAT_ONLY_MODE_CLASS)).toBe(false)

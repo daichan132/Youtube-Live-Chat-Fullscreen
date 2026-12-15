@@ -15,6 +15,7 @@
       "userIconDisplay": "Näita profiilipilti",
       "superChatBarDisplay": "Näita Super Chati riba",
       "pollsAndPinnedMessagesDisplay": "Kuva küsitlused ja kinnitatud sõnumid",
+      "membersOnly": "Kuva ainult liikmete sõnumid",
       "backgroundColor": "Taustavärv",
       "fontColor": "Teksti värv",
       "fontFamily": "Kirjatüüp",

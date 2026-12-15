@@ -38,6 +38,7 @@ const appearanceFields = [
   'showUserIcon',
   'showSuperChatBar',
   'showPollsAndPinnedMessages',
+  'hideRegularMessages',
 ]
 const owns = (value, key) => Object.hasOwn(value, key)
 const invalid = label => {
@@ -87,7 +88,7 @@ const validateProfile = profile => {
     for (const [key, { min, max }] of Object.entries(APPEARANCE_NUMBER_LIMITS)) {
       if (owns(appearance, key)) finite(appearance[key], min, max, `profile.appearance.${key}`)
     }
-    for (const key of ['showUserName', 'showUserIcon', 'showSuperChatBar', 'showPollsAndPinnedMessages']) {
+    for (const key of ['showUserName', 'showUserIcon', 'showSuperChatBar', 'showPollsAndPinnedMessages', 'hideRegularMessages']) {
       if (owns(appearance, key)) boolean(appearance[key], `profile.appearance.${key}`)
     }
   }

@@ -15,6 +15,7 @@
       "userIconDisplay": "Exibir fotos de perfil",
       "superChatBarDisplay": "Exibir barra do Super Chat",
       "pollsAndPinnedMessagesDisplay": "Mostrar enquetes e mensagens fixadas",
+      "membersOnly": "Mostrar apenas mensagens de membros",
       "backgroundColor": "Cor de fundo",
       "fontColor": "Cor do texto",
       "fontFamily": "Fonte",

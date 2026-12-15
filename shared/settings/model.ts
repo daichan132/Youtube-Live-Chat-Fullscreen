@@ -34,6 +34,7 @@ export type ChatAppearance = {
   showUserIcon: boolean
   showSuperChatBar: boolean
   showPollsAndPinnedMessages: boolean
+  hideRegularMessages: boolean
 }
 
 export type ChatDisplay = {

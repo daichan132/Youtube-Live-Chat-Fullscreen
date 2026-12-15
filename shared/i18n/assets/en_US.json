@@ -21,6 +21,7 @@
       "userIconDisplay": "Show Profile Pictures",
       "superChatBarDisplay": "Show Super Chat Bar",
       "pollsAndPinnedMessagesDisplay": "Show Polls and Pinned Messages",
+      "membersOnly": "Show Members' Messages Only",
       "backgroundColor": "Background Color",
       "fontColor": "Text Color",
       "fontFamily": "Font",

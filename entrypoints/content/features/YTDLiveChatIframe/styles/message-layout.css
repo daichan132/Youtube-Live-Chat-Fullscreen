@@ -59,3 +59,15 @@ body.custom-yt-app-live-chat-extension yt-live-chat-text-message-renderer #messa
 body.custom-yt-app-live-chat-extension yt-live-chat-text-message-renderer #author-name {
   text-shadow: var(--extension-yt-live-text-shadow, none);
 }
+
+body.custom-yt-app-live-chat-extension.ylc-hide-regular-messages
+  yt-live-chat-item-list-renderer
+  #items
+  > yt-live-chat-text-message-renderer:not(
+    [author-type="member"],
+    [author-type="owner"],
+    [author-type="moderator"],
+    [data-ylc-own-message]
+  ) {
+  display: none !important;
+}

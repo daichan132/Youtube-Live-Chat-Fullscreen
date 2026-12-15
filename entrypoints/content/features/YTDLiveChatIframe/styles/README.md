@@ -46,7 +46,7 @@ Restricted participation has an additional native `#container` surface inside it
 - Keep the import order stable unless a computed-style comparison proves that changing the cascade is safe.
 - Do not use CSS `@import`; the final string is installed in the iframe document and must be self-contained.
 - Do not add cascade layers without measuring them against YouTube's unlayered author styles.
-- Limit direct `display: none` to YouTube's native close control and the specific poll and pinned cards the user has chosen to hide. Hiding an iframe or its ancestor this way can throttle chat updates.
+- Limit direct `display: none` to YouTube's native close control and the specific poll cards, pinned cards and regular viewer messages the user has chosen to hide. Hiding an iframe or its ancestor this way can throttle chat updates.
 - Blur is applied as `backdrop-filter`, never as `filter` on the iframe host, which would blur the chat text itself. `compileStylePatch` writes the configured value to the iframe body and publishes it as `--extension-yt-live-backdrop-filter` on the document element; `tokens.css` declares the variable's `none` default and menus, composer, and monetization surfaces reuse it for their own backdrops.
 - Put `-webkit-backdrop-filter` before `backdrop-filter`. The CSS optimizer can merge the two into the last declaration; leaving only the prefixed property prevents blur in Chromium. The browser fixture checks the built styles on the affected surfaces, and the visual test checks painted reaction blur.
 - Keep the expanded chat header above the ticker and its overflow visible because YouTube mounts the chat mode dropdown inside a transformed header stacking context. Clip the header only in `chat-only-display`.

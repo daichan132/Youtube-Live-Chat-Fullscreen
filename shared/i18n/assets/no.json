@@ -15,6 +15,7 @@
       "userIconDisplay": "Vis profilbilde",
       "superChatBarDisplay": "Vis Super Chat-linjen",
       "pollsAndPinnedMessagesDisplay": "Vis avstemninger og festede meldinger",
+      "membersOnly": "Vis bare meldinger fra medlemmer",
       "backgroundColor": "Bakgrunnsfarge",
       "fontColor": "Tekstfarge",
       "fontFamily": "Skrifttype",

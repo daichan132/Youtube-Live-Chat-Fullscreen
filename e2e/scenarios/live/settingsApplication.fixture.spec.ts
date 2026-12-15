@@ -204,3 +204,77 @@ test('hides polls and pins only in the overlay and restores the native cards on 
   const native = page.frameLocator('iframe#chatframe')
   for (const card of ['pin', 'poll', 'results']) await expect(native.locator(`[data-card="${card}"]`)).toBeVisible()
 })
+
+test('filters regular viewer rows only in fullscreen, including new arrivals', { tag: '@fixture' }, async ({ page, extension }) => {
+  await patchOverlayStore(extension, { profile: { display: { idleVisibility: 'always-visible', contentMode: 'full-chat' } } })
+  const scenario = new YouTubeScenario(page)
+  const overlay = new ExtensionOverlay(page)
+  await scenario.load(state)
+  await scenario.enterFullscreen()
+  await overlay.expectChatLoaded({ timeout: 12000 })
+  const chat = page.frameLocator('iframe[data-ylc-chat]')
+  await chat
+    .locator('yt-live-chat-renderer')
+    .first()
+    .evaluate(renderer => {
+      renderer.insertAdjacentHTML(
+        'afterbegin',
+        `
+      <yt-live-chat-message-input-renderer><yt-live-chat-author-chip><span id="author-name">@me</span></yt-live-chat-author-chip></yt-live-chat-message-input-renderer>
+      <yt-live-chat-item-list-renderer><div id="items" data-filter-list>
+        <yt-live-chat-text-message-renderer data-regular>Viewer</yt-live-chat-text-message-renderer>
+        <yt-live-chat-text-message-renderer data-own><yt-live-chat-author-chip><span id="author-name">@me</span></yt-live-chat-author-chip>My message</yt-live-chat-text-message-renderer>
+        <yt-live-chat-text-message-renderer author-type="owner">Owner</yt-live-chat-text-message-renderer>
+        <yt-live-chat-text-message-renderer author-type="moderator">Moderator</yt-live-chat-text-message-renderer>
+        <yt-live-chat-paid-message-renderer>Paid</yt-live-chat-paid-message-renderer>
+        <yt-live-chat-membership-item-renderer>Joined</yt-live-chat-membership-item-renderer>
+      </div></yt-live-chat-item-list-renderer>
+      <yt-live-chat-banner-renderer><yt-live-chat-text-message-renderer data-pin>Pinned</yt-live-chat-text-message-renderer></yt-live-chat-banner-renderer>
+    `,
+      )
+    })
+  const viewer = chat.locator('[data-regular]')
+  await expect(viewer).toBeVisible()
+  await overlay.openSettings()
+  const settings = overlay.settingsFrame()
+  const toggle = settings.getByRole('switch', { name: "Show Members' Messages Only", exact: true })
+  await expect(toggle).not.toBeChecked()
+  await toggle.check()
+  await expect(toggle).toBeChecked()
+  await expect(viewer).toBeVisible()
+  const own = chat.locator('[data-own]')
+  await chat
+    .locator('[data-filter-list]')
+    .evaluate(list =>
+      list.insertAdjacentHTML(
+        'beforeend',
+        '<yt-live-chat-text-message-renderer data-member author-type="member">Member</yt-live-chat-text-message-renderer>',
+      ),
+    )
+  await expect(viewer).toHaveCSS('display', 'none')
+  await chat
+    .locator('[data-filter-list]')
+    .evaluate(list =>
+      list.insertAdjacentHTML('beforeend', '<yt-live-chat-text-message-renderer data-new>New</yt-live-chat-text-message-renderer>'),
+    )
+  await expect(chat.locator('[data-new]')).toHaveCSS('display', 'none')
+  await expect(chat.locator('[data-filter-list] > :visible')).toHaveCount(6)
+  await expect(own).toBeVisible()
+  await chat.locator('[data-member]').evaluate(row => row.remove())
+  await expect(viewer).toHaveCSS('display', 'none')
+  await expect(chat.locator('[data-pin]')).toBeVisible()
+  await toggle.uncheck()
+  await expect(viewer).toBeVisible()
+  await expect(chat.locator('[data-new]')).toBeVisible()
+  await toggle.check()
+  await expect(viewer).toHaveCSS('display', 'none')
+  await settings.getByRole('button', { name: 'Close', exact: true }).click()
+  await scenario.exitFullscreen()
+  await overlay.expectChatDetached({ timeout: 12000 })
+  await expect(page.frameLocator('iframe#chatframe').locator('[data-regular]')).toBeVisible()
+  await expect(page.frameLocator('iframe#chatframe').locator('[data-own]')).not.toHaveAttribute('data-ylc-own-message', '')
+  await scenario.enterFullscreen()
+  await overlay.expectChatLoaded({ timeout: 12000 })
+  await expect(viewer).toHaveCSS('display', 'none')
+  await expect(own).toBeVisible()
+})

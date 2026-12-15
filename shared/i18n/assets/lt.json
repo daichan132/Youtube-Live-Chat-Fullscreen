@@ -15,6 +15,7 @@
       "userIconDisplay": "Rodyti profilio nuotrauką",
       "superChatBarDisplay": "Rodyti „Super Chat“ juostą",
       "pollsAndPinnedMessagesDisplay": "Rodyti apklausas ir prisegtus pranešimus",
+      "membersOnly": "Rodyti tik narių pranešimus",
       "backgroundColor": "Fono spalva",
       "fontColor": "Teksto spalva",
       "fontFamily": "Šriftas",
