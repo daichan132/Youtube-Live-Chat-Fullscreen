@@ -35,6 +35,8 @@ Each value uses `StoredEnvelope<T>`: `{ schemaVersion: 1, writerId: string, valu
 
 Separate domains prevent an unrelated stale field from riding along with an edit. Same-domain concurrent edits intentionally use last-write-wins. There is no field-level merge, compare-and-swap protocol, revision database or background coordinator.
 
+The appearance flag `showPollsAndPinnedMessages` defaults to true for existing installations and all built-in presets. Custom presets, undo history and version 2 backups carry it alongside the other chat element switches.
+
 ## Startup compatibility
 
 `repository.load()` delegates to a fail-closed, read-through compatibility lookup. Current domain keys take precedence over the previous global/chat envelopes, which take precedence over legacy Zustand and locale values. Defaults fill missing values. Text shadow is stored as a 0–100 strength; compatibility decoding maps the previous boolean false/true to 0/100 in profiles and custom presets. Startup does not rewrite those older values. Numeric edits and backup exports use the normalized strength.

@@ -26,6 +26,7 @@ export const BUILTIN_PRESETS = {
         showUserName: true,
         showUserIcon: true,
         showSuperChatBar: true,
+        showPollsAndPinnedMessages: true,
       },
       display: {
         idleVisibility: 'always-visible',
@@ -48,6 +49,7 @@ export const BUILTIN_PRESETS = {
         showUserName: false,
         showUserIcon: false,
         showSuperChatBar: false,
+        showPollsAndPinnedMessages: true,
       },
       display: {
         idleVisibility: 'always-visible',
@@ -70,6 +72,7 @@ export const BUILTIN_PRESETS = {
         showUserName: true,
         showUserIcon: true,
         showSuperChatBar: true,
+        showPollsAndPinnedMessages: true,
       },
       display: {
         idleVisibility: 'always-visible',
@@ -92,6 +95,7 @@ export const BUILTIN_PRESETS = {
         showUserName: false,
         showUserIcon: false,
         showSuperChatBar: false,
+        showPollsAndPinnedMessages: true,
       },
       display: {
         idleVisibility: 'always-visible',
@@ -114,6 +118,7 @@ export const BUILTIN_PRESETS = {
         showUserName: true,
         showUserIcon: false,
         showSuperChatBar: false,
+        showPollsAndPinnedMessages: true,
       },
       display: {
         idleVisibility: 'always-visible',
@@ -136,6 +141,7 @@ export const BUILTIN_PRESETS = {
         showUserName: true,
         showUserIcon: true,
         showSuperChatBar: true,
+        showPollsAndPinnedMessages: true,
       },
       display: {
         idleVisibility: 'always-visible',

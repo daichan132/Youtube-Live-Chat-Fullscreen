@@ -39,6 +39,7 @@ describe('settings backup', () => {
         showUserName: false,
         showUserIcon: false,
         showSuperChatBar: false,
+        showPollsAndPinnedMessages: false,
       },
       display: { idleVisibility: 'auto-hide', contentMode: 'messages-only' },
     } satisfies ChatProfile
@@ -64,6 +65,7 @@ describe('settings backup', () => {
 
     const json = JSON.parse(JSON.stringify(buildSettingsBackup(input, '2026-07-26T00:00:00.000Z')))
 
+    expect(normalizeSettingsBackup(json, current)?.chatSettings).toStrictEqual(chatSettings)
     expect(json).toStrictEqual({
       version: 2,
       exportedAt: '2026-07-26T00:00:00.000Z',
@@ -88,6 +90,7 @@ describe('settings backup', () => {
 
     expect(normalized?.globalSetting).toEqual({ ytdLiveChat: true, themeMode: 'dark' })
     expect(normalized?.chatSettings.profile.appearance.fontSize).toBe(22)
+    expect(normalized?.chatSettings.profile.appearance.showPollsAndPinnedMessages).toBe(true)
   })
 
   it('imports a version 1 backup through the v6 to v7 migration', () => {

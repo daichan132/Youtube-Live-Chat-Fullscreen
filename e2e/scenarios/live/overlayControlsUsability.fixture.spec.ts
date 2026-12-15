@@ -170,7 +170,7 @@ for (const action of ['Move up', 'Move down', 'Increase width', 'Increase height
       await page.mouse.click(point.x, point.y)
       const expected = {
         x: initial.x,
-        y: action === 'Move up' ? Math.max(10, initial.y - step * 10) : action === 'Move down' ? initial.y + step * 10 : initial.y,
+        y: action === 'Move up' ? Math.max(0, initial.y - step * 10) : action === 'Move down' ? initial.y + step * 10 : initial.y,
         width: initial.width + (action === 'Increase width' ? step * 10 : 0),
         height: initial.height + (action === 'Increase height' ? step * 10 : 0),
       }

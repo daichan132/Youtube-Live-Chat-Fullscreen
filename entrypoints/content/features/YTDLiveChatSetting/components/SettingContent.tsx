@@ -9,6 +9,7 @@ import {
   TbMessageCircle,
   TbPaint,
   TbPalette,
+  TbPin,
   TbReset,
   TbSpacingHorizontal,
   TbTextSize,
@@ -24,7 +25,8 @@ import { FontFamilyInput } from './YLCChangeItems/FontFamilyInput'
 import { YLCColorPicker } from './YLCChangeItems/YLCColorPicker'
 import { YLCNumberSlider } from './YLCChangeItems/YLCNumberSlider'
 
-type ToggleSettingKey = 'idleVisibility' | 'contentMode' | 'showUserName' | 'showUserIcon' | 'showSuperChatBar'
+type ChatElementKey = 'showUserName' | 'showUserIcon' | 'showSuperChatBar' | 'showPollsAndPinnedMessages'
+type ToggleSettingKey = 'idleVisibility' | 'contentMode' | ChatElementKey
 
 const SettingGroup = ({ legend, children }: { legend: string; children: ReactNode }) => (
   <fieldset className='ylc-setting-group'>
@@ -91,13 +93,7 @@ const ToggleSettingSwitch = ({ settingKey, label }: { settingKey: ToggleSettingK
   )
 }
 
-const DisplayToggleSettingSwitch = ({
-  settingKey,
-  label,
-}: {
-  settingKey: Extract<ToggleSettingKey, 'showUserName' | 'showUserIcon' | 'showSuperChatBar'>
-  label: string
-}) => {
+const DisplayToggleSettingSwitch = ({ settingKey, label }: { settingKey: ChatElementKey; label: string }) => {
   return <ToggleSettingSwitch settingKey={settingKey} label={label} />
 }
 
@@ -185,6 +181,9 @@ export const SettingContent = () => {
         </ToggleRow>
         <ToggleRow icon={TbCoin} title={t('content.setting.superChatBarDisplay')}>
           <DisplayToggleSettingSwitch settingKey='showSuperChatBar' label={t('content.setting.superChatBarDisplay')} />
+        </ToggleRow>
+        <ToggleRow icon={TbPin} title={t('content.setting.pollsAndPinnedMessagesDisplay')}>
+          <DisplayToggleSettingSwitch settingKey='showPollsAndPinnedMessages' label={t('content.setting.pollsAndPinnedMessagesDisplay')} />
         </ToggleRow>
       </SettingGroup>
     </>

@@ -128,6 +128,7 @@ export type TranslationKey =
   | 'content.setting.header.undo'
   | 'content.setting.header.undone'
   | 'content.setting.membershipNameColor'
+  | 'content.setting.pollsAndPinnedMessagesDisplay'
   | 'content.setting.resetToDefaultColor'
   | 'content.setting.space'
   | 'content.setting.superChatBarDisplay'

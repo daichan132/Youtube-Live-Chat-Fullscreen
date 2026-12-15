@@ -20,24 +20,29 @@ import { useAutomaticOverlayPlacement } from './useAutomaticOverlayPlacement'
 import type { OverlayInteractionState } from './useOverlayInteraction'
 import { type Point, usePointerSession } from './usePointerSession'
 
-export const GEOMETRY_VIEWPORT_PADDING = 10
+const AUTO_PLACEMENT_PADDING = 10
 
 type GeometrySession = {
   type: 'move' | 'resize'
   direction?: ResizeDirection
   startPoint: Point
+  playerOrigin: Point
   startGeometry: PixelChatGeometry
+}
+
+// A handle outside the chat can reach the player edge before the chat does.
+// Keep normal pointer deltas until the cursor reaches the last CSS pixel.
+const dragPosition = (position: number, delta: number, pointer: number, extent: number, size: number) => {
+  if (delta > 0 && pointer >= extent - 1) return extent - size
+  if (delta < 0 && pointer <= 1) return 0
+  return position + delta
 }
 
 const getResizeMaxSize = (geometry: PixelChatGeometry, direction: ResizeDirection, viewport: { width: number; height: number }) => {
   const fromLeft = shiftsLeftEdge(direction)
   const fromTop = shiftsTopEdge(direction)
-  const availableWidth = fromLeft
-    ? geometry.coordinates.x + geometry.size.width - GEOMETRY_VIEWPORT_PADDING
-    : viewport.width - GEOMETRY_VIEWPORT_PADDING - geometry.coordinates.x
-  const availableHeight = fromTop
-    ? geometry.coordinates.y + geometry.size.height - GEOMETRY_VIEWPORT_PADDING
-    : viewport.height - GEOMETRY_VIEWPORT_PADDING - geometry.coordinates.y
+  const availableWidth = fromLeft ? geometry.coordinates.x + geometry.size.width : viewport.width - geometry.coordinates.x
+  const availableHeight = fromTop ? geometry.coordinates.y + geometry.size.height : viewport.height - geometry.coordinates.y
   return {
     width: Math.max(MIN_CHAT_WIDTH_PX, Math.min(viewport.width * MAX_CHAT_WIDTH_RATIO, availableWidth)),
     height: Math.max(MIN_CHAT_HEIGHT_PX, Math.min(viewport.height * MAX_CHAT_HEIGHT_RATIO, availableHeight)),
@@ -97,15 +102,16 @@ export const useOverlayGeometry = ({
   const viewportHeight = referenceSize?.height ?? window.innerHeight
   const viewport = useMemo(() => ({ width: viewportWidth, height: viewportHeight }), [viewportWidth, viewportHeight])
   const storedLayout = useMemo(() => renderChatGeometry(geometry, viewport), [geometry, viewport])
-  const displayGeometry = useMemo(
-    () => draftGeometry ?? fitGeometryToViewport(storedLayout, viewport, GEOMETRY_VIEWPORT_PADDING),
-    [draftGeometry, storedLayout, viewport],
-  )
   const pinned = isChatGeometryV2(geometry) ? geometry.pinned : true
+  const fittedLayout = useMemo(
+    () => fitGeometryToViewport(storedLayout, viewport, pinned ? 0 : AUTO_PLACEMENT_PADDING),
+    [storedLayout, viewport, pinned],
+  )
+  const displayGeometry = draftGeometry ?? fittedLayout
 
   const commitLayout = useCallback(
     (layout: PixelChatGeometry, nextPinned: boolean) => {
-      const fitted = fitGeometryToViewport(layout, viewport, GEOMETRY_VIEWPORT_PADDING)
+      const fitted = fitGeometryToViewport(layout, viewport, nextPinned ? 0 : AUTO_PLACEMENT_PADDING)
       commitGeometry(layoutGeometryToV2(fitted, viewport, nextPinned))
     },
     [commitGeometry, viewport],
@@ -116,31 +122,39 @@ export const useOverlayGeometry = ({
       const direction = (event.currentTarget as HTMLElement).dataset.ylcResizeDirection as ResizeDirection | undefined
       pointerActiveRef.current = true
       setDraftGeometry(null)
-      return { type: direction ? 'resize' : 'move', direction, startPoint: point, startGeometry: displayGeometry }
+      const bounds = playerElement?.getBoundingClientRect()
+      return {
+        type: direction ? 'resize' : 'move',
+        direction,
+        startPoint: point,
+        playerOrigin: { x: bounds?.left ?? 0, y: bounds?.top ?? 0 },
+        startGeometry: displayGeometry,
+      }
     },
-    [displayGeometry],
+    [displayGeometry, playerElement],
   )
 
   const deriveSessionGeometry = useCallback(
     (session: GeometrySession, point: Point) => {
       const delta = { width: point.x - session.startPoint.x, height: point.y - session.startPoint.y }
+      const { coordinates, size } = session.startGeometry
       const nextGeometry =
         session.type === 'resize' && session.direction
           ? deriveResizedLayout({
-              startCoordinates: session.startGeometry.coordinates,
-              currentSize: session.startGeometry.size,
+              startCoordinates: coordinates,
+              currentSize: size,
               direction: session.direction,
               delta,
               maxSize: getResizeMaxSize(session.startGeometry, session.direction, viewport),
             })
           : {
               coordinates: {
-                x: session.startGeometry.coordinates.x + delta.width,
-                y: session.startGeometry.coordinates.y + delta.height,
+                x: dragPosition(coordinates.x, delta.width, point.x - session.playerOrigin.x, viewport.width, size.width),
+                y: dragPosition(coordinates.y, delta.height, point.y - session.playerOrigin.y, viewport.height, size.height),
               },
-              size: session.startGeometry.size,
+              size,
             }
-      return fitGeometryToViewport(nextGeometry, viewport, GEOMETRY_VIEWPORT_PADDING)
+      return fitGeometryToViewport(nextGeometry, viewport)
     },
     [viewport],
   )
@@ -179,7 +193,7 @@ export const useOverlayGeometry = ({
   const previewAdjustment = useCallback(
     (delta: Point, sizeDelta = { width: 0, height: 0 }) => {
       if (pointerActiveRef.current || settingsOpen) return null
-      const current = fitGeometryToViewport(storedLayout, viewport, GEOMETRY_VIEWPORT_PADDING)
+      const current = fittedLayout
       const fitted = fitGeometryToViewport(
         {
           coordinates: { x: current.coordinates.x + delta.x, y: current.coordinates.y + delta.y },
@@ -189,7 +203,6 @@ export const useOverlayGeometry = ({
           },
         },
         viewport,
-        GEOMETRY_VIEWPORT_PADDING,
       )
       const next = layoutGeometryToV2(fitted, viewport, true)
       const rendered = renderChatGeometry(next, viewport)
@@ -202,7 +215,7 @@ export const useOverlayGeometry = ({
         return null
       return next
     },
-    [storedLayout, viewport, settingsOpen],
+    [fittedLayout, viewport, settingsOpen],
   )
   const adjustBy = useCallback(
     (delta: Point, sizeDelta?: { width: number; height: number }) => {
@@ -230,7 +243,7 @@ export const useOverlayGeometry = ({
     pointerActiveRef,
     draftGeometry,
     displayGeometry,
-    viewportPadding: GEOMETRY_VIEWPORT_PADDING,
+    viewportPadding: AUTO_PLACEMENT_PADDING,
     commitLayout,
   })
 

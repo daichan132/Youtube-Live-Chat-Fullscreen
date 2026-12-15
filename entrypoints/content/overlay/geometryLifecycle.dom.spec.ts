@@ -18,7 +18,7 @@ const setup = (pinned = true) => {
   player.getBoundingClientRect = () => ({ width, height: 700 }) as DOMRect
   store.set(chatSettingsStateAtom, {
     ...DEFAULT_CHAT_SETTINGS,
-    geometry: layoutGeometryToV2({ coordinates: { x: 10, y: 10 }, size: { width: 300, height: 200 } }, { width, height: 700 }, pinned),
+    geometry: layoutGeometryToV2({ coordinates: { x: 0, y: 0 }, size: { width: 300, height: 200 } }, { width, height: 700 }, pinned),
   })
   const wrapper = ({ children }: { children: ReactNode }) => createElement(Provider, { store }, children)
   return {

@@ -14,6 +14,7 @@
       "userNameDisplay": "Показване на потребителските имена",
       "userIconDisplay": "Показване на профилните снимки",
       "superChatBarDisplay": "Показване на лентата Super Chat",
+      "pollsAndPinnedMessagesDisplay": "Показване на анкети и фиксирани съобщения",
       "backgroundColor": "Цвят на фона",
       "fontColor": "Цвят на текста",
       "fontFamily": "Шрифт",

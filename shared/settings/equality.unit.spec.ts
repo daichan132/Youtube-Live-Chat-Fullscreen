@@ -71,6 +71,9 @@ describe('settings equality', () => {
       showSuperChatBar: profile => {
         profile.appearance.showSuperChatBar = !profile.appearance.showSuperChatBar
       },
+      showPollsAndPinnedMessages: profile => {
+        profile.appearance.showPollsAndPinnedMessages = !profile.appearance.showPollsAndPinnedMessages
+      },
       idleVisibility: profile => {
         profile.display.idleVisibility = 'auto-hide'
       },

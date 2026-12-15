@@ -14,6 +14,7 @@
       "userNameDisplay": "Näytä käyttäjänimi",
       "userIconDisplay": "Näytä profiilikuva",
       "superChatBarDisplay": "Näytä Super Chat -palkki",
+      "pollsAndPinnedMessagesDisplay": "Näytä kyselyt ja kiinnitetyt viestit",
       "backgroundColor": "Taustaväri",
       "fontColor": "Tekstin väri",
       "fontFamily": "Fonttiperhe",

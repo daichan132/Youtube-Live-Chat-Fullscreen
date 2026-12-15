@@ -309,10 +309,10 @@ test('disables each limit direction, stops holding there, and restores availabil
   await setup(page, extension)
   const overlay = new ExtensionOverlay(page)
   for (const scenario of [
-    { action: 'Move up', opposite: 'Move down', layout: { x: 300, y: 20, width: 400, height: 300 }, end: { y: 10 } },
-    { action: 'Move down', opposite: 'Move up', layout: { x: 300, y: 400, width: 400, height: 300 }, end: { y: 410 } },
-    { action: 'Move left', opposite: 'Move right', layout: { x: 20, y: 180, width: 400, height: 300 }, end: { x: 10 } },
-    { action: 'Move right', opposite: 'Move left', layout: { x: 860, y: 180, width: 400, height: 300 }, end: { x: 870 } },
+    { action: 'Move up', opposite: 'Move down', layout: { x: 300, y: 20, width: 400, height: 300 }, end: { y: 0 } },
+    { action: 'Move down', opposite: 'Move up', layout: { x: 300, y: 400, width: 400, height: 300 }, end: { y: 420 } },
+    { action: 'Move left', opposite: 'Move right', layout: { x: 20, y: 180, width: 400, height: 300 }, end: { x: 0 } },
+    { action: 'Move right', opposite: 'Move left', layout: { x: 860, y: 180, width: 400, height: 300 }, end: { x: 880 } },
     { action: 'Decrease width', opposite: 'Increase width', layout: { x: 300, y: 180, width: 250, height: 300 }, end: { width: 240 } },
     { action: 'Increase width', opposite: 'Decrease width', layout: { x: 100, y: 100, width: 822, height: 300 }, end: { width: 832 } },
     { action: 'Decrease height', opposite: 'Increase height', layout: { x: 300, y: 180, width: 400, height: 190 }, end: { height: 180 } },

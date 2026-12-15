@@ -88,6 +88,7 @@ export const normalizeChatAppearance = (input: unknown, fallback: ChatAppearance
     showUserName: booleanOr(raw.showUserName, fallback.showUserName),
     showUserIcon: booleanOr(raw.showUserIcon, fallback.showUserIcon),
     showSuperChatBar: booleanOr(raw.showSuperChatBar, fallback.showSuperChatBar),
+    showPollsAndPinnedMessages: booleanOr(raw.showPollsAndPinnedMessages, fallback.showPollsAndPinnedMessages),
   }
 }
 

@@ -14,6 +14,7 @@
       "userNameDisplay": "Показувати імена користувачів",
       "userIconDisplay": "Показувати аватари",
       "superChatBarDisplay": "Показувати панель Super Chat",
+      "pollsAndPinnedMessagesDisplay": "Показувати опитування та закріплені повідомлення",
       "backgroundColor": "Колір фону",
       "fontColor": "Колір тексту",
       "fontFamily": "Шрифт",

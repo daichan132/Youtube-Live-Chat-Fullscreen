@@ -59,16 +59,16 @@ describe('useOverlayGeometry', () => {
   it('renders ratios against player resizes and clamps the result locally', () => {
     setLayout({ x: 300, y: 50 }, { width: 300, height: 200 })
     const { result } = renderGeometryHook()
-    expect(result.current.displayGeometry.coordinates).toEqual({ x: 190, y: 50 })
+    expect(result.current.displayGeometry.coordinates).toEqual({ x: 200, y: 50 })
     act(() => {
       setPlayerSize(400, 400)
       window.dispatchEvent(new Event('resize'))
     })
-    expect(result.current.displayGeometry).toEqual({ coordinates: { x: 150, y: 40 }, size: { width: 240, height: 180 } })
+    expect(result.current.displayGeometry).toEqual({ coordinates: { x: 160, y: 40 }, size: { width: 240, height: 180 } })
   })
 
   it('reports only the directions and size changes that can alter the fitted layout', () => {
-    setLayout({ x: 10, y: 10 }, { width: 240, height: 180 })
+    setLayout({ x: 0, y: 0 }, { width: 240, height: 180 })
     const { result } = renderGeometryHook()
     expect(result.current.canMoveBy({ x: -10, y: 0 })).toBe(false)
     expect(result.current.canMoveBy({ x: 0, y: -10 })).toBe(false)
@@ -76,13 +76,30 @@ describe('useOverlayGeometry', () => {
     expect(result.current.canMoveBy({ x: 0, y: 10 })).toBe(true)
     expect(result.current.canResizeBy({ width: -10, height: 0 })).toBe(false)
     expect(result.current.canResizeBy({ width: 0, height: -10 })).toBe(false)
-    act(() => setLayout({ x: 165, y: 40 }, { width: 325, height: 450 }))
+    act(() => setLayout({ x: 175, y: 50 }, { width: 325, height: 450 }))
     expect(result.current.canMoveBy({ x: 10, y: 0 })).toBe(false)
     expect(result.current.canMoveBy({ x: 0, y: 10 })).toBe(false)
     expect(result.current.canResizeBy({ width: 10, height: 0 })).toBe(false)
     expect(result.current.canResizeBy({ width: 0, height: 10 })).toBe(false)
     act(() => result.current.resizeBy({ width: 10, height: 10 }))
-    expect(result.current.displayGeometry).toEqual({ coordinates: { x: 165, y: 40 }, size: { width: 325, height: 450 } })
+    expect(result.current.displayGeometry).toEqual({
+      coordinates: { x: 175, y: expect.closeTo(50, 10) },
+      size: { width: 325, height: 450 },
+    })
+  })
+
+  it('moves through the final partial step to the right edge and keeps it flush on resize', () => {
+    setLayout({ x: 195, y: 50 })
+    const { result } = renderGeometryHook()
+    expect(result.current.canMoveBy({ x: 10, y: 0 })).toBe(true)
+    act(() => result.current.moveBy({ x: 10, y: 0 }))
+    expect(result.current.displayGeometry.coordinates.x).toBe(200)
+    expect(result.current.canMoveBy({ x: 10, y: 0 })).toBe(false)
+    act(() => {
+      setPlayerSize(1000, 500)
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(result.current.displayGeometry).toEqual({ coordinates: { x: 400, y: 50 }, size: { width: 600, height: 200 } })
   })
 
   it('restores the opening geometry and pin intent, and recaptures each new adjustment session', () => {
@@ -160,6 +177,33 @@ describe('useOverlayGeometry', () => {
       rect: { x: 0.25, y: 0.12, width: 0.6, height: 0.4 },
       pinned: true,
     })
+  })
+
+  it('uses player-local edges for an outside drag handle and resumes normal movement away from the edge', async () => {
+    player.getBoundingClientRect = () => new DOMRect(80, 40, 500, 500)
+    const { result } = renderGeometryHook()
+    act(() =>
+      result.current.onPointerDown({
+        button: 0,
+        pointerId: 5,
+        clientX: 510,
+        clientY: 160,
+        currentTarget: document.createElement('button'),
+        preventDefault: () => {},
+      } as unknown as React.PointerEvent<HTMLButtonElement>),
+    )
+    const move = async (clientX: number) => {
+      act(() => window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 5, clientX, clientY: 160 })))
+      await flushAnimationFrame()
+    }
+    await move(550)
+    expect(result.current.displayGeometry.coordinates).toEqual({ x: 140, y: 50 })
+    await move(579)
+    expect(result.current.displayGeometry.coordinates).toEqual({ x: 200, y: 50 })
+    await move(560)
+    expect(result.current.displayGeometry.coordinates).toEqual({ x: 150, y: 50 })
+    act(() => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 5, clientX: 579, clientY: 160 })))
+    expect(result.current.displayGeometry.coordinates).toEqual({ x: 200, y: 50 })
   })
 
   it('uses the final pointer-up coordinates even when no pointermove was delivered', () => {
@@ -276,36 +320,36 @@ describe('useOverlayGeometry', () => {
       expected: { coordinates: { x: 100, y: 60 }, size: { width: 300, height: 720 } },
     },
     {
-      name: 'right edge at the padded viewport boundary',
+      name: 'right edge at the viewport boundary',
       direction: 'right',
       coordinates: { x: 700, y: 100 },
       size: { width: 240, height: 200 },
       delta: { x: 300, y: 30 },
-      expected: { coordinates: { x: 700, y: 100 }, size: { width: 290, height: 200 } },
+      expected: { coordinates: { x: 700, y: 100 }, size: { width: 300, height: 200 } },
     },
     {
-      name: 'bottom edge at the padded viewport boundary',
+      name: 'bottom edge at the viewport boundary',
       direction: 'bottom',
       coordinates: { x: 100, y: 500 },
       size: { width: 300, height: 200 },
       delta: { x: 30, y: 300 },
-      expected: { coordinates: { x: 100, y: 500 }, size: { width: 300, height: 290 } },
+      expected: { coordinates: { x: 100, y: 500 }, size: { width: 300, height: 300 } },
     },
     {
-      name: 'left edge at the padded viewport boundary',
+      name: 'left edge at the viewport boundary',
       direction: 'left',
       coordinates: { x: 50, y: 100 },
       size: { width: 300, height: 200 },
       delta: { x: -300, y: 30 },
-      expected: { coordinates: { x: 10, y: 100 }, size: { width: 340, height: 200 } },
+      expected: { coordinates: { x: 0, y: 100 }, size: { width: 350, height: 200 } },
     },
     {
-      name: 'top edge at the padded viewport boundary',
+      name: 'top edge at the viewport boundary',
       direction: 'top',
       coordinates: { x: 100, y: 50 },
       size: { width: 300, height: 200 },
       delta: { x: 30, y: -300 },
-      expected: { coordinates: { x: 100, y: 10 }, size: { width: 300, height: 240 } },
+      expected: { coordinates: { x: 100, y: 0 }, size: { width: 300, height: 250 } },
     },
   ] satisfies {
     name: string

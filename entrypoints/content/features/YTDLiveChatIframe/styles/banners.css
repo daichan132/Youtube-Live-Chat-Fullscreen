@@ -106,3 +106,10 @@ body.custom-yt-app-live-chat-extension yt-live-chat-poll-choice #content[disable
 body.custom-yt-app-live-chat-extension yt-live-chat-poll-choice #endpoint[aria-disabled="true"] :is(#label-text, #vote-percentage-text) {
   color: var(--extension-yt-live-secondary-font-color) !important;
 }
+
+/* Hide only the matching card, leaving unrelated native panels and notices intact. */
+body.custom-yt-app-live-chat-extension.ylc-hide-polls-and-pins
+  yt-live-chat-banner-renderer:has(yt-live-chat-text-message-renderer, yt-live-chat-banner-poll-renderer),
+body.custom-yt-app-live-chat-extension.ylc-hide-polls-and-pins yt-live-chat-action-panel-renderer:has(yt-live-chat-poll-renderer) {
+  display: none !important;
+}

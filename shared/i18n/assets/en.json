@@ -20,6 +20,7 @@
       "userNameDisplay": "Show Usernames",
       "userIconDisplay": "Show Profile Pictures",
       "superChatBarDisplay": "Show Super Chat Bar",
+      "pollsAndPinnedMessagesDisplay": "Show Polls and Pinned Messages",
       "backgroundColor": "Background Color",
       "fontColor": "Text Color",
       "fontFamily": "Font",

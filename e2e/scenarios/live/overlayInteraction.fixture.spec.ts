@@ -649,15 +649,17 @@ test.describe('overlay browser interaction boundary', { tag: '@live' }, () => {
       name: 'right viewport edge with a fixed left edge',
       direction: 'right',
       initial: { x: 700, y: 80, width: 400, height: 300 },
-      delta: { x: 175, y: 20 },
-      expected: { x: 700, y: 80, width: 570, height: 300 },
+      grip: { x: 1099, y: 230 },
+      delta: { x: 180, y: 20 },
+      expected: { x: 700, y: 80, width: 580, height: 300 },
     },
     {
       name: 'top-left viewport corner with fixed opposite edges',
       direction: 'topLeft',
       initial: { x: 200, y: 200, width: 400, height: 300 },
-      delta: { x: -199, y: -199 },
-      expected: { x: 10, y: 10, width: 590, height: 490 },
+      grip: { x: 201, y: 201 },
+      delta: { x: -200, y: -200 },
+      expected: { x: 0, y: 0, width: 600, height: 500 },
     },
   ]) {
     test(`keeps resize preview and release consistent at the ${resize.name}`, { tag: '@fixture' }, async ({ page, extension }) => {
@@ -681,7 +683,14 @@ test.describe('overlay browser interaction boundary', { tag: '@live' }, () => {
         await scenario.enterFullscreen()
         await overlay.expectChatLoaded({ timeout: 12000 })
         await expect.poll(() => overlay.getGeometry()).toMatchObject(initial)
-        await overlay.startResize(resize.direction, resize.delta)
+        // Grip the visible border so the release can land inside the player even at the limit.
+        if (resize.grip) {
+          await page.mouse.move(resize.grip.x, resize.grip.y)
+          await page.mouse.down()
+          await page.mouse.move(resize.grip.x + resize.delta.x, resize.grip.y + resize.delta.y)
+        } else {
+          await overlay.startResize(resize.direction, resize.delta)
+        }
         await expect.poll(() => overlay.getGeometry()).toMatchObject(expected)
         expect(await readPersistedGeometry(storagePage)).toEqual(initialGeometry)
 
@@ -758,7 +767,7 @@ test.describe('overlay browser interaction boundary', { tag: '@live' }, () => {
       await patchOverlayStore(extension, {
         geometry: {
           reference: 'player',
-          rect: { x: 10 / 1280, y: 10 / 720, width: 240 / 1280, height: 180 / 720 },
+          rect: { x: 10 / 1280, y: 0, width: 240 / 1280, height: 180 / 720 },
           pinned: true,
         },
       })
@@ -777,7 +786,7 @@ test.describe('overlay browser interaction boundary', { tag: '@live' }, () => {
       await testInfo.attach('small-chat-placement', { body: await page.screenshot(), contentType: 'image/png' })
       await expect(page.getByRole('button', { name: 'Move up', exact: true })).toBeDisabled()
       await page.getByRole('button', { name: 'Move down', exact: true }).click()
-      await expect.poll(() => overlay.getGeometry()).toMatchObject({ x: 10, y: 20, width: 240, height: 180 })
+      await expect.poll(() => overlay.getGeometry()).toMatchObject({ x: 10, y: 10, width: 240, height: 180 })
       await panel.hover()
       await page.mouse.wheel(0, 400)
       await expect.poll(() => panel.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
@@ -845,7 +854,7 @@ test.describe('overlay browser interaction boundary', { tag: '@live' }, () => {
       // to a browser-deliverable viewport coordinate before pointerup.
       await overlay.startDrag({ x: -200, y: -160 })
       await page.mouse.move(1, 1)
-      const clampedCoordinates = { x: 10, y: 10 }
+      const clampedCoordinates = { x: 0, y: 0 }
       await expect
         .poll(() => overlay.getGeometry())
         .toMatchObject({
@@ -876,7 +885,7 @@ test.describe('overlay browser interaction boundary', { tag: '@live' }, () => {
       await expectPersistedLayout(storagePage, { ...clampedCoordinates, width: 320, height: 240 })
 
       await overlay.moveWithKeyboard('ArrowRight')
-      await expectPersistedLayout(storagePage, { x: 20, y: 10, width: 320, height: 240 })
+      await expectPersistedLayout(storagePage, { x: 10, y: 0, width: 320, height: 240 })
     } finally {
       await storagePage.close()
     }
