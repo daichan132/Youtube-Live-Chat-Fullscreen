@@ -6,6 +6,13 @@ import { chatSettingsStateAtom, editorSessionStateAtom } from '@/shared/state/at
 import { createTestStore, renderWithStore } from '@/shared/state/testUtils'
 import { YLCNumberSlider } from './YLCNumberSlider'
 
+// jsdom does not register synthetic pointerdown events as active pointers.
+const startDrag = (slider: HTMLElement) => {
+  const capture = vi.spyOn(slider, 'setPointerCapture').mockImplementation(() => {})
+  fireEvent.pointerDown(slider, { pointerId: 7, button: 0 })
+  expect(capture).toHaveBeenCalledWith(7)
+}
+
 const store = createTestStore()
 const resetStore = () => store.set(chatSettingsStateAtom, DEFAULT_CHAT_SETTINGS)
 
@@ -42,18 +49,15 @@ describe('YLCNumberSlider', () => {
     const { getByRole } = renderWithStore(<YLCNumberSlider settingKey='fontSize' labelKey='content.setting.fontSize' />, store)
 
     const slider = getByRole('slider', { name: 'content.setting.fontSize' })
-    const setPointerCapture = vi.fn()
-    Object.defineProperty(slider, 'setPointerCapture', { configurable: true, value: setPointerCapture })
-    fireEvent.pointerDown(slider)
+    startDrag(slider)
     fireEvent.change(slider, { target: { value: '20' } })
     fireEvent.change(slider, { target: { value: '25' } })
-    fireEvent.pointerUp(slider)
+    fireEvent.pointerUp(slider, { pointerId: 7 })
 
     expect(store.get(chatSettingsStateAtom).profile.appearance.fontSize).toBe(25)
     expect(store.get(chatSettingsStateAtom).profile.appearance.blur).toBe(4)
     expect(store.get(chatSettingsStateAtom).profile.appearance.spacing).toBe(8)
     expect(store.get(editorSessionStateAtom).past).toHaveLength(1)
-    expect(setPointerCapture).toHaveBeenCalled()
   })
 
   it('finishes a range gesture in the current store after the provider changes', () => {
@@ -71,9 +75,9 @@ describe('YLCNumberSlider', () => {
       </Provider>,
     )
     const slider = view.getByRole('slider', { name: 'content.setting.fontSize' })
-    fireEvent.pointerDown(slider)
+    startDrag(slider)
     fireEvent.change(slider, { target: { value: '25' } })
-    fireEvent.pointerUp(slider)
+    fireEvent.pointerUp(slider, { pointerId: 7 })
     expect(second.get(chatSettingsStateAtom).profile.appearance.fontSize).toBe(25)
     expect(second.get(editorSessionStateAtom).activeGesture).toBeNull()
     expect(first.get(chatSettingsStateAtom).profile.appearance.fontSize).toBe(original)
@@ -92,9 +96,9 @@ describe('YLCNumberSlider', () => {
     const { getByRole } = renderWithStore(<YLCNumberSlider settingKey='spacing' labelKey='content.setting.space' />, store)
 
     const slider = getByRole('slider', { name: 'content.setting.space' })
-    fireEvent.pointerDown(slider)
+    startDrag(slider)
     fireEvent.change(slider, { target: { value: '24' } })
-    fireEvent.pointerUp(slider)
+    fireEvent.pointerUp(slider, { pointerId: 7 })
 
     expect(store.get(chatSettingsStateAtom).profile.appearance.blur).toBe(2)
     expect(store.get(chatSettingsStateAtom).profile.appearance.spacing).toBe(24)

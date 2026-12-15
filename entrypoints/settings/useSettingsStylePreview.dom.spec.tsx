@@ -33,7 +33,10 @@ const setup = (settingKey: NumberSliderSettingKey = 'fontSize') => {
     return <YLCNumberSlider settingKey={settingKey} labelKey='content.setting.fontSize' />
   }
   const view = renderWithStore(<App />, store)
-  return { ...view, store, postToParent, committed, unsubscribeCommitted, range: view.getByRole('slider') }
+  const range = view.getByRole('slider')
+  // jsdom rejects capture for synthetic pointer IDs. The browser tests cover native capture.
+  vi.spyOn(range, 'setPointerCapture').mockImplementation(() => {})
+  return { ...view, store, postToParent, committed, unsubscribeCommitted, range }
 }
 
 const advanceFrame = () => act(() => vi.advanceTimersToNextFrame())

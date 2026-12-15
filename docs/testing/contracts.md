@@ -48,6 +48,8 @@ See [良いテストを書き、良いテストを見分ける](https://zenn.dev
 
 CSS DOM tests resolve `currentColor` through the element's computed color and check outline longhands instead of shorthand spelling. Fixtures attach elements before reading computed styles and explicitly provide native link decoration. jsdom 31 normalizes time units and treats `-webkit-filter` as a `filter` alias; restoration fixtures use a consistent native value and priority for both names. Header and gift-quantity hover surfaces are verified with real pointer input in `overlayInteraction.fixture.spec.ts`, rather than synthetic mouseover in jsdom.
 
+CI and release workflows ask `actions/setup-node` for the latest release in the Node.js major specified by `mise.toml`. Yarn is pinned to the bundled release specified in `package.json` and `.yarnrc.yml`.
+
 ## Vitest commands
 
 - `yarn test:core`: `*.unit.spec.ts(x)` in Node.
