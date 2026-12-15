@@ -35,7 +35,7 @@ Each value uses `StoredEnvelope<T>`: `{ schemaVersion: 1, writerId: string, valu
 
 Separate domains prevent an unrelated stale field from riding along with an edit. Same-domain concurrent edits intentionally use last-write-wins. There is no field-level merge, compare-and-swap protocol, revision database or background coordinator.
 
-The appearance flag `hideRegularMessages` defaults to false. It persists across videos and participates in custom presets, undo and version 2 backups. Built-in presets leave filtering off.
+The appearance flag `hideRegularMessages` defaults to false. It persists across videos and participates in custom presets, undo and version 2 backups. Built-in presets leave filtering off. The runtime remembers member detection across fullscreen exits for the current video only. A different video resets detection without changing the saved switch.
 
 The appearance flag `showPollsAndPinnedMessages` defaults to true for existing installations and all built-in presets. Custom presets, undo history and version 2 backups carry it alongside the other chat element switches.
 

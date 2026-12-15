@@ -53,7 +53,7 @@ describe('iframe styles contract', () => {
       'body.custom-yt-app-live-chat-extension yt-live-chat-header-renderer > #close-button',
       `${hidden} yt-live-chat-banner-renderer:has(yt-live-chat-text-message-renderer, yt-live-chat-banner-poll-renderer), ` +
         `${hidden} yt-live-chat-action-panel-renderer:has(yt-live-chat-poll-renderer)`,
-      'body.custom-yt-app-live-chat-extension.ylc-hide-regular-messages yt-live-chat-item-list-renderer #items > yt-live-chat-text-message-renderer:not([author-type="member"], [author-type="owner"], [author-type="moderator"])',
+      'body.custom-yt-app-live-chat-extension.ylc-hide-regular-messages yt-live-chat-item-list-renderer #items > yt-live-chat-text-message-renderer:not( [author-type="member"], [author-type="owner"], [author-type="moderator"], [data-ylc-own-message] )',
     ])
   })
 
