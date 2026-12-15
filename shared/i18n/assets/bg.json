@@ -16,7 +16,6 @@
       "superChatBarDisplay": "Показване на лентата Super Chat",
       "pollsAndPinnedMessagesDisplay": "Показване на анкети и фиксирани съобщения",
       "membersOnly": "Показване само на съобщения от членове",
-      "membersOnlyDescription": "Съобщенията на водещия и модераторите и тези в Super Chat остават видими.",
       "backgroundColor": "Цвят на фона",
       "fontColor": "Цвят на текста",
       "fontFamily": "Шрифт",

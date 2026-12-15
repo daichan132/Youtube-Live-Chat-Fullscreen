@@ -1553,14 +1553,6 @@ label.ylc-row:has(:focus-visible) {
   overflow-wrap: anywhere;
 }
 
-.ylc-row-description {
-  display: block;
-  margin-top: 4px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ylc-text-secondary);
-}
-
 .ylc-row-action {
   flex-shrink: 0;
   display: inline-flex;

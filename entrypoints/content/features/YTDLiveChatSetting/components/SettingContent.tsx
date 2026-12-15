@@ -48,50 +48,20 @@ const ControlRow = ({ icon: Icon, title, children }: { icon: IconType; title: st
   </div>
 )
 
-const ToggleRow = ({
-  icon: Icon,
-  title,
-  settingKey,
-  description,
-}: {
-  icon: IconType
-  title: string
-  settingKey: ToggleSettingKey
-  description?: string
-}) => {
-  const descriptionId = useId()
-  return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: the toggle <input> control is supplied through the children prop
-    <label className='ylc-row'>
-      <span className='ylc-row-label'>
-        <span className='ylc-row-icon' aria-hidden='true'>
-          <Icon size={19} />
-        </span>
-        <span className='ylc-row-title'>
-          {title}
-          {description && (
-            <span id={descriptionId} className='ylc-row-description'>
-              {description}
-            </span>
-          )}
-        </span>
+const ToggleRow = ({ icon: Icon, title, children }: { icon: IconType; title: string; children: ReactNode }) => (
+  // biome-ignore lint/a11y/noLabelWithoutControl: the toggle <input> control is supplied through the children prop
+  <label className='ylc-row'>
+    <span className='ylc-row-label'>
+      <span className='ylc-row-icon' aria-hidden='true'>
+        <Icon size={19} />
       </span>
-      <span className='ylc-row-action ylc-row-action--auto'>
-        <ToggleSettingSwitch settingKey={settingKey} label={title} describedBy={description ? descriptionId : undefined} />
-      </span>
-    </label>
-  )
-}
+      <span className='ylc-row-title'>{title}</span>
+    </span>
+    <span className='ylc-row-action ylc-row-action--auto'>{children}</span>
+  </label>
+)
 
-const ToggleSettingSwitch = ({
-  settingKey,
-  label,
-  describedBy,
-}: {
-  settingKey: ToggleSettingKey
-  label: string
-  describedBy: string | undefined
-}) => {
+const ToggleSettingSwitch = ({ settingKey, label }: { settingKey: ToggleSettingKey; label: string }) => {
   const id = useId()
   const value = useAtomValue(
     settingKey === 'idleVisibility'
@@ -109,7 +79,6 @@ const ToggleSettingSwitch = ({
       checked={checked}
       id={id}
       aria-label={label}
-      aria-describedby={describedBy}
       onChange={nextChecked => {
         if (settingKey === 'idleVisibility') {
           commitYLCStyleUpdate({ display: { idleVisibility: nextChecked ? 'always-visible' : 'auto-hide' } })
@@ -123,6 +92,10 @@ const ToggleSettingSwitch = ({
       }}
     />
   )
+}
+
+const DisplayToggleSettingSwitch = ({ settingKey, label }: { settingKey: ChatElementKey; label: string }) => {
+  return <ToggleSettingSwitch settingKey={settingKey} label={label} />
 }
 
 const MembershipNameColorSetting = () => {
@@ -160,8 +133,14 @@ export const SettingContent = () => {
   return (
     <>
       <SettingGroup legend={t('content.setting.group.display')}>
-        <ToggleRow icon={TbEye} title={t('content.setting.alwaysOnDisplay')} settingKey='idleVisibility' />
-        {showWhenIdle && <ToggleRow icon={TbMessageCircle} title={t('content.setting.chatOnlyDisplay')} settingKey='contentMode' />}
+        <ToggleRow icon={TbEye} title={t('content.setting.alwaysOnDisplay')}>
+          <ToggleSettingSwitch settingKey='idleVisibility' label={t('content.setting.alwaysOnDisplay')} />
+        </ToggleRow>
+        {showWhenIdle && (
+          <ToggleRow icon={TbMessageCircle} title={t('content.setting.chatOnlyDisplay')}>
+            <ToggleSettingSwitch settingKey='contentMode' label={t('content.setting.chatOnlyDisplay')} />
+          </ToggleRow>
+        )}
       </SettingGroup>
 
       <SettingGroup legend={t('content.setting.group.colors')}>
@@ -195,16 +174,21 @@ export const SettingContent = () => {
       </SettingGroup>
 
       <SettingGroup legend={t('content.setting.group.elements')}>
-        <ToggleRow icon={TbUser} title={t('content.setting.userNameDisplay')} settingKey='showUserName' />
-        <ToggleRow icon={TbUserCircle} title={t('content.setting.userIconDisplay')} settingKey='showUserIcon' />
-        <ToggleRow icon={TbCoin} title={t('content.setting.superChatBarDisplay')} settingKey='showSuperChatBar' />
-        <ToggleRow icon={TbPin} title={t('content.setting.pollsAndPinnedMessagesDisplay')} settingKey='showPollsAndPinnedMessages' />
-        <ToggleRow
-          icon={TbFilter}
-          title={t('content.setting.membersOnly')}
-          description={t('content.setting.membersOnlyDescription')}
-          settingKey='hideRegularMessages'
-        />
+        <ToggleRow icon={TbUser} title={t('content.setting.userNameDisplay')}>
+          <DisplayToggleSettingSwitch settingKey='showUserName' label={t('content.setting.userNameDisplay')} />
+        </ToggleRow>
+        <ToggleRow icon={TbUserCircle} title={t('content.setting.userIconDisplay')}>
+          <DisplayToggleSettingSwitch settingKey='showUserIcon' label={t('content.setting.userIconDisplay')} />
+        </ToggleRow>
+        <ToggleRow icon={TbCoin} title={t('content.setting.superChatBarDisplay')}>
+          <DisplayToggleSettingSwitch settingKey='showSuperChatBar' label={t('content.setting.superChatBarDisplay')} />
+        </ToggleRow>
+        <ToggleRow icon={TbPin} title={t('content.setting.pollsAndPinnedMessagesDisplay')}>
+          <DisplayToggleSettingSwitch settingKey='showPollsAndPinnedMessages' label={t('content.setting.pollsAndPinnedMessagesDisplay')} />
+        </ToggleRow>
+        <ToggleRow icon={TbFilter} title={t('content.setting.membersOnly')}>
+          <DisplayToggleSettingSwitch settingKey='hideRegularMessages' label={t('content.setting.membersOnly')} />
+        </ToggleRow>
       </SettingGroup>
     </>
   )

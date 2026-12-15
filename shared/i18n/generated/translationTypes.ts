@@ -128,7 +128,6 @@ export type TranslationKey =
   | 'content.setting.header.undo'
   | 'content.setting.header.undone'
   | 'content.setting.membersOnly'
-  | 'content.setting.membersOnlyDescription'
   | 'content.setting.membershipNameColor'
   | 'content.setting.pollsAndPinnedMessagesDisplay'
   | 'content.setting.resetToDefaultColor'

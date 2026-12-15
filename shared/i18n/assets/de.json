@@ -16,7 +16,6 @@
       "superChatBarDisplay": "Super Chat-Leiste anzeigen",
       "pollsAndPinnedMessagesDisplay": "Umfragen und angepinnte Nachrichten anzeigen",
       "membersOnly": "Nur Nachrichten von Mitgliedern anzeigen",
-      "membersOnlyDescription": "Nachrichten des Streamers und der Moderatoren sowie Super Chats bleiben sichtbar.",
       "backgroundColor": "Hintergrundfarbe",
       "fontColor": "Textfarbe",
       "fontFamily": "Schriftart",

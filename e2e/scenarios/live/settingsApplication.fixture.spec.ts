@@ -237,7 +237,6 @@ test('filters regular viewer rows only in fullscreen, including new arrivals', {
   await overlay.openSettings()
   const settings = overlay.settingsFrame()
   const toggle = settings.getByRole('switch', { name: "Show Members' Messages Only", exact: true })
-  await expect(toggle).toHaveAccessibleDescription('Messages from the streamer and moderators, along with Super Chats, stay visible.')
   await expect(toggle).not.toBeChecked()
   await toggle.check()
   await expect(viewer).toHaveCSS('display', 'none')

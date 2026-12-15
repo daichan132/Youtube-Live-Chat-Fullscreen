@@ -22,7 +22,6 @@
       "superChatBarDisplay": "スーパーチャットバーを表示",
       "pollsAndPinnedMessagesDisplay": "アンケートと固定コメントを表示",
       "membersOnly": "メンバーのコメントのみ表示",
-      "membersOnlyDescription": "配信者、モデレーターのコメントとスーパーチャットは引き続き表示されます。",
       "backgroundColor": "背景色",
       "fontColor": "文字色",
       "fontFamily": "フォントファミリー",

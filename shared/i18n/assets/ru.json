@@ -16,7 +16,6 @@
       "superChatBarDisplay": "Показывать панель Super Chat",
       "pollsAndPinnedMessagesDisplay": "Показывать опросы и закреплённые сообщения",
       "membersOnly": "Показывать только сообщения спонсоров",
-      "membersOnlyDescription": "Сообщения автора трансляции и модераторов, а также Суперчаты останутся видны.",
       "backgroundColor": "Цвет фона",
       "fontColor": "Цвет текста",
       "fontFamily": "Шрифт",

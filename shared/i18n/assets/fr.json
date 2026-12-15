@@ -16,7 +16,6 @@
       "superChatBarDisplay": "Afficher la barre des Super Chats",
       "pollsAndPinnedMessagesDisplay": "Afficher les sondages et les messages épinglés",
       "membersOnly": "Afficher uniquement les messages des membres",
-      "membersOnlyDescription": "Les messages du créateur et des modérateurs ainsi que les Super Chats restent visibles.",
       "backgroundColor": "Couleur d'arrière-plan",
       "fontColor": "Couleur du texte",
       "fontFamily": "Police",

@@ -16,7 +16,6 @@
       "superChatBarDisplay": "Super Chat 바 표시",
       "pollsAndPinnedMessagesDisplay": "설문조사 및 고정 메시지 표시",
       "membersOnly": "멤버의 메시지만 표시",
-      "membersOnlyDescription": "스트리머와 운영자의 메시지 및 Super Chat은 계속 표시됩니다.",
       "backgroundColor": "배경색",
       "fontColor": "글자색",
       "fontFamily": "글꼴",

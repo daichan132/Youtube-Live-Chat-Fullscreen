@@ -16,7 +16,6 @@
       "superChatBarDisplay": "Vis Super Chat-linjen",
       "pollsAndPinnedMessagesDisplay": "Vis avstemninger og festede meldinger",
       "membersOnly": "Vis bare meldinger fra medlemmer",
-      "membersOnlyDescription": "Meldinger fra strømmeren og moderatorene samt Super Chat-meldinger vises fortsatt.",
       "backgroundColor": "Bakgrunnsfarge",
       "fontColor": "Tekstfarge",
       "fontFamily": "Skrifttype",

@@ -16,7 +16,6 @@
       "superChatBarDisplay": "Mostra la barra de Super Chat",
       "pollsAndPinnedMessagesDisplay": "Mostra les enquestes i els missatges fixats",
       "membersOnly": "Mostra només els missatges dels membres",
-      "membersOnlyDescription": "Es continuaran mostrant els missatges del creador i dels moderadors i els Super Chats.",
       "backgroundColor": "Color de fons",
       "fontColor": "Color del text",
       "fontFamily": "Tipus de lletra",
