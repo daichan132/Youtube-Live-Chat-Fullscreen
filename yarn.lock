@@ -270,10 +270,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource/inter@npm:5.3.1":
-  version: 5.3.1
-  resolution: "@fontsource/inter@npm:5.3.1"
-  checksum: 10c0/7ee0550ce6c3447ef33d2ba077660175a03cda0db5580f85be454eb727b71a29f9ca4eb5025cdf91d44de052fde22a6064cb86d862d51410a5a17e023396fb32
+"@fontsource/inter@npm:5.3.2":
+  version: 5.3.2
+  resolution: "@fontsource/inter@npm:5.3.2"
+  checksum: 10c0/6d92d80d8ad5f6151b9d1208024488d0a2496755625a9f9df13ddbb9d377232dd5772275d8c889a83b4f5fde686f4630c992c36d046e1cc61f354f754377d76d
   languageName: node
   linkType: hard
 
@@ -3280,7 +3280,7 @@ __metadata:
   dependencies:
     "@axe-core/playwright": "npm:4.14.1"
     "@biomejs/biome": "npm:2.6.10"
-    "@fontsource/inter": "npm:5.3.1"
+    "@fontsource/inter": "npm:5.3.2"
     "@playwright/test": "npm:1.66.0"
     "@tailwindcss/vite": "npm:4.3.5"
     "@testing-library/dom": "npm:10.4.2"
