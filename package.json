@@ -80,7 +80,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "@wxt-dev/module-react": "1.2.2",
     "jsdom": "31.2.0",
-    "lefthook": "2.3.2",
+    "lefthook": "2.3.3",
     "playwright-core": "1.66.0",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
