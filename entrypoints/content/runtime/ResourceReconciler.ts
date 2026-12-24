@@ -46,6 +46,7 @@ export class ResourceReconciler {
   private readonly retriedStylesheets = new WeakSet<HTMLLinkElement>()
   private portalTargets: PortalTargets = { overlayRoot: null, switchContainer: null }
   private interaction: 'idle' | 'hovering-chat' | 'hovering-controls' | 'dragging' | 'resizing' | 'settings-open' = 'idle'
+  private chatInputFocused = false
   private presentationState: ResourceDiagnosticSnapshot['presentation'] = 'none'
   private layoutState: ResourceDiagnosticSnapshot['layout'] = 'none'
 
@@ -157,8 +158,9 @@ export class ResourceReconciler {
     this.overlayContainer = container
   }
 
-  setInteraction(interaction: ResourceReconciler['interaction']) {
+  setInteraction(interaction: ResourceReconciler['interaction'], chatInputFocused = false) {
     this.interaction = interaction
+    this.chatInputFocused = chatInputFocused
     this.syncChatChrome()
   }
 
@@ -350,7 +352,7 @@ export class ResourceReconciler {
     const display = this.profile?.display
     if (display?.idleVisibility !== 'always-visible' || display.contentMode !== 'messages-only') return 'inactive'
     if (this.interaction === 'dragging' || this.interaction === 'resizing') return 'hold'
-    if (this.interaction === 'hovering-chat') return 'expanded'
+    if (this.interaction === 'hovering-chat' || this.chatInputFocused) return 'expanded'
     return 'collapsed'
   }
 

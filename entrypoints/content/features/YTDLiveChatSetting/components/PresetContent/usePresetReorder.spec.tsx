@@ -12,10 +12,12 @@ const ReorderHarness = ({
   ids = INITIAL_IDS,
   onCommit,
   unknownHandle = false,
+  handleVersion = 0,
 }: {
   ids?: string[]
   onCommit: (ids: string[]) => void
   unknownHandle?: boolean
+  handleVersion?: number
 }) => {
   const reorder = usePresetReorder({ ids, onCommit, describeMove })
 
@@ -26,7 +28,7 @@ const ReorderHarness = ({
       <output data-testid='live'>{reorder.liveMessage}</output>
       {reorder.previewIds.map(id => (
         <div key={id} data-ylc-preset-item={id}>
-          <button type='button' aria-label={`reorder ${id}`} {...reorder.getHandleProps(id)}>
+          <button key={`${id}-${handleVersion}`} type='button' aria-label={`reorder ${id}`} {...reorder.getHandleProps(id)}>
             Reorder
           </button>
           <input aria-label={`name ${id}`} defaultValue={id} />
@@ -253,19 +255,39 @@ describe('usePresetReorder', () => {
     expect(first).toHaveFocus()
   })
 
-  it('does not let a different handle commit a keyboard gesture preview', () => {
+  it('cancels a keyboard preview when focus moves to a different handle without saving it', async () => {
     const onCommit = vi.fn()
     const view = render(<ReorderHarness onCommit={onCommit} />)
     const first = view.getByRole('button', { name: 'reorder first' })
     const middle = view.getByRole('button', { name: 'reorder middle' })
+    first.focus()
     fireEvent.keyDown(first, { key: 'Enter' })
     fireEvent.keyDown(first, { key: 'ArrowDown' })
-    middle.focus()
-    fireEvent.keyDown(middle, { key: 'ArrowDown' })
     expect(order(view.getByTestId)).toBe('middle,first,last')
+    await act(async () => middle.focus())
+    expect(view.getByTestId('active')).toHaveTextContent('')
+    expect(middle).toHaveFocus()
     expect(onCommit).not.toHaveBeenCalled()
-    fireEvent.keyDown(middle, { key: 'Escape' })
     expect(order(view.getByTestId)).toBe(INITIAL_IDS.join(','))
+  })
+
+  it('does not let a queued blur cancel a newer lift of the same handle', async () => {
+    const onCommit = vi.fn()
+    const view = render(<ReorderHarness onCommit={onCommit} />)
+    const handle = view.getByRole('button', { name: 'reorder first' })
+    handle.focus()
+    fireEvent.keyDown(handle, { key: 'Enter' })
+    fireEvent.blur(handle)
+    fireEvent.keyDown(handle, { key: 'Escape' })
+    view.rerender(<ReorderHarness onCommit={onCommit} handleVersion={1} />)
+    const replacement = view.getByRole('button', { name: 'reorder first' })
+    replacement.focus()
+    fireEvent.keyDown(replacement, { key: 'Enter' })
+    await act(async () => {})
+    expect(view.getByTestId('active')).toHaveTextContent('first')
+    expect(replacement).toHaveFocus()
+    expect(onCommit).not.toHaveBeenCalled()
+    fireEvent.keyDown(replacement, { key: 'Escape' })
   })
 
   it('does not start reordering from an interactive child outside the handle', () => {

@@ -15,6 +15,43 @@ const state = {
   },
 } satisfies YouTubeScenarioState
 
+test('keeps messages-only chrome expanded while typing after the pointer leaves', async ({ page, extension }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await patchOverlayStore(extension, {
+    geometry: { reference: 'player', rect: { x: 100 / 1280, y: 80 / 720, width: 400 / 1280, height: 300 / 720 }, pinned: true },
+    profile: { display: { contentMode: 'messages-only', idleVisibility: 'always-visible' } },
+  })
+  const scenario = new YouTubeScenario(page)
+  await scenario.load(state)
+  await scenario.enterFullscreen()
+  const overlay = new ExtensionOverlay(page)
+  await overlay.expectChatLoaded({ timeout: 12000 })
+  const chat = page.frameLocator('iframe[data-ylc-chat]')
+  const body = chat.locator('body')
+  const composer = chat.locator('[contenteditable][aria-label="Chat draft"]')
+  await expect(body).toHaveClass(/chat-only-display/)
+  await overlay.frame().hover()
+  await composer.click()
+  await page.keyboard.press('ControlOrMeta+A')
+  await page.keyboard.type('draft')
+  await page.mouse.move(1100, 600)
+  for (let index = 0; index < 3; index += 1) {
+    await page.waitForTimeout(350)
+    await expect(composer).toBeFocused()
+    await expect(body).not.toHaveClass(/chat-only-display/)
+    await page.keyboard.type('x')
+  }
+  await expect(composer).toHaveText('draftxxx')
+  await expect(chat.locator('#input-panel')).toBeVisible()
+  await overlay.clickPlayerBoundaryProbe()
+  await expect(composer).not.toBeFocused()
+  await expect(body).toHaveClass(/chat-only-display/)
+  await expect(composer).toHaveText('draftxxx')
+  expect(await page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true)
+  await scenario.exitFullscreen()
+  await overlay.expectOverlayRemoved()
+})
+
 test('keeps an actively edited native draft visible until focus leaves the composer', { tag: ['@fixture', '@live'] }, async ({
   page,
   extension,

@@ -1,7 +1,8 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider } from 'jotai'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { Modal } from '@/shared/components/Modal'
 import { DEFAULT_CHAT_SETTINGS } from '@/shared/settings/migrateSettings'
 import { chatSettingsStateAtom, editorSessionStateAtom, localeStateAtom } from '@/shared/state/atoms'
 import { createTestStore, renderWithStore } from '@/shared/state/testUtils'
@@ -198,6 +199,58 @@ describe('FontFamilyInput', () => {
 
     expect(view.getByRole('button', { name: 'Next control' })).toHaveFocus()
     expect(view.queryByRole('combobox')).not.toBeInTheDocument()
+  })
+
+  it('keeps Escape local after Shift+Tab returns from search to the trigger', async () => {
+    const user = userEvent.setup()
+    const escaped = vi.fn()
+    const before = store.get(chatSettingsStateAtom)
+    const view = renderWithStore(
+      <Modal isOpen ariaLabel='Settings' onRequestClose={escaped} shouldFocusAfterRender={false}>
+        <FontFamilyInput />
+      </Modal>,
+      store,
+    )
+    const trigger = view.getByRole('button', { name: /content\.setting\.fontFamily/ })
+    await user.click(trigger)
+    await waitFor(() => expect(view.getByRole('combobox')).toHaveFocus())
+    await user.tab({ shift: true })
+    expect(trigger).toHaveFocus()
+    expect(view.getByRole('combobox')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+
+    expect(view.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+    expect(escaped).not.toHaveBeenCalled()
+    expect(store.get(chatSettingsStateAtom)).toEqual(before)
+  })
+
+  it('closes when focus leaves through the trigger and clears search without moving focus back', async () => {
+    const user = userEvent.setup()
+    const view = renderWithStore(
+      <>
+        <button type='button'>Previous control</button>
+        <FontFamilyInput />
+      </>,
+      store,
+    )
+    const trigger = view.getByRole('button', { name: /content\.setting\.fontFamily/ })
+    await user.click(trigger)
+    await waitFor(() => expect(view.getByRole('combobox')).toHaveFocus())
+    await user.keyboard('Noto')
+    await user.tab({ shift: true })
+    expect(trigger).toHaveFocus()
+    expect(view.getByRole('combobox')).toBeInTheDocument()
+
+    await user.tab({ shift: true })
+
+    expect(view.getByRole('button', { name: 'Previous control' })).toHaveFocus()
+    expect(view.queryByRole('combobox')).not.toBeInTheDocument()
+    await user.tab()
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(view.getByRole('combobox')).toHaveFocus())
+    expect(view.getByRole('combobox')).toHaveValue('')
   })
 
   it('keeps keyboard navigation active when scrolling brings another option under a stationary pointer', async () => {

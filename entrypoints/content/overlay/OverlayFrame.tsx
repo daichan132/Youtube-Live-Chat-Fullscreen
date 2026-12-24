@@ -23,7 +23,7 @@ export type OverlayFrameProps = {
   settingsOpen?: boolean
   onOpenSettings?: (source: HTMLElement) => void
   onChatVisibilityChange?: (visible: boolean) => void
-  onInteractionStateChange?: (state: ReturnType<typeof useOverlayInteraction>['state']) => void
+  onInteractionStateChange?: (state: ReturnType<typeof useOverlayInteraction>['state'], chatInputFocused?: boolean) => void
 }
 
 export const OverlayFrame = ({
@@ -96,7 +96,10 @@ export const OverlayFrame = ({
   const chatBoundsRevision = `${coordinates.x}:${coordinates.y}:${size.width}:${size.height}`
 
   useEffect(() => onChatVisibilityChange?.(interaction.chatVisible), [interaction.chatVisible, onChatVisibilityChange])
-  useEffect(() => onInteractionStateChange?.(interaction.state), [interaction.state, onInteractionStateChange])
+  useEffect(
+    () => onInteractionStateChange?.(interaction.state, chatInputFocused),
+    [interaction.state, chatInputFocused, onInteractionStateChange],
+  )
 
   const handleKeyboardMove = (event: KeyboardEvent<HTMLElement>) => {
     if (

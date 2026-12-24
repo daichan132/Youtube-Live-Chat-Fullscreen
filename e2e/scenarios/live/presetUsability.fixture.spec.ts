@@ -1,6 +1,7 @@
 import { expect, test } from '@e2e/fixtures'
 import { ExtensionOverlay } from '@e2e/pages/ExtensionOverlay'
 import { YouTubeScenario } from '@e2e/support/youtubeScenario'
+import { waitForFramePointerTarget } from '@e2e/utils/actions'
 import { setRangeWithKeyboard } from '@e2e/utils/rangeInput'
 import { patchOverlayStore } from '@e2e/utils/storageHelper'
 import type { Locator } from '@playwright/test'
@@ -44,7 +45,10 @@ test('keeps settings open when text selection ends on the backdrop, and closes o
   await page.locator('[data-ylc-settings-btn]').click()
   const frame = page.locator('[data-ylc-settings-frame]')
   const settings = page.frameLocator('[data-ylc-settings-frame]')
-  await settings.getByRole('tab', { name: 'Presets', exact: true }).click()
+  const presetsTab = settings.getByRole('tab', { name: 'Presets', exact: true })
+  await waitForFramePointerTarget(presetsTab)
+  await presetsTab.click()
+  await expect(presetsTab).toHaveAttribute('aria-selected', 'true')
   const nameInput = settings.getByRole('textbox', { name: 'Preset name', exact: true }).last()
   await nameInput.scrollIntoViewIfNeeded()
   const bounds = await nameInput.boundingBox()
@@ -57,6 +61,36 @@ test('keeps settings open when text selection ends on the backdrop, and closes o
   await expect(settings.getByRole('tab', { name: 'Presets', exact: true })).toBeVisible()
   await page.mouse.click(2, 2)
   await expect(frame).toHaveCount(0)
+})
+
+test('accepts one tab click after settings opens across fullscreen re-entry', async ({ page }) => {
+  const scenario = new YouTubeScenario(page)
+  const overlay = new ExtensionOverlay(page)
+  for (let cycle = 0; cycle < 12; cycle++) {
+    await test.step(`fullscreen entry ${cycle + 1}`, async () => {
+      await scenario.load({
+        video: { id: 'preset-first-click', title: 'Preset first click fixture', mode: 'live' },
+        page: { chatContainer: 'present', chatDimensions: 'standard' },
+        fullscreen: false,
+        chat: { mode: 'live', native: { state: 'absent' }, response: 'playable' },
+      })
+      await scenario.enterFullscreen()
+      await overlay.expectChatLoaded({ timeout: 12000 })
+      await overlay.revealControls()
+      await page.locator('[data-ylc-settings-btn]').click()
+      const settings = page.frameLocator('[data-ylc-settings-frame]')
+      const presetsTab = settings.getByRole('tab', { name: 'Presets', exact: true })
+      await waitForFramePointerTarget(presetsTab)
+      await presetsTab.click()
+      await expect(presetsTab).toHaveAttribute('aria-selected', 'true')
+      await expect(settings.getByRole('textbox', { name: 'Preset name', exact: true }).last()).toBeVisible()
+      await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true)
+      await settings.getByRole('button', { name: 'Close', exact: true }).click()
+      await expect(page.locator('[data-ylc-settings-frame]')).toHaveCount(0)
+      await scenario.exitFullscreen()
+      await overlay.expectOverlayRemoved()
+    })
+  }
 })
 
 test('names the exact deletion target and leaves settings intact on cancellation', async ({ page, extension }, testInfo) => {
@@ -96,6 +130,32 @@ test('selects the added name so typing immediately replaces Untitled', async ({ 
     })
     .toBe('Evening chat')
   await testInfo.attach('named-new-preset', { body: await page.screenshot(), contentType: 'image/png' })
+})
+
+test('cancels keyboard reorder on Tab so Escape can cancel a name edit', async ({ page, extension }) => {
+  await page.getByRole('tab', { name: 'Presets', exact: true }).click()
+  const rows = page.locator('[data-ylc-preset-item]')
+  const originalOrder = await rows.evaluateAll(items => items.map(item => item.getAttribute('data-ylc-preset-item')))
+  const stored = await extension.storage.get(APPEARANCE_STORAGE_KEY)
+  const row = page.locator('[data-ylc-preset-item="night"]')
+  const handle = row.getByRole('button', { name: /^Reorder / })
+  const input = row.getByRole('textbox', { name: 'Preset name', exact: true })
+  await handle.click()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('ArrowUp')
+  await expect(handle).toHaveAttribute('aria-pressed', 'true')
+  expect(await rows.evaluateAll(items => items.map(item => item.getAttribute('data-ylc-preset-item')))).not.toEqual(originalOrder)
+  await expect(handle).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(input).toBeFocused()
+  await expect(handle).toHaveAttribute('aria-pressed', 'false')
+  expect(await rows.evaluateAll(items => items.map(item => item.getAttribute('data-ylc-preset-item')))).toEqual(originalOrder)
+  await page.keyboard.press('ControlOrMeta+A')
+  await page.keyboard.type('Cancelled name')
+  await page.keyboard.press('Escape')
+  await expect(input).toHaveValue(presetName)
+  await expect(page.getByRole('dialog')).toBeVisible()
+  expect(await extension.storage.get(APPEARANCE_STORAGE_KEY)).toEqual(stored)
 })
 
 test('marks only matching settings, tracks edits and Undo, and keeps Apply focus stable', async ({ page, extension }, testInfo) => {

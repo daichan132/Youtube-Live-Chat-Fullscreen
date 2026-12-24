@@ -33,7 +33,7 @@ export const SettingColorPicker = ({ rgba, label, onChange, onInteractionStart, 
   }, [])
 
   useEnsureSettingPanelVisibility({ isOpen: display, anchorRef: triggerRef, popupRef: menuRef })
-  useShadowClickAway(rootRef, () => closePicker())
+  useShadowClickAway(rootRef, () => closePicker(), display)
 
   useEffect(() => {
     if (!display) return
