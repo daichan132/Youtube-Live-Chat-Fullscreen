@@ -89,6 +89,23 @@ afterEach(() => {
 })
 
 describe('borrowed document restoration after profile updates', () => {
+  it('keeps messages-only chrome expanded for native input focus independently of pointer hover', () => {
+    const { reconciler, native } = borrow()
+    reconciler.setProfile({ ...DEFAULT_CHAT_PROFILE, display: { ...DEFAULT_CHAT_PROFILE.display, contentMode: 'messages-only' } })
+    expect(native.doc.body.classList.contains(IFRAME_CHAT_ONLY_CLASS)).toBe(true)
+
+    reconciler.setInteraction('idle', true)
+    expect(native.doc.body.classList.contains(IFRAME_CHAT_ONLY_CLASS)).toBe(false)
+    reconciler.setInteraction('hovering-controls', true)
+    expect(native.doc.body.classList.contains(IFRAME_CHAT_ONLY_CLASS)).toBe(false)
+    reconciler.setInteraction('dragging', true)
+    expect(native.doc.body.classList.contains(IFRAME_CHAT_ONLY_CLASS)).toBe(false)
+    reconciler.setInteraction('idle', false)
+    expect(native.doc.body.classList.contains(IFRAME_CHAT_ONLY_CLASS)).toBe(true)
+    reconciler.releaseIframe(null)
+    expectNativeStyles(native)
+  })
+
   it('leaves native chat untouched until attachment, then applies the latest profile and interaction', () => {
     const { reconciler, iframe, host, native, attach } = borrow(false)
 

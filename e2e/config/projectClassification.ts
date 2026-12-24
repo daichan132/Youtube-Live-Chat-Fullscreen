@@ -29,6 +29,7 @@ export const FIXTURE_SPECS = [
   'live/nativeStylesheetReadiness.fixture.spec.ts',
   'live/managedNativeHandoff.fixture.spec.ts',
   'live/nativeChatSource.fixture.spec.ts',
+  'live/nativeChatActivation.fixture.spec.ts',
   'live/noChatVideo.fixture.spec.ts',
   'live/overlayInteraction.fixture.spec.ts',
   'live/overlayControlsUsability.fixture.spec.ts',

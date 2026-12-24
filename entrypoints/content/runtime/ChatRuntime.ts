@@ -54,7 +54,10 @@ export interface ChatRuntime {
   setEnabled(enabled: boolean): void
   setProfile(profile: ChatProfile): void
   setOverlayContainer(container: HTMLElement | null): void
-  setOverlayInteraction(state: 'idle' | 'hovering-chat' | 'hovering-controls' | 'dragging' | 'resizing' | 'settings-open'): void
+  setOverlayInteraction(
+    state: 'idle' | 'hovering-chat' | 'hovering-controls' | 'dragging' | 'resizing' | 'settings-open',
+    chatInputFocused?: boolean,
+  ): void
 }
 
 const ARCHIVE_OPEN_COOLDOWN_MS = 2000
@@ -229,8 +232,8 @@ export class ChatRuntimeImpl implements ChatRuntime {
       this.scheduleReconcile()
   }
 
-  setOverlayInteraction = (state: Parameters<ChatRuntime['setOverlayInteraction']>[0]) => {
-    this.updateResources(() => this.resources.setInteraction(state))
+  setOverlayInteraction = (state: Parameters<ChatRuntime['setOverlayInteraction']>[0], chatInputFocused = false) => {
+    this.updateResources(() => this.resources.setInteraction(state, chatInputFocused))
   }
 
   private updateResources = (update: () => void) => {

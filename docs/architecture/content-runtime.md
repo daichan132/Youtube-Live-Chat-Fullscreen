@@ -17,6 +17,8 @@ This subsystem owns:
 
 Overlay geometry and pointer interaction run separately in `overlay/`. Settings storage is also independent: the runtime receives only an effective `ChatProfile` from React. The background handler serves only allowlisted packaged assets; it does not coordinate chat state or own any session resources.
 
+While the overlay is mounted, React treats a trusted primary `click` on a native chat control or trigger as the user's intent to return to native chat, and persists YLC as disabled. Native buttons generate that same activation for a left click, Enter, and Space; right/middle clicks and cancelled pointer presses do not disable YLC. Programmatic clicks used by archive recovery are ignored. The capture listener observes the action without cancelling or replaying it and is removed when the overlay unmounts.
+
 ## Route and bootstrap lifecycle
 
 `getYouTubeContentSurface(href)` is the route authority. It rejects non-YouTube origins and returns a stable activation key for:

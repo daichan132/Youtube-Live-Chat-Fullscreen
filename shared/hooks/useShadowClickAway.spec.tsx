@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useRef, useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { useShadowClickAway } from './useShadowClickAway'
 
 const Menu = ({ revision = 'current' }: { revision?: string }) => {
@@ -18,6 +18,35 @@ const Menu = ({ revision = 'current' }: { revision?: string }) => {
 }
 
 describe('useShadowClickAway', () => {
+  it('observes outside input only while its owner is enabled, including reopening and unmount', async () => {
+    const user = userEvent.setup()
+    const onAway = vi.fn()
+    const Target = ({ enabled }: { enabled: boolean }) => {
+      const ref = useRef<HTMLDivElement>(null)
+      useShadowClickAway(ref, onAway, enabled)
+      return <div ref={ref}>Menu owner</div>
+    }
+    const view = render(<Target enabled={false} />)
+    await user.click(document.body)
+    expect(onAway).not.toHaveBeenCalled()
+
+    view.rerender(<Target enabled />)
+    await user.click(view.getByText('Menu owner'))
+    expect(onAway).not.toHaveBeenCalled()
+    await user.click(document.body)
+    expect(onAway).toHaveBeenCalledTimes(1)
+
+    view.rerender(<Target enabled={false} />)
+    await user.click(document.body)
+    expect(onAway).toHaveBeenCalledTimes(1)
+    view.rerender(<Target enabled />)
+    await user.click(document.body)
+    expect(onAway).toHaveBeenCalledTimes(2)
+    view.unmount()
+    await user.click(document.body)
+    expect(onAway).toHaveBeenCalledTimes(2)
+  })
+
   it('keeps a menu open for clicks inside its shadow root and closes it for an outside click', async () => {
     const user = userEvent.setup()
     const host = document.createElement('div')

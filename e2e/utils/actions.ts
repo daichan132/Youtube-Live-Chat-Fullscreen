@@ -1,4 +1,17 @@
-import type { Locator } from '@playwright/test'
+import { expect, type Locator } from '@playwright/test'
+
+/** DOM visibility can precede native pointer routing into a newly mounted iframe. */
+export const waitForFramePointerTarget = async (locator: Locator) => {
+  await expect
+    .poll(
+      async () => {
+        await locator.hover()
+        return locator.evaluate(element => element.matches(':hover'))
+      },
+      { message: 'The real pointer must reach the target inside the iframe' },
+    )
+    .toBe(true)
+}
 
 export type ReliableClickOptions = {
   /** Enable JS fallback (Stage 3: dispatchEvent). Default: false. */

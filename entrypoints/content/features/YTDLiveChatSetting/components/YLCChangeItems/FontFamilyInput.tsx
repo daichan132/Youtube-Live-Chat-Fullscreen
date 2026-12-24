@@ -162,7 +162,7 @@ const FontFamilyInputUI = ({ value, onCommit }: { value: string; onCommit: (font
     setSearchValue('')
     if (returnFocus) triggerRef.current?.focus({ preventScroll: true })
   }, [])
-  useShadowClickAway(rootRef, () => closeMenu())
+  useShadowClickAway(rootRef, () => closeMenu(), isOpen)
 
   const commitFontFamily = useCallback(
     (nextFontFamily: string) => {
@@ -205,14 +205,8 @@ const FontFamilyInputUI = ({ value, onCommit }: { value: string; onCommit: (font
         }
         return
       }
-
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        event.stopPropagation()
-        closeMenu(true)
-      }
     },
-    [activeIndex, closeMenu, commitFontFamily, filteredOptions],
+    [activeIndex, commitFontFamily, filteredOptions],
   )
 
   const handleToggleMenu = useCallback(() => {
@@ -223,7 +217,23 @@ const FontFamilyInputUI = ({ value, onCommit }: { value: string; onCommit: (font
   const currentValue = displayLabel || defaultLabel
 
   return (
-    <div className='ylc-font-combobox ylc-action-fill' ref={rootRef} data-ylc-font-combobox='true'>
+    // biome-ignore lint/a11y/noStaticElementInteractions: Escape bubbles from the focusable trigger and search within this composite.
+    <div
+      className='ylc-font-combobox ylc-action-fill'
+      ref={rootRef}
+      data-ylc-font-combobox='true'
+      onKeyDown={event => {
+        if (!isOpen || event.defaultPrevented || event.nativeEvent.isComposing || event.key !== 'Escape') return
+        event.preventDefault()
+        event.stopPropagation()
+        closeMenu(true)
+      }}
+      onBlur={event => {
+        if (!isOpen) return
+        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return
+        closeMenu()
+      }}
+    >
       <button
         ref={triggerRef}
         type='button'
@@ -257,9 +267,6 @@ const FontFamilyInputUI = ({ value, onCommit }: { value: string; onCommit: (font
             value={searchValue}
             onChange={event => setSearchValue(event.target.value)}
             onKeyDown={handleSearchKeyDown}
-            onBlur={event => {
-              if (!(event.relatedTarget instanceof Node) || !rootRef.current?.contains(event.relatedTarget)) closeMenu()
-            }}
             placeholder={t('content.setting.fontSearch')}
             role='combobox'
             aria-expanded={isOpen && hasSuggestions}
