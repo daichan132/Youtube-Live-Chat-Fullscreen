@@ -161,6 +161,18 @@ describe('runtimeModel', () => {
     expect(transition.plan.chat).toEqual({ kind: 'acquire', decision: second })
   })
 
+  it('shows no overlay of the previous video while it looks for the chat of the next one', () => {
+    const active = activate(available('video-1', 'live'))
+    const transition = transitionRuntimeModel(active.model, {
+      enabled: true,
+      decision: { kind: 'pending', videoId: 'video-2', mode: 'live', canToggle: false },
+      lease: active.lease,
+    })
+
+    expect(transition.plan.chat).toEqual({ kind: 'none', ensureNativeVisible: false })
+    expect(transition.model.view).toMatchObject({ status: 'searching', showOverlay: false })
+  })
+
   it('replaces a borrowed lease when the same video resolves to a different iframe', () => {
     const first = available('video-1', 'live', iframe('first-source'))
     const active = activate(first)
@@ -328,8 +340,12 @@ describe('runtimeModel', () => {
     expect(recovered.model.view.loading).toBe(false)
   })
 
-  it('releases an active archive lease while retaining the available switch when disabled', () => {
-    const decision = available('video-1', 'archive')
+  // Only a replay opens its panel on the page for the overlay, so only a replay asks for the panel back.
+  it.each([
+    ['archive', true],
+    ['live', false],
+  ] as const)('releases an active %s lease while retaining the available switch when disabled', (mode, ensureNativeVisible) => {
+    const decision = available('video-1', mode)
     const active = activate(decision)
     const transition = transitionRuntimeModel(active.model, {
       enabled: false,
@@ -339,7 +355,7 @@ describe('runtimeModel', () => {
 
     expect(transition.model.state).toEqual({ status: 'inactive', reason: 'disabled' })
     expect(transition.model.view).toMatchObject({ showSwitch: true, showOverlay: false })
-    expect(transition.plan.chat).toEqual({ kind: 'none', ensureNativeVisible: true })
+    expect(transition.plan.chat).toEqual({ kind: 'none', ensureNativeVisible })
   })
 
   it('declares complete cleanup for stop while a retry and lease are owned', () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_CHAT_SETTINGS } from '../../shared/settings/migrateSettings'
 import type { ChatGeometry } from '../../shared/settings/model'
 import { APPEARANCE_STORAGE_KEY, GEOMETRY_STORAGE_KEY, LEGACY_CHAT_STORAGE_KEY } from '../../shared/settings/storageKeys'
-import type { ExtensionStorage } from '../support/extension/extensionStorage'
+import type { ExtensionStorage } from '../support/extension/extensionIdentity'
 import { patchOverlayStore } from './storageHelper'
 
 const envelope = (value: unknown) => ({ schemaVersion: 1, writerId: 'existing-writer', value })

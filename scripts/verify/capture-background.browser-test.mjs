@@ -3,7 +3,8 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { chromium } from '@playwright/test'
-import { compileYouTubeScenario } from '../../e2e/support/youtubeScenario/compiler.ts'
+import { compileYouTubePage } from '../../e2e/support/youtubeScenario/compiler.ts'
+import { liveStream } from '../../e2e/support/youtubeScenario/pages.ts'
 import { decodePng } from '../../e2e/support/pixelMetrics.ts'
 import { captureFullscreenSurface, hasUsableNativeComposer, resolveCapturePage } from './capture-support.mjs'
 import { applyExtensionSettings } from './extension-settings.mjs'
@@ -16,12 +17,7 @@ const extensionPath = path.resolve('.output/chrome-mv3')
 const manifest = JSON.parse(await readFile(path.join(extensionPath, 'manifest.json'), 'utf8'))
 assert(!JSON.stringify(manifest).includes('e2e'), 'Build the production extension before this test.')
 const profile = await mkdtemp(path.join(os.tmpdir(), 'ylc-background-capture-'))
-const compiled = compileYouTubeScenario({
-  video: { id: 'background-capture-fixture', title: 'Offline capture fixture', mode: 'live' },
-  page: { chatContainer: 'present', chatDimensions: 'standard' },
-  fullscreen: false,
-  chat: { mode: 'live', native: { state: 'playable' }, response: 'playable' },
-})
+const compiled = compileYouTubePage(liveStream({ id: 'background-capture-fixture', title: 'Offline capture fixture', native: { state: 'playable' } }))
 const video = `<script>
   const player = document.getElementById('movie_player');
   if (!player) throw new Error('Offline capture fixture is missing its player.');
@@ -33,8 +29,8 @@ const video = `<script>
   video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain';
   player.prepend(video); video.play();
 </script>`
-const watchHtml = compiled.watchHtml.replace('</body>', `${video}</body>`)
-const chatHtml = compiled.chatRoutes[0].body
+const watchHtml = compiled.html.replace('</body>', `${video}</body>`)
+const chatHtml = compiled.chat.html
   .replace(
     '</head>',
     `<style>
@@ -84,10 +80,8 @@ try {
     if (url.protocol === 'chrome-extension:') return route.continue()
     if (url.hostname !== 'www.youtube.com') return route.abort()
     if (url.pathname === '/watch') return route.fulfill({ contentType: 'text/html', body: watchHtml })
-    const chat = compiled.chatRoutes.find(
-      candidate => new URL(candidate.pattern.replaceAll('*', ''), 'https://www.youtube.com').pathname === url.pathname,
-    )
-    return chat ? route.fulfill({ contentType: 'text/html', body: chatHtml }) : route.fulfill({ status: 404, body: '' })
+    if (url.pathname === '/live_chat') return route.fulfill({ contentType: 'text/html', body: chatHtml })
+    return route.fulfill({ status: 404, body: '' })
   })
   const identity = await findLoadedExtension(browser, extensionPath)
   assert.equal(identity.version, manifest.version)
@@ -96,7 +90,7 @@ try {
   const sentinel = await context.newPage()
   await sentinel.setContent('<html><body style="background:rgb(200,20,20)">Active sentinel tab</body></html>')
   await sentinel.bringToFront()
-  const capture = await createBackgroundPage(browser, compiled.watchUrl)
+  const capture = await createBackgroundPage(browser, compiled.url)
   await capture.waitForLoadState('domcontentloaded')
   await applyExtensionSettings({
     page: capture,

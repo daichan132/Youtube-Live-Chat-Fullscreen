@@ -1,0 +1,111 @@
+import { expect, test } from '@e2e/fixtures'
+import { expectInside } from '@e2e/utils/bounds'
+import { setRangeWithKeyboard } from '@e2e/utils/rangeInput'
+import { savedAppearance } from '@e2e/utils/storageHelper'
+
+// The color picker and the list of fonts, where the browser decides: what Tab reaches next, what fits
+// in the window, and what Undo does in a text field. The rest is covered beside the components.
+
+test('goes through a color picker with Tab, which closes it behind itself', async ({ page, openSettingsPage }) => {
+  const settings = await openSettingsPage()
+  const goThrough = async () => {
+    await expect(settings.colorPicker()).toHaveCount(1)
+    for (const name of ['Color', 'Hue', 'Alpha'] as const) {
+      await page.keyboard.press('Tab')
+      await expect(settings.pickerSlider(name)).toBeFocused()
+      await expect(settings.pickerSlider(name)).toHaveCSS('outline-style', 'solid')
+    }
+    await page.keyboard.press('Tab')
+    await expect(settings.colorPicker()).toHaveCount(0)
+  }
+  await settings.color('Background Color').click()
+  await goThrough()
+  await expect(settings.slider('Blur')).toBeFocused()
+
+  await page.keyboard.press('Tab')
+  await expect(settings.color('Text Color')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await goThrough()
+  await expect(settings.color('Member Name Color')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(settings.colorPicker()).toHaveCount(1)
+})
+
+test('opens every color picker inside a narrow window', async ({ page, openSettingsPage }) => {
+  const window = { width: 320, height: 420 }
+  const settings = await openSettingsPage({ viewport: window })
+  for (const name of ['Background Color', 'Text Color', 'Member Name Color'] as const) {
+    await settings.color(name).click()
+    await expectInside(settings.colorPicker(), window)
+    await page.keyboard.press('Escape')
+    await expect(settings.colorPicker()).toHaveCount(0)
+  }
+})
+
+for (const window of [
+  { width: 1280, height: 720 },
+  { width: 400, height: 300 },
+]) {
+  test(`keeps the font chosen with the arrow keys in view, in a window of ${window.width}×${window.height}`, async ({
+    page,
+    openSettingsPage,
+  }) => {
+    const settings = await openSettingsPage({ viewport: window, appearance: { fontFamily: 'Roboto' } })
+    await settings.font().click()
+    await expect(settings.fontSearch()).toBeFocused()
+    await expectInside(page.locator('[data-ylc-font-combobox-menu]'), settings.body(), { tolerance: 1 })
+    const fonts = settings.fonts().getByRole('option')
+    const expectChosen = async (index: number) => {
+      const font = fonts.nth(index)
+      await expect(settings.fontSearch()).toHaveAttribute('aria-activedescendant', (await font.getAttribute('id')) ?? 'missing')
+      await expectInside(font, settings.fonts(), { tolerance: 1 })
+    }
+    const count = await fonts.count()
+    await expect(fonts.nth(1)).toHaveText('Roboto')
+    for (let step = 0; step < 12; step++) await page.keyboard.press('ArrowDown')
+    await expectChosen(13)
+    for (let step = 0; step < 13; step++) await page.keyboard.press('ArrowUp')
+    await expectChosen(0)
+    await page.keyboard.press('ArrowUp')
+    await expectChosen(count - 1)
+    await page.keyboard.press('ArrowDown')
+    await expectChosen(0)
+  })
+}
+
+test('undoes typing in the search and a change of style separately', async ({ page, openSettingsPage }) => {
+  const settings = await openSettingsPage({ appearance: { fontSize: 13 } })
+  const size = settings.slider('Text Size')
+  await setRangeWithKeyboard(size, 14)
+  await settings.font().click()
+  await expect(settings.fontSearch()).toBeFocused()
+  await page.keyboard.type('Roboto')
+  await page.keyboard.press('ControlOrMeta+Z')
+  await expect(settings.fontSearch()).not.toHaveValue('Roboto')
+  await expect(size).toHaveValue('14')
+  await page.keyboard.press('Escape')
+  await size.focus()
+  await page.keyboard.press('ControlOrMeta+Z')
+  await expect(size).toHaveValue('13')
+})
+
+test('finishes a word that an input method is still composing before it chooses a font', async ({ page, extension, openSettingsPage }) => {
+  const settings = await openSettingsPage({ appearance: { fontFamily: 'Roboto' } })
+  const savedFont = async () => (await savedAppearance(extension))?.profile.appearance.fontFamily
+  await settings.font().click()
+  await expect(settings.fontSearch()).toBeFocused()
+  const keyboard = await page.context().newCDPSession(page)
+  await keyboard.send('Input.imeSetComposition', { text: 'Roboto Slab', selectionStart: 11, selectionEnd: 11 })
+  await expect(settings.fonts().getByRole('option', { name: 'Roboto Slab', exact: true })).toBeVisible()
+
+  await page.keyboard.press('Enter')
+  await expect(settings.fontSearch()).toBeVisible()
+  expect(await savedFont()).toBe('Roboto')
+
+  await keyboard.send('Input.insertText', { text: 'Roboto Slab' })
+  await page.keyboard.press('Enter')
+  await expect(settings.fontSearch()).toHaveCount(0)
+  await expect(settings.font()).toHaveText('Roboto Slab')
+  await expect.poll(savedFont).toBe('Roboto Slab')
+  await keyboard.detach()
+})

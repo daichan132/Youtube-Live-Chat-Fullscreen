@@ -1,129 +1,125 @@
-# Test contract matrix
+# Testing
 
-Tests are separated by the boundary they prove. Pull-request source and package gates stay deterministic; real YouTube compatibility remains in the canary layer.
+A test is worth having when it fails as soon as a viewer, a contributor or a store would notice a fault, and stays quiet otherwise. This guide says which test to write, how to write it, and what the automatic checks guarantee.
 
-| Behavior | Core (`node`) | DOM (`jsdom`) | Fixture E2E | Package contract | Real YouTube canary |
-| --- | --- | --- | --- | --- | --- |
-| URL and live/archive/no-chat decision | Primary | Observation integration | Representative routes and lifecycle |  | Compatibility only |
-| iframe borrow/restore | Pure transition rules | Primary ownership behavior | Exact browser lifecycle |  | Representative smoke |
-| settings normalize/migration | Primary | Storage synchronization | Representative round trip |  |  |
-| overlay geometry/style | Placement math | Pointer/observer behavior | Browser boundary |  |  |
-| popup/content messaging | Payload shape | Extension API integration | One round trip |  |  |
-| locales and permissions | Locale resolution | Rendering | Representative locale UI | Primary inventory/manifest policy |  |
+## Which test to write
+
+Write a test in the fastest place that can show the fault. The word before `.spec` decides where it runs, and there is no list to update.
+
+| To check | Name | Runs in |
+| --- | --- | --- |
+| A decision, a calculation, the form of saved data | `*.unit.spec.ts(x)` | Node: Vitest `core` |
+| Components, listeners, storage, changes to YouTube's page | `*.dom.spec.ts(x)` | jsdom: Vitest `dom` |
+| Packages, scripts, workflows and configuration | `*.contract.spec.ts`, `.mjs` | Node: Vitest `contracts` |
+| Layout, paint, fullscreen, iframes, the real pointer and keyboard | `*.fixture.spec.ts` | Chromium with a local YouTube page: Playwright `fixture` |
+| That the packed extension starts | `*.production.spec.ts` | Chromium with the production ZIP: Playwright `production-chrome` |
+| That the extension still fits today's YouTube | `*.canary.spec.ts` | Chromium on youtube.com: Playwright `canary` |
+| Nothing: it takes the store pictures | `*.capture.spec.ts` | Chromium: Playwright `store-assets` |
+
+Prove each rule once, in the fastest place. Add a browser test that shows it from end to end where the browser decides the result. A browser test takes about a second, the others a small part of that. The comment at the top of each browser test file says what it covers and where the rest is covered.
+
+The [discovery contract](../../tests/contracts/testDiscovery.contract.spec.ts) asks Vitest and Playwright which files they run. It fails for a name without one of these words, and for a file that would run twice, in the wrong project or with access to the real YouTube. It also checks that tests of other checkouts in `.cache/`, `.output/` and `.wxt/` stay out.
 
 ## Choosing assertions
 
-Start from a user-visible outcome or a documented boundary. Expected values should come from that contract, rather than the implementation's calculations or a stub's return value.
+- **Check what people notice:** what is on the screen, what is saved, what is sent. How often an inner function is called matters only where a limit is documented.
+- **Write the expected values out.** Write `x: 110` instead of calling the function that the product uses. A mistake in it would be on both sides.
+- **Vary one thing at a time.** Start from the usual state. Combine two variations only where they affect each other: every combination of size, color and language takes long and shows nothing new.
+- **Rule out an empty success.** "No chat is shown" is also true when the extension never started, and a click "above the edge" proves nothing where there is no edge. Show the opposite on the same page, ask the extension with `askPage`, or check first that the two parts overlap.
+- **Do not depend on the speed of the computer.** `expect` waits by itself, and a fixed time is either too short or too long. Timers belong in a DOM test with a controlled clock.
+- **Look for a while where nothing may change.** `expectToStay` reads a value again and again. One look at the end would miss a short change.
+- **Use the real parts together** where their result matters. The [persistence tests](../../shared/runtime/persistenceRecovery.dom.spec.ts) use the real settings repository on a controlled browser storage, and compare everything that is stored, also after an edit that changes nothing.
+- **See the test fail once.** Put the fault into the code, see the test fail, and take the fault out again. Coverage shows what was never run, not what is checked.
+- **Remove what another test already proves.** `yarn store:check` reads every store text, for example, so its own tests only need a few misleading ones. Keep the contracts for packages, privacy, cleanup and limited retries.
 
-- Exercise owned collaborators together when their result matters. The [runtime persistence tests](../../shared/runtime/persistenceRecovery.dom.spec.ts) use the real settings repository and controlled browser storage to check saved domains, reopening, failed imports, and Retry.
-- Assert saved values, rendered controls, exported data, or externally delivered messages. Avoid fixing internal delegation order or query-call counts unless the count itself protects a documented scheduling or resource limit.
-- Keep explicit package, privacy, cleanup, and bounded-retry contracts. Replacing every mock or deleting every source check would lose useful protection.
-- Replace or remove a redundant test when an existing behavior test already protects its contract. Keep pure transformations in the Node project and browser-dependent behavior in DOM or browser tests.
+Some traps in this project:
 
-For unchanged settings, the persistence tests check the complete stored domains and their writer IDs after no-op edits. This detects unintended writes without requiring a particular state-object identity. The popup switch test also checks the saved value after reopening and confirms that changing it leaves the theme domain alone.
+- Events that cross the edge of a shadow root have to be real ones. A made-up path can accept code that takes the host for the clicked element. See the [click-away tests](../../shared/hooks/useShadowClickAway.dom.spec.tsx).
+- jsdom writes shorthands, colors and times in its own way, so compare computed longhand properties there. It does not lay out or paint. Whether a style reaches its element in the built extension is a question for the browser.
+- An iframe that has an address can still show an error page. `overlay.expectChatLoaded()` looks for the list of messages inside.
+- Generated files are compared with what people wrote. Generating them again with the same script would repeat its mistake.
+- The settings window can be seen a moment before the pointer reaches into its iframe, and Chromium may never answer a key that goes to an iframe on its way out. `overlay.openSettings()` and `overlay.closeSettingsWithEscape()` take care of both.
 
-Coverage helps locate gaps; a higher number is not evidence that assertions catch faults. When strengthening a weak test, temporarily introduce a representative fault, confirm the new assertion fails, and restore the implementation. Also check an equivalent implementation change when refactoring resistance is the reason for the replacement.
+[良いテストを書き、良いテストを見分ける](https://zenn.dev/nexta_/articles/unit-testing-principles-essence) and Khorikov's [When to Mock](https://enterprisecraftsmanship.com/posts/when-to-mock/) explain the thinking behind this.
 
-For real-input press-and-hold tests, sample the rendered layout after release and require it to stay unchanged over later repeat intervals. A repeat can legitimately run between an earlier snapshot and delivery of the release command. Controlled-clock DOM tests separately pin exact activation counts and the absence of an extra release click.
+## Writing a browser test
 
-For geometry, specify the player dimensions and expected pixels or storage ratios directly; importing the production converter into both sides of an assertion can hide a conversion defect. The [popup browser scenarios](../../e2e/scenarios/popup/popup.spec.ts) also verify the network blocker against an offline fallback that would succeed without it, so DNS failures cannot make the test pass. Scenario classification is checked once in [`projectClassification.spec.ts`](../../e2e/config/projectClassification.spec.ts); fixture API behavior is exercised by the browser scenarios rather than a list of prototype method names.
+Browser tests are in [`e2e/scenarios/`](../../e2e/scenarios/), with one folder for each topic: `chat`, the `overlay` around it, the `settings` window, the `popup`, the `session` that follows the viewer from video to video, and `accessibility`.
 
-The [overlay interaction scenario](../../e2e/scenarios/live/overlayInteraction.fixture.spec.ts) checks that each chat visibility setting affects its corresponding native element while leaving the other elements visible. It also checks emoji category colors and native reaction button colors in the browser. CSS source strings alone cannot prove a declaration applies to the intended element or survives the build.
+```ts
+import { test } from '@e2e/fixtures'
 
-For generated locales, compare each bundled value with the authored translation at its key. Regenerating expected files with the same compiler cannot detect a compiler mapping fault. The generated locale and translation-key types are also checked as TypeScript unions against authored files, so a string appearing in the wrong type does not satisfy the check.
+const layout = { x: 100, y: 80, width: 400, height: 300 }
 
-`yarn store:check` checks every shipped summary against its locale's capability patterns. The pattern tests focus on independent examples of misleading or wrong-surface copy, rather than repeating that check once per current locale.
+test('moves to the right with the arrow key', async ({ page, overlay, openOverlay }) => {
+  await openOverlay({ layout })
+  await overlay.revealControls()
+  await overlay.moveButton().focus()
+  await page.keyboard.press('ArrowRight')
+  await overlay.expectLayout({ ...layout, x: 110 })
+})
+```
 
-Absence assertions need a working prerequisite. The [no-chat scenario](../../e2e/scenarios/live/noChatVideo.fixture.spec.ts) shows a live overlay between two no-chat pages, so an extension that never starts cannot satisfy the whole test. Failure-recovery tests should first acquire the resource they claim to release. Canary reporter contracts execute browser-free passing, failing, skipped, and retried tests through the real runner; the release-proof CLI contract verifies known artifact bytes and rejects same-size corruption in a disposable project.
+The name says what the viewer notices. Every test starts with a fresh install in English and a window of 1280×720 pixels, so there is nothing to clean up. The tests run in any order, several at a time. `test.use` takes `colorScheme`, `forcedColors`, `reducedMotion` and `hasTouch`.
 
-Browser setup and assertions need independent evidence too:
+| Ask for | To |
+| --- | --- |
+| `openOverlay` | save settings, open a video, go fullscreen and wait for the chat. It takes the place and look of the chat, the size of the player, the language, and what YouTube shows |
+| `openSettingsPage`, `openPopupPage` | open the settings or the popup alone, without a video. They are faster than the overlay |
+| [`overlay`](../../e2e/pages/ExtensionOverlay.ts) | find and use what the extension shows over the video |
+| [`scenario`](../../e2e/support/youtubeScenario/YouTubeScenario.ts) | let YouTube do something: go to another video, end the stream, show captions |
+| `openPopupBehind`, `askPage` | use the popup while the video is open, or ask the extension how the chat is doing |
+| `extension` with [`storageHelper`](../../e2e/utils/storageHelper.ts) | read what was saved, or save something as another page would |
 
-- Use native composed events for Shadow DOM boundaries. Supplying a fabricated event path can accept an implementation that incorrectly uses the retargeted host as the clicked element. The [click-away tests](../../shared/hooks/useShadowClickAway.spec.tsx) keep an actual shadow menu open for inside clicks and close it for outside clicks.
-- Check browser layout where layout matters. The [overlay interaction scenario](../../e2e/scenarios/live/overlayInteraction.fixture.spec.ts) verifies that the drag shield covers the chat at nine points and disappears after release; CSS utility names alone do not prove input protection.
-- [`patchOverlayStore`](../../e2e/utils/storageHelper.ts) rejects setup when the complete appearance and geometry values read back from Storage differ from the requested state. An older valid envelope or the intended write payload is not proof that setup succeeded.
-- Before asserting that extension UI stays absent, establish that the content runtime has processed the current fullscreen page through its public status response. DOM absence alone also matches a content script that never started.
-- A loaded chat assertion requires an accessible document with its chat renderer and message list, and no structural error renderer. An iframe that navigated to a non-blank URL can still contain only a loading or error page.
+These helpers answer questions that are easy to get wrong:
 
-For the first pointer action in a newly mounted settings iframe, DOM visibility alone can precede native input routing. `waitForFramePointerTarget` moves the real pointer until the target inside that frame matches `:hover`, then the scenario sends its click once and asserts the selected tab and rendered panel. It does not retry clicks or bypass hit testing. The preset usability scenario repeats fullscreen entry and settings creation to cover this boundary.
+| Helper | Question |
+| --- | --- |
+| [`expectToStay`](../../e2e/utils/steady.ts) | Does it really stay as it is? |
+| [`expectSamePage`](../../e2e/utils/samePage.ts) | Is it still the same chat, or was it loaded again? |
+| [`expectInside`](../../e2e/utils/bounds.ts) | Is all of it in view? |
+| [`measureMovement`](../../e2e/support/nativeChatLayout.ts) | Is the chat also right in the middle of a movement? |
+| [`contrastInside`, `expectStyles`](../../e2e/utils/styles.ts) | Can it be told apart from what lies behind it? Do all of these parts have this style? |
+| [`tabThrough`](../../e2e/utils/tabThrough.ts) | Does every control show that the keyboard has reached it? |
 
-Close the settings window from the keyboard with `overlay.closeSettingsWithEscape()` instead of `keyboard.press('Escape')`. The press releases the key within milliseconds, while Chromium is still removing the settings iframe, and Chromium may never answer a key event sent to an iframe that is going away. The window closes, but the press hangs until the test times out. The helper holds the key until the iframe is gone. Pressing Escape normally is fine when it closes a picker or a menu and the iframe stays.
+When a test fails, `yarn playwright show-report` shows every step of it with pictures of the page. Add `--trace on` to see the same for a test that passes. To watch the browser, set `YLC_E2E_HEADED=1` and add `--workers=1`.
 
-See [良いテストを書き、良いテストを見分ける](https://zenn.dev/nexta_/articles/unit-testing-principles-essence) and Khorikov's [When to Mock](https://enterprisecraftsmanship.com/posts/when-to-mock/) for the reasoning behind this approach.
+All of this runs in Chromium. What depends on the browser needs a look in Firefox too: see [Browser verification](../maintainers/verification-browser.md).
 
-CSS DOM tests resolve `currentColor` through the element's computed color and check outline longhands instead of shorthand spelling. Fixtures attach elements before reading computed styles and explicitly provide native link decoration. jsdom 31 normalizes time units and treats `-webkit-filter` as a `filter` alias; restoration fixtures use a consistent native value and priority for both names. Header and gift-quantity hover surfaces are verified with real pointer input in `overlayInteraction.fixture.spec.ts`, rather than synthetic mouseover in jsdom.
+### Local YouTube pages
 
-CI and release workflows ask `actions/setup-node` for the latest release in the Node.js major specified by `mise.toml`. Yarn is pinned to the bundled release specified in `package.json` and `.yarnrc.yml`.
+[`e2e/support/youtubeScenario/`](../../e2e/support/youtubeScenario/) makes the pages. `liveStream()`, `replay()` and `videoWithoutChat()` describe what YouTube shows, and a test names only what is different:
 
-## Vitest commands
+```ts
+await openOverlay({ youtube: liveStream({ chat: 'purchases' }) })
+```
 
-- `yarn test:core`: `*.unit.spec.ts(x)` in Node.
-- `yarn test:dom`: DOM/React/extension integration in jsdom. The project URL is `https://www.youtube.com/` so origin-sensitive route tests match production.
-- `yarn test:contracts`: source, configuration, workflow, and E2E architecture contracts in Node.
-- `yarn test:unit`: all three Vitest projects.
-- `yarn test:coverage`: core and DOM with coverage thresholds.
-- `yarn verify`: locale/store checks, Biome, TypeScript, coverage, and contract tests.
-- `yarn test:package`: fresh production Chrome/Firefox packages plus manifest/output/ZIP contracts.
+The pages look and react like YouTube only where the extension touches them. They do not take selectors or decisions from the product, because a mistake there would then be on both sides.
 
-## Browser commands
+Requests that no local page answers are blocked in `fixture` and `production-chrome`, and a [test](../../e2e/fixtures/network.fixture.spec.ts) proves it. Scripts in `scripts/verify/` use the same pages in plain Node, so these files import each other with the `.ts` extension; [`compiler.contract.spec.ts`](../../e2e/support/youtubeScenario/compiler.contract.spec.ts) checks that.
 
-Every testing-mode browser command builds `.output/chrome-mv3-testing` first.
+## Commands
 
-- `yarn e2e` / `yarn e2e:fixture`: synthetic YouTube and popup fixtures; external network is not required.
-- `yarn test:accessibility`: deterministic axe checks.
-- `yarn e2e:production:chrome`: extract and boot the exact production Chrome ZIP without a testing bridge.
-- `yarn e2e:canary`: real YouTube compatibility checks.
-- `yarn e2e:live` / `yarn e2e:archive`: canary narrowed by tags.
-- `yarn capture:store-assets`: store asset capture through the dedicated project.
+| Command | Runs |
+| --- | --- |
+| `yarn verify` | Everything that needs no browser: translations, store texts, format, types, and the unit, DOM and contract tests with coverage. The gate for every change of code, configuration or dependencies |
+| `yarn test:core`, `yarn test:dom`, `yarn test:contracts` | One Vitest project. Add a file or folder to run a part |
+| `yarn e2e` | The browser tests on local pages. Add a file or folder to run a part: `yarn e2e e2e/scenarios/settings` |
+| `yarn test:package` | Builds the Chrome and Firefox packages and checks them |
+| `yarn e2e:production:chrome` | Unpacks the production Chrome ZIP and starts it |
+| `yarn e2e:canary` | The real YouTube. `yarn e2e:live` and `yarn e2e:archive` run a part |
+| `yarn capture:store-assets` | Takes the store pictures |
 
-Install the Playwright browser explicitly with `yarn playwright install --with-deps chromium`.
+`yarn e2e` builds `.output/chrome-mv3-testing` first. Install its browser once with `yarn playwright install --with-deps chromium`.
 
-To run the same Linux browser stack locally with Docker, use `bash scripts/verify/browser-docker.sh fixture`. The script uses the exact Playwright image version from `package.json`, verifies the Node major from `mise.toml`, copies the current checkout into an isolated container, installs the locked dependencies, and builds the testing extension. Pass Playwright options after the project, for example `bash scripts/verify/browser-docker.sh fixture --shard=1/2`. `accessibility` and `production-chrome` are also supported. Reports and test results go to `.cache/browser-docker/`; set `YLC_DOCKER_RESULTS_DIR` to use a separate directory for each concurrent invocation. Dependencies are cached in the Docker volume `ylc-browser-yarn-cache`, which can be removed with `docker volume rm ylc-browser-yarn-cache` when no run is using it. This command needs Docker and network access for uncached dependencies; it does not alter the host's `node_modules` or build output.
+`bash scripts/verify/browser-docker.sh fixture` runs the browser tests on Linux, as CI does. It needs Docker, and network access for what is not cached. The script copies the checkout into a container with the Playwright version from `package.json` and the Node major from `mise.toml`, so your `node_modules` and builds stay as they are. Playwright options follow the project: `… fixture e2e/scenarios/settings`. `production-chrome` works too, and installs `unzip` in the container if needed. Reports go to `.cache/browser-docker/`; set `YLC_DOCKER_RESULTS_DIR` for each run when you start several. `docker volume rm ylc-browser-yarn-cache` removes the cached dependencies. The processor and fonts may differ from GitHub's runner.
 
-The `production-chrome` option builds the production ZIP, installs `unzip` in the disposable container if needed, and tests the extracted ZIP without the testing bridge. It also needs access to the container image's Ubuntu package repository.
+## Package contract
 
-The Docker host architecture and fonts may differ from the GitHub runner.
-
-## Where a Vitest test belongs
-
-New specs use an explicit suffix:
-
-| Suffix | Project | Environment |
-| --- | --- | --- |
-| `*.unit.spec.ts(x)` | core | Node |
-| `*.dom.spec.ts(x)` | dom | jsdom |
-| `*.contract.spec.ts(x)` | contracts | Node |
-
-The DOM wildcard still enrolls legacy/plain specs under `entrypoints/` and `shared/`, but it explicitly excludes unit and contract suffixes. There is no path-maintained legacy core list. New tests must choose their boundary in the filename.
-
-The contracts project also includes configuration/support specs under `e2e/config/`, `e2e/support/`, and `scripts/verify/`.
-
-All projects exclude `.cache/`, `.output/`, and `.wxt/`. Ignored nested worktrees must not add another checkout's tests to the current result. The [discovery contract](../../e2e/config/vitestDiscovery.contract.spec.ts) runs the real Vitest CLI to check each project's enrollment and these exclusions.
-
-## Playwright classification
-
-Every scenario under `e2e/scenarios/` is listed exactly once in `e2e/config/projectClassification.ts`.
-
-- deterministic YouTube scenarios use `.fixture.spec.ts`;
-- popup scenarios are deterministic without that suffix;
-- real YouTube scenarios belong only to the canary list.
-
-The classification contract rejects missing, duplicate, or incorrectly named scenarios. It also runs Playwright's browser-free `--list` command to verify that the configured fixture and canary projects actually discover their assigned files, with retries disabled for fixtures in CI. Tags describe and narrow tests but do not choose their project.
-
-Synthetic YouTube scenarios use the typed API under `e2e/support/youtubeScenario/`. The compiler owns route URLs, fixture HTML, player identity, and chat routes. Scenario files own only state and assertions. The route model supports watch, direct-live, and channel-live entries.
-
-`initializeScenarioDocument.ts` provides the self-contained fixture browser code used by both initial HTML and SPA replacement. It installs player metadata, native iframe navigation, fullscreen controls, and the boundary click counter. SPA replacement keeps history, fullscreen exit, generation advancement, and navigation event ordering in `YouTubeScenario.spaNavigate`. Fixture initialization does not import product selectors or decisions, and assertions remain independent.
-
-The compiler is also imported directly by native Node verification CLIs. Runtime TypeScript imports in that module graph use explicit extensions; `compilerNode.contract.spec.ts` exercises this boundary in a fresh Node process without Vite resolution.
-
-Fixture HTML is checked as a [parsed DOM](../../e2e/support/youtubeScenario/youtubeScenario.dom.spec.ts), so equivalent attribute formatting does not cause failures. Input-safety and native-Node contracts remain separate.
-
-## Production/testing package boundary
-
-WXT adds the Playwright bridge only in `testing` mode. Testing projects load `.output/chrome-mv3-testing`; production smoke loads the extracted production ZIP with `YLC_REQUIRE_E2E_BRIDGE=0`.
+Browser tests load `.output/chrome-mv3-testing`, which has the same files as the product and nothing extra for tests. The production smoke test loads the unpacked production ZIP instead, through `YLC_EXTENSION_OUTPUT_DIR`.
 
 The package contract rejects:
 
-- the E2E bridge in production;
 - source maps, spec/test files, and fixture assets;
 - manifest permissions or public resources outside policy;
 - a missing content-script registration for `content-scripts/content.js`;
@@ -154,30 +150,32 @@ node scripts/verify/connection-policy.browser-test.mjs
 
 This requires OpenSSL and installed Playwright Chromium. It starts a local HTTPS fixture, maps the YouTube origin to that server in a disposable profile, and verifies actual extension installation, Service Worker control, fullscreen UI, and zero extension-asset policy errors under no policy, report-only, and enforced Connection Allowlists. The temporary certificate exception is scoped to that test browser. No live YouTube content or account profile is used. Settings dialog rendering is checked for no-policy and report-only pages; enforced cross-origin iframe navigation is a separate restriction and is not claimed by this asset-delivery check. An archived pre-fix unpacked build may be supplied as the first argument with `--expect-unsafe` to demonstrate the original failure.
 
-`yarn verify:background-capture` builds production Chrome and checks native fullscreen, actual video and translucent chat pixels, composer availability, and restoration of the previously active tab against an offline fixture. Extra fixture scripts resolve their own DOM targets rather than relying on variables scoped inside the shared initializer.
+`yarn verify:background-capture` builds production Chrome and checks native fullscreen, actual video and translucent chat pixels, composer availability, and restoration of the previously active tab against an offline fixture.
 
-Verification helpers transfer a newly created background tab to the caller only after navigation succeeds. Attachment or navigation failure closes that owned target without closing existing tabs or replacing the original error with a cleanup failure. `verification-target.spec.mjs` covers these ownership outcomes.
+Verification helpers transfer a newly created background tab to the caller only after navigation succeeds. Attachment or navigation failure closes that owned target without closing existing tabs or replacing the original error with a cleanup failure. `verification-target.contract.spec.mjs` covers these ownership outcomes.
 
-## CI ownership
+## CI
 
 Pull requests and pushes to `main` run the same two jobs side by side. Neither waits for the other or passes files to it.
 
 - `quality` runs `yarn verify`, then `yarn test:package` for the production Chrome and Firefox packages.
-- `browser` builds the testing extension and runs the fixture and accessibility projects, split over two runners. A failed runner uploads its report and traces.
+- `browser` builds the testing extension and runs the browser tests on local pages. When a test fails, the job keeps the report and the traces.
+
+Both use the latest release of the Node.js major in `mise.toml`, and the Yarn release that is pinned in `package.json` and `.yarnrc.yml`.
 
 Starting the exact production Chrome ZIP belongs to the release candidate, which runs `yarn verify:release:ci`. Release-candidate and store-publication workflows remain manual.
 
 If GitHub shows a job as running after every step, including `Complete job`, has succeeded, inspect the job record as well as the step results: `gh api repos/{owner}/{repo}/actions/jobs/JOB_ID --jq '{status, conclusion, started_at, completed_at, steps}'`. Keep the run and job IDs, timestamps and runner identity for diagnosis; successful steps are not a completed successful job. Similar GitHub-hosted runner status inconsistencies have been [reported upstream](https://github.com/orgs/community/discussions/209225). A new run provides separate evidence and does not change the unresolved result of the old run.
 
-## Release ownership
+## Release
 
 `yarn verify:release:ci` adds production packaging, Firefox source reconstruction, deterministic browser projects, and exact Chrome ZIP startup. Candidate CI uses this deterministic command. `yarn e2e:canary:production` runs the strict external canary against the extracted production Chrome ZIP with zero retries; `yarn verify:release` combines both commands for local release checks. The release-candidate workflow produces immutable artifacts and proof; publication verifies and promotes those bytes without rebuilding.
 
-`scripts/verify/check-release-workflow.mjs` validates the release/publish workflow shape and runs inside `yarn check`. Each store job must bind its own checkout, immutable artifact download, and protected environment; matching those strings elsewhere in the workflow is insufficient. The trusted dispatch-ref guard must exist before validation checkout and exit with failure inside its non-main branch regardless of its display name or explanatory text. `scripts/verify/release-workflow.spec.mjs` exercises these job boundaries without running a workflow.
+`scripts/verify/check-release-workflow.mjs` validates the release/publish workflow shape and runs inside `yarn check`. Each store job must bind its own checkout, immutable artifact download, and protected environment; matching those strings elsewhere in the workflow is insufficient. The trusted dispatch-ref guard must exist before validation checkout and exit with failure inside its non-main branch regardless of its display name or explanatory text. `scripts/verify/release-workflow.contract.spec.mjs` exercises these job boundaries without running a workflow.
 
-Publication selects a successful candidate Actions run, validates its workflow, main commit and current attempt, and downloads its immutable artifact ID with digest enforcement. Mutable draft Release attachments are not publication inputs. `scripts/verify/release-candidate.spec.mjs` covers the metadata trust boundary without running or publishing a release.
+Publication selects a successful candidate Actions run, validates its workflow, main commit and current attempt, and downloads its immutable artifact ID with digest enforcement. Mutable draft Release attachments are not publication inputs. `scripts/verify/release-candidate.contract.spec.mjs` covers the metadata trust boundary without running or publishing a release.
 
-## Canary classification
+## Canary
 
 Canary skips are reserved for YouTube-owned preconditions. The shared [external-wait boundary](../../e2e/support/externalYouTubePreconditions.ts) converts only Playwright timeouts into missing prerequisites; unexpected test or browser errors propagate. Live/archive source discovery and native-chat opening also preserve unexpected helper failures. Once a usable page and fullscreen state exist, missing extension UI or chat is a failure. A no-chat assertion also requires a running content session before checking that UI is absent.
 
@@ -185,12 +183,12 @@ No current canary uses Playwright's expected-failure annotation. If one is added
 
 YouTube precondition selectors are defined independently in [`e2e/utils/selectors.ts`](../../e2e/utils/selectors.ts). Reusing the production selector catalog here could turn a product selector regression into an unavailable-source skip. The fingerprint reporter still uses the product probe definitions to identify compatibility drift. Native-chat readiness accepts a complete renderer and message list even when a viewer quotes an unavailable-chat message; structural error renderers take precedence.
 
-The reporter records executed, skipped, failed, and compatibility fingerprint data for operator review.
+The reporter records executed, skipped, failed, and compatibility fingerprint data for operator review. Its [contract](../../tests/contracts/canary-summary.contract.spec.ts) puts small passing, failing, skipped and retried tests through the real runner, without a browser.
 
-The manually triggered [standalone canary](../../.github/workflows/canary.yml) and local strict canary retain non-success results for skipped or unavailable sources. The standalone workflow uses a production ZIP without the test bridge and zero retries. External YouTube availability does not block candidate packaging. Publication instead requires an explicit Chrome/Firefox review attestation, an HTTPS QA record link, and a reviewed artifact ID matching the validated candidate attempt. The link contents are not automatically verified; this is a maintainer attestation, not proof that browser QA happened. Human real-browser evidence remains part of release operation; see the [maintainer runbook](../maintainers/release-runbook.md).
+The manually triggered [standalone canary](../../.github/workflows/canary.yml) and local strict canary retain non-success results for skipped or unavailable sources. The standalone workflow uses a production ZIP and zero retries. External YouTube availability does not block candidate packaging. Publication instead requires an explicit Chrome/Firefox review attestation, an HTTPS QA record link, and a reviewed artifact ID matching the validated candidate attempt. The link contents are not automatically verified; this is a maintainer attestation, not proof that browser QA happened. Human real-browser evidence remains part of release operation; see the [maintainer runbook](../maintainers/release-runbook.md).
 
 ## Checking appearance
 
 No test compares the interface with stored pictures. They had to be retaken on Linux after every intended design change, while layout, contrast and behavior already have their own assertions. Look at a visible change yourself and put before/after pictures in the pull request.
 
-Effects that styles alone cannot prove are measured within one run, so they need no stored picture. The [blur fixture](../../e2e/scenarios/live/backgroundBlur.fixture.spec.ts) compares background edge energy with blur off and on, and requires unchanged pixels outside the overlay. Foreground text must retain its bounds and edge contrast within 5%; identical glyph RGB values are not required because backdrop compositing changes Linux text antialiasing. Both screenshots are attached for inspection. An absent or blurred readability probe must fail.
+Effects that styles alone cannot prove are measured within one run, so they need no stored picture. The [blur test](../../e2e/scenarios/chat/blur.fixture.spec.ts) takes two pictures in the same run, without and with the blur, and compares how sharp their edges are: the video behind the chat gets softer, while the text and the rest of the video stay as they were.

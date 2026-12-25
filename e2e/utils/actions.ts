@@ -40,19 +40,16 @@ export type ReliableClickOptions = {
  * Stage 3 is opt-in (`allowJsFallback: true`) because JS clicks bypass the
  * trusted-event path and may hide real UI bugs.
  */
-export const reliableClick = async (
-  locator: Locator,
-  verify: () => Promise<boolean>,
-  options: ReliableClickOptions = {},
-) => {
+export const reliableClick = async (locator: Locator, verify: () => Promise<boolean>, options: ReliableClickOptions = {}) => {
   const { allowJsFallback = false, timeoutMs = 5_000, verifyTimeoutMs = 0 } = options
   const verifyWithinTimeout = async () => {
     const deadline = Date.now() + verifyTimeoutMs
-    do {
-      if (await verify().catch(() => false)) return true
-      if (Date.now() >= deadline) return false
+    let verified = await verify().catch(() => false)
+    while (!verified && Date.now() < deadline) {
       await new Promise(resolve => setTimeout(resolve, 25))
-    } while (true)
+      verified = await verify().catch(() => false)
+    }
+    return verified
   }
 
   // Stage 1: Normal click — actionability checks + addLocatorHandler active

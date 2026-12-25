@@ -18,11 +18,9 @@ const packageTargets = {
 const expectedPermissions = ['storage']
 const expectedContentScriptMatches = ['https://www.youtube.com/*']
 const forbiddenProductionFiles = [
-  { label: 'E2E bridge', matches: file => file === 'e2e.html' },
   { label: 'source map', matches: file => file.endsWith('.map') },
   { label: 'test file', matches: file => /\.(?:spec|test)\.[cm]?[jt]sx?$/.test(file) },
   { label: 'fixture asset', matches: file => /(^|\/)fixtures?(\/|$)/i.test(file) },
-  { label: 'test bridge asset', matches: file => /(^|\/)test-bridge(?:\/|$)/i.test(file) },
 ]
 const sourcePackagePolicy = {
   rootFiles: [

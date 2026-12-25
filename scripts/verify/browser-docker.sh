@@ -5,8 +5,8 @@ repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 project=${1:-fixture}
 if (($# > 0)); then shift; fi
 case "$project" in
-  fixture|accessibility|production-chrome) ;;
-  *) echo "Usage: $0 [fixture|accessibility|production-chrome] [Playwright options...]" >&2; exit 2 ;;
+  fixture|production-chrome) ;;
+  *) echo "Usage: $0 [fixture|production-chrome] [Playwright options...]" >&2; exit 2 ;;
 esac
 
 playwright_version=$(cd "$repo_root" && node -p "require('./package.json').devDependencies['@playwright/test']")
@@ -46,7 +46,7 @@ docker run --rm --init --shm-size=1g \
       fi
       yarn zip
       yarn prepare:production-smoke
-      export YLC_EXTENSION_OUTPUT_DIR=.output/production-smoke/chrome YLC_REQUIRE_E2E_BRIDGE=0
+      export YLC_EXTENSION_OUTPUT_DIR=.output/production-smoke/chrome
     else
       yarn build:e2e
     fi

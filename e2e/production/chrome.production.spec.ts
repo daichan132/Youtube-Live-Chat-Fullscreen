@@ -1,16 +1,20 @@
-import { expect, test } from '@e2e/fixtures'
-import { openDeterministicOverlay } from '@e2e/support/deterministicSurfaces'
+import { test } from '@e2e/fixtures'
+import { addMessage, MESSAGE_TEXTS } from '@e2e/support/nativeChatMessage'
+import { expectStyles } from '@e2e/utils/styles'
 
-test.describe('production Chrome package smoke', () => {
-  test('boots the packaged popup and content runtime without a testing bridge', async ({ page, extension }) => {
-    expect(process.env.YLC_REQUIRE_E2E_BRIDGE).toBe('0')
+// The other tests load a build of their own. This one loads the package that goes to the store.
+test('works from the package for the store: the popup, the chat, and the settings over the video', async ({
+  openPopupPage,
+  openOverlay,
+  overlay,
+}) => {
+  await openPopupPage()
 
-    await page.goto(extension.url('popup.html'))
-    await expect(page.getByLabel('Select language')).toBeVisible()
-    await expect(page.locator('body')).not.toContainText('e2e.html')
+  await openOverlay()
+  await overlay.expectOwnChat('ylc-live')
+  await addMessage(overlay.chat())
 
-    await openDeterministicOverlay(page)
-    await expect(page.locator('[data-ylc-resizable]')).toBeVisible()
-    await expect(page.locator('[data-ylc-chat-viewport]')).toBeVisible()
-  })
+  const settings = await overlay.openSettings()
+  await settings.slider('Text Size').press('ArrowRight')
+  await expectStyles(overlay.chat(), 'font-size', '14px', MESSAGE_TEXTS)
 })

@@ -1,10 +1,3 @@
-export { compileYouTubeScenario } from './compiler'
-export type {
-  ExtensionIframeIdentity,
-  NativeIframeMutation,
-  NativeSlotObservation,
-  ScenarioDocumentObservation,
-  ScenarioRuntimeObservation,
-  YouTubeScenarioState,
-} from './types'
+export { liveStream, replay, videoWithoutChat, type YouTubePage } from './pages'
+export { NO_PURCHASE_EVENTS, purchaseEvents } from './purchases'
 export { YouTubeScenario } from './YouTubeScenario'

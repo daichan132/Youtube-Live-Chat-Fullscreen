@@ -42,6 +42,13 @@ describe('normalizeChatProfile', () => {
     expect(normalizeChatProfile({ appearance: { textShadow: input } }).appearance.textShadow).toBe(expected)
   })
 
+  it('replaces display values it does not know by the defaults', () => {
+    expect(normalizeChatProfile({ display: { idleVisibility: 'sometimes', contentMode: 'nothing' } }).display).toEqual({
+      idleVisibility: 'always-visible',
+      contentMode: 'full-chat',
+    })
+  })
+
   it('normalizes the nested v7 profile without creating legacy fields', () => {
     const result = normalizeChatProfile({
       appearance: {

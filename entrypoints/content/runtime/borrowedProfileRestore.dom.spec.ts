@@ -91,6 +91,7 @@ afterEach(() => {
 describe('borrowed document restoration after profile updates', () => {
   it('keeps messages-only chrome expanded for native input focus independently of pointer hover', () => {
     const { reconciler, native } = borrow()
+    expect(native.doc.body.classList.contains(IFRAME_CHAT_ONLY_CLASS)).toBe(false)
     reconciler.setProfile({ ...DEFAULT_CHAT_PROFILE, display: { ...DEFAULT_CHAT_PROFILE.display, contentMode: 'messages-only' } })
     expect(native.doc.body.classList.contains(IFRAME_CHAT_ONLY_CLASS)).toBe(true)
 

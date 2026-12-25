@@ -65,16 +65,16 @@ yarn test:core entrypoints/content/style/compileStylePatch.unit.spec.ts
 
 Follow a setting such as `fontSize` from the input profile to the expected CSS property. This is a small path through the code before working on the UI or YouTube's DOM.
 
-To try a browser scenario, build the testing extension and run the archive restore fixture:
+To try a browser test, build the testing extension and run the test of the borrowed chat:
 
 ```bash
 yarn build:e2e
-yarn playwright test --project=fixture e2e/scenarios/archive/borrowRestore.fixture.spec.ts --workers=1
+yarn playwright test --project=fixture e2e/scenarios/session/borrowedChat.fixture.spec.ts
 ```
 
-This uses a synthetic YouTube page and the actual extension. It enters fullscreen, borrows the replay iframe, then checks that leaving fullscreen returns it to its original position with its native styles. It needs no active stream or YouTube login. Set `YLC_E2E_HEADED=1` before the Playwright command to show the browser while it runs.
+This uses a synthetic YouTube page and the actual extension. It enters fullscreen, borrows the chat of YouTube, then checks that leaving fullscreen puts it back in its place with its own styles. It needs no active stream or YouTube login. To watch the browser, put `YLC_E2E_HEADED=1` before the Playwright command and `--workers=1` after it.
 
-The [scenario file](e2e/scenarios/archive/borrowRestore.fixture.spec.ts) describes the page state and expected result; the shared [scenario tools](e2e/support/youtubeScenario/) create the page. You can use that pattern to add a reproducible case for a focused bug fix. These focused checks help during development; complete the required checks below before opening the pull request.
+The [test file](e2e/scenarios/session/borrowedChat.fixture.spec.ts) describes what YouTube shows and what the viewer gets; the shared [scenario tools](e2e/support/youtubeScenario/) create the page. [Writing a browser test](docs/testing/contracts.md#writing-a-browser-test) explains how to add a case for a bug fix. These focused checks help during development; complete the required checks below before opening the pull request.
 
 ## Verify your change
 
@@ -91,17 +91,17 @@ yarn test:package
 yarn verify:firefox-source
 ```
 
-For runtime behavior, also run the deterministic fixtures:
+For runtime behavior, also run the browser tests on local pages:
 
 ```bash
-yarn e2e:fixture
+yarn e2e
 ```
 
-While iterating, you can run a relevant classified scenario after `yarn build:e2e`. The [testing guide](docs/testing/contracts.md) explains the projects and additional gates. The real-YouTube canary is reserved for compatibility checks and release preparation; it is not a substitute for deterministic fixtures.
+While iterating, run only the tests for your topic, for example `yarn e2e e2e/scenarios/settings`. The [testing guide](docs/testing/contracts.md) explains the projects and additional gates. The real-YouTube canary is reserved for compatibility checks and release preparation; it is not a substitute for deterministic fixtures.
 
 For documentation-only changes, check links, commands, and the diff. You do not need to run the complete source suite. For interface-string translations, use the generation and locale checks below.
 
-Pull requests and pushes to `main` automatically run source/coverage/contracts, production package checks, deterministic Playwright fixtures, and accessibility checks. Release candidate and publication workflows remain manual.
+Pull requests and pushes to `main` automatically run source/coverage/contracts, production package checks, and the browser tests on local pages. Release candidate and publication workflows remain manual.
 
 ## Open a pull request
 
@@ -124,7 +124,7 @@ Choose assertions using the [test review criteria](docs/testing/contracts.md#cho
 
 Use an explicit `*.unit.spec.ts(x)`, `*.dom.spec.ts(x)`, or `*.contract.spec.ts(x)` suffix for new Vitest tests. The [testing guide](docs/testing/contracts.md) describes each project and how to run focused checks. `test.only` and `describe.only` markers are rejected unless `YLC_ALLOW_ONLY=1` is explicitly set for local debugging. Selecting a test file on the command line does not require that variable.
 
-Register each Playwright scenario exactly once in [`e2e/config/projectClassification.ts`](e2e/config/projectClassification.ts). Keep real-YouTube canaries separate from deterministic fixtures.
+Browser tests are named the same way: `*.fixture.spec.ts` uses a local YouTube page, and `*.canary.spec.ts` uses real YouTube. Nothing has to be registered.
 
 ## Formatting and type safety
 

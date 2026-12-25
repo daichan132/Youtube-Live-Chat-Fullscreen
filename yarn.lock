@@ -270,13 +270,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource/inter@npm:5.3.2":
-  version: 5.3.2
-  resolution: "@fontsource/inter@npm:5.3.2"
-  checksum: 10c0/6d92d80d8ad5f6151b9d1208024488d0a2496755625a9f9df13ddbb9d377232dd5772275d8c889a83b4f5fde686f4630c992c36d046e1cc61f354f754377d76d
-  languageName: node
-  linkType: hard
-
 "@jridgewell/gen-mapping@npm:^0.3.5":
   version: 0.3.13
   resolution: "@jridgewell/gen-mapping@npm:0.3.13"
@@ -3299,7 +3292,6 @@ __metadata:
   dependencies:
     "@axe-core/playwright": "npm:4.14.1"
     "@biomejs/biome": "npm:2.6.11"
-    "@fontsource/inter": "npm:5.3.2"
     "@playwright/test": "npm:1.66.1"
     "@tailwindcss/vite": "npm:4.3.5"
     "@testing-library/dom": "npm:10.4.2"

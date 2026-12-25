@@ -12,7 +12,6 @@ import {
 import { validateYarnRelease } from './config/yarnRelease'
 
 const e2eDirectory = fileURLToPath(new URL('./e2e', import.meta.url))
-const e2eBridgePath = fileURLToPath(new URL('./e2e/assets/e2e.html', import.meta.url))
 const packageJson = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { packageManager?: unknown }
 const yarnRelease = validateYarnRelease(packageJson.packageManager, readFileSync(new URL('./.yarnrc.yml', import.meta.url), 'utf8'))
 
@@ -81,13 +80,6 @@ export default defineConfig({
     'server:closed': async () => {
       if (devOutputLock) await new Promise<void>((resolve, reject) => devOutputLock?.close(error => (error ? reject(error) : resolve())))
       devOutputLock = undefined
-    },
-    'build:publicAssets': (wxt, files) => {
-      if (wxt.config.mode !== 'testing') return
-      files.push({
-        absoluteSrc: e2eBridgePath,
-        relativeDest: 'e2e.html',
-      })
     },
   },
   vite: () => ({

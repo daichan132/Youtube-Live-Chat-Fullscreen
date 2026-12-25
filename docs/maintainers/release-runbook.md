@@ -40,14 +40,14 @@ Actions → **Release candidate** → Run workflow で Branch に **main** を�
 1. `yarn verify`：locale・掲載文・書式・型・coverage・contracts
 2. `yarn test:package`：Chrome / Firefox ZIP と package 契約
 3. `yarn verify:firefox-source`：ソース ZIP からの Firefox 再構築と一致確認
-4. testing build と決定的な fixture・accessibility
-5. `yarn e2e:production:chrome`：本番 Chrome ZIP を展開し、test bridge なしで起動
+4. testing build と、ローカルのページを使うブラウザテスト
+5. `yarn e2e:production:chrome`：本番 Chrome ZIP を展開して起動
 
 実 YouTube canary は候補 CI の必須ゲートに含めない。GitHub の IP に対する bot 判定で、製品の不具合と無関係に候補を作れなくなるため。ZIP の確認や決定的なテストを省略する変更ではない。
 
 `yarn verify:firefox-source` は `package.json.version` に対応する `.output/youtube-live-chat-fullscreen-<version>-sources.zip` を選ぶ。旧版の ZIP が同じディレクトリに残っていても検証できる。現在版の ZIP がなければ、旧版を代用せずに停止する。
 
-production smoke は `.output/production-smoke/chrome` を作る。ローカルで `yarn e2e:canary:production` を実行すると、canary は `YLC_EXTENSION_OUTPUT_DIR` でそのディレクトリを読み、`YLC_REQUIRE_E2E_BRIDGE=0` で実行する。この順序と参照先を変えると、本番 ZIP に対する確認にならない。
+production smoke は `.output/production-smoke/chrome` を作る。ローカルで `yarn e2e:canary:production` を実行すると、canary は `YLC_EXTENSION_OUTPUT_DIR` でそのディレクトリを読む。この順序と参照先を変えると、本番 ZIP に対する確認にならない。
 
 ### canary の判定
 
@@ -138,6 +138,6 @@ Chrome Web Store と Firefox Add-ons の審査・配信状態を各ダッシュ�
 
 ## 独立した canary と契約チェック
 
-[Real YouTube canary](../../.github/workflows/canary.yml) は手動実行の互換性確認で、リリースを自動で開始しない。その ref の本番 Chrome ZIP を作り、test bridge なし・retry 0 回の strict 判定で確認する。候補 run の ZIP 自体ではないので、特定候補の実機確認の代わりにはしない。実行 0 件や skip を含む結果は成功扱いしない。候補・公開ワークフローには依存しない。
+[Real YouTube canary](../../.github/workflows/canary.yml) は手動実行の互換性確認で、リリースを自動で開始しない。その ref の本番 Chrome ZIP を作り、retry 0 回の strict 判定で確認する。候補 run の ZIP 自体ではないので、特定候補の実機確認の代わりにはしない。実行 0 件や skip を含む結果は成功扱いしない。候補・公開ワークフローには依存しない。
 
 `yarn check` は `check-release-workflow.mjs` を含み、手動実行、決定的な候補検証、候補ごとの実機確認申告、信頼する main と候補 run・artifact ID の照合、digest 不一致時の停止、再ビルド禁止などの公開契約を検査する。ワークフローを変更したら関連する契約テストとこの文書も更新する。

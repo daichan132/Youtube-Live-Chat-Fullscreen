@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CHAT_PROFILE } from '@/shared/settings/defaults'
 import { IFRAME_CHAT_BODY_CLASS } from '../features/YTDLiveChatIframe/constants/styleContract'
 import { YLC_FONT_COLOR_PROPERTIES } from '../hooks/ylcStyleChange/ylcStyleConstants'
-import { applyChatProfileToDocument, applyStylePatch } from './applyStylePatch'
+import { applyChatProfileToDocument, applyStylePatch, readYouTubeMembershipDefaultColor } from './applyStylePatch'
 import type { ChatStylePatch } from './compileStylePatch'
 
 const patch = {
@@ -16,6 +16,68 @@ const patch = {
   },
   fontFamily: null,
 } satisfies ChatStylePatch
+
+describe('applyStylePatch', () => {
+  it('applies document and body properties and loads only the selected font', () => {
+    const iframeDocument = document.implementation.createHTMLDocument('')
+
+    applyStylePatch(iframeDocument, {
+      documentProperties: { '--test-document-property': 'value' },
+      bodyProperties: { 'background-color': 'transparent' },
+      fontFamily: 'Noto Sans',
+    })
+
+    expect(iframeDocument.documentElement.style.getPropertyValue('--test-document-property')).toBe('value')
+    expect(iframeDocument.body.style.backgroundColor).toBe('transparent')
+    expect(iframeDocument.head.querySelectorAll('#custom-font-style')).toHaveLength(1)
+    expect(iframeDocument.head.querySelector('#custom-font-style')?.textContent).toContain('family=Noto+Sans')
+
+    applyStylePatch(iframeDocument, {
+      documentProperties: {},
+      bodyProperties: {},
+      fontFamily: 'Roboto Slab',
+    })
+
+    expect(iframeDocument.head.querySelectorAll('#custom-font-style')).toHaveLength(1)
+    expect(iframeDocument.head.querySelector('#custom-font-style')?.textContent).toContain('family=Roboto+Slab')
+    expect(iframeDocument.head.querySelector('#custom-font-style')?.textContent).not.toContain('Noto+Sans')
+  })
+
+  it.each(['rgb(22, 163, 74)', '#16a34a'])('resolves the membership color %s of YouTube without mutating settings', color => {
+    const iframeDocument = document.implementation.createHTMLDocument('')
+    iframeDocument.documentElement.style.setProperty('--yt-live-chat-sponsor-color', color)
+    const profile = {
+      ...DEFAULT_CHAT_PROFILE,
+      appearance: {
+        ...DEFAULT_CHAT_PROFILE.appearance,
+        membershipNameColor: { mode: 'youtube-default' as const },
+      },
+    }
+
+    expect(readYouTubeMembershipDefaultColor(iframeDocument)).toEqual({ r: 22, g: 163, b: 74, a: 1 })
+
+    applyChatProfileToDocument(iframeDocument, profile)
+
+    expect(iframeDocument.documentElement.style.getPropertyValue('--extension-yt-live-membership-name-color')).toBe('rgba(22, 163, 74, 1)')
+    expect(profile.appearance.membershipNameColor).toEqual({ mode: 'youtube-default' })
+  })
+
+  it('applies configured blur to the iframe document', () => {
+    const iframeDocument = document.implementation.createHTMLDocument('')
+    const profile = {
+      ...DEFAULT_CHAT_PROFILE,
+      appearance: {
+        ...DEFAULT_CHAT_PROFILE.appearance,
+        blur: 12,
+      },
+    }
+
+    applyChatProfileToDocument(iframeDocument, profile)
+
+    expect(iframeDocument.documentElement.style.getPropertyValue('--extension-yt-live-backdrop-filter')).toBe('blur(12px)')
+    expect(iframeDocument.body.style.getPropertyValue('backdrop-filter')).toBe('blur(12px)')
+  })
+})
 
 describe('applyStylePatch DOM writes', () => {
   it('does not read YouTube computed styles for a custom membership color across repeated profile applications', () => {

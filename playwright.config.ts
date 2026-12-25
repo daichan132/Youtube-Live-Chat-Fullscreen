@@ -1,82 +1,41 @@
 import { defineConfig } from '@playwright/test'
 import {
-  ACCESSIBILITY_PROJECT_NAME,
   CANARY_PROJECT_NAME,
-  CANARY_SPECS,
   FIXTURE_PROJECT_NAME,
-  FIXTURE_SPECS,
   PRODUCTION_CHROME_PROJECT_NAME,
   STORE_ASSETS_PROJECT_NAME,
-  toPlaywrightTestMatch,
-} from './e2e/config/projectClassification'
+} from './e2e/config/projectNames'
 
-const extensionUse = {
-  locale: 'en-US',
-  timezoneId: 'Asia/Tokyo',
-  contextOptions: { reducedMotion: 'no-preference' as const },
-  trace: 'retain-on-failure' as const,
-  video: 'retain-on-failure' as const,
-  screenshot: 'only-on-failure' as const,
-}
-
-const deterministicUse = {
-  locale: 'en-US',
-  timezoneId: 'Asia/Tokyo',
-  viewport: { width: 1280, height: 720 },
-  deviceScaleFactor: 1,
-  colorScheme: 'light' as const,
-  reducedMotion: 'reduce' as const,
-  trace: 'retain-on-failure' as const,
-  video: 'off' as const,
-  screenshot: 'only-on-failure' as const,
-}
-
+// The word before `.spec` decides which project runs a test. `docs/testing/contracts.md` lists them.
 export default defineConfig({
+  testDir: 'e2e',
   globalSetup: './e2e/global-setup',
   forbidOnly: process.env.YLC_ALLOW_ONLY !== '1',
-  // Persistent fullscreen/live contexts are most stable when run serially, especially on macOS.
-  // Use Playwright's explicit --workers CLI option when parallel speed is worth the reduced isolation.
-  workers: 1,
+  // Each worker has a browser of its own without a window, so tests on local pages do not disturb each other.
+  fullyParallel: true,
   reporter: [['html'], ['./e2e/reporters/canarySummary.ts']],
+  use: {
+    locale: 'en-US',
+    timezoneId: 'Asia/Tokyo',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+  },
   projects: [
-    {
-      name: FIXTURE_PROJECT_NAME,
-      testDir: 'e2e/scenarios',
-      testMatch: toPlaywrightTestMatch(FIXTURE_SPECS),
-      retries: 0,
-      use: extensionUse,
-    },
+    { name: FIXTURE_PROJECT_NAME, testMatch: '**/*.fixture.spec.ts' },
+    { name: PRODUCTION_CHROME_PROJECT_NAME, testMatch: '**/*.production.spec.ts' },
     {
       name: CANARY_PROJECT_NAME,
-      testDir: 'e2e/scenarios',
-      testMatch: toPlaywrightTestMatch(CANARY_SPECS),
+      testMatch: '**/*.canary.spec.ts',
+      // The real YouTube meets one viewer at a time.
+      workers: 1,
       retries: process.env.CI ? 2 : 0,
-      use: extensionUse,
-    },
-    {
-      name: ACCESSIBILITY_PROJECT_NAME,
-      testDir: 'e2e/accessibility',
-      testMatch: '**/*.accessibility.spec.ts',
-      retries: 0,
-      use: deterministicUse,
-    },
-    {
-      name: PRODUCTION_CHROME_PROJECT_NAME,
-      testDir: 'e2e/production',
-      testMatch: '**/*.production.spec.ts',
-      retries: 0,
-      use: extensionUse,
     },
     {
       name: STORE_ASSETS_PROJECT_NAME,
-      testDir: 'e2e/screenshots',
-      testMatch: '**/*.spec.ts',
+      testMatch: '**/*.capture.spec.ts',
+      workers: 1,
       timeout: 300000,
-      use: {
-        viewport: { width: 1280, height: 720 },
-        deviceScaleFactor: 2,
-        trace: 'off',
-      },
+      use: { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2, trace: 'off' },
     },
   ],
 })

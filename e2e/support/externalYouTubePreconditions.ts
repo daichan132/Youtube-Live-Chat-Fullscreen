@@ -1,13 +1,7 @@
 import { errors } from '@playwright/test'
 
 export type ExternalYouTubePrecondition =
-  | 'watch-player'
-  | 'search-results'
-  | 'native-chat-frame'
-  | 'native-chat-source'
-  | 'fullscreen-ui'
-  | 'chat-close-ui'
-  | 'video-navigation-ui'
+  'watch-player' | 'search-results' | 'native-chat-frame' | 'native-chat-source' | 'fullscreen-ui' | 'chat-close-ui' | 'video-navigation-ui'
 
 /**
  * Converts timed-out waits for YouTube-owned state into a canary skip decision.

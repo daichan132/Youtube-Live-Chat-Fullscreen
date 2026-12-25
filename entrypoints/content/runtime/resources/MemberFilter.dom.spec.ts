@@ -33,7 +33,7 @@ it('filters immediately without a member message and cleans up when switched off
   expect(nextChat.classList.contains('ylc-hide-regular-messages')).toBe(false)
 })
 
-it('updates the exemption for a late composer and recycled chat rows without matching display names', async () => {
+it('updates the exemption for a late composer, new rows and recycled rows without matching display names', async () => {
   const row = mount()
   const chip = '<yt-live-chat-author-chip><span id="author-name">Alex</span></yt-live-chat-author-chip>'
   row.innerHTML = chip
@@ -50,9 +50,16 @@ it('updates the exemption for a late composer and recycled chat rows without mat
   author.textContent = '@other'
   await Promise.resolve()
   expect(own()).toBe(false)
-  author.textContent = '@alex'
+  // YouTube also fills a recycled row by changing the text node itself.
+  if (author.firstChild) author.firstChild.nodeValue = '@alex'
   await Promise.resolve()
   expect(own()).toBe(true)
+
+  const added = row.cloneNode(true) as Element
+  added.removeAttribute('data-ylc-own-message')
+  row.after(added)
+  await Promise.resolve()
+  expect(added.hasAttribute('data-ylc-own-message')).toBe(true)
   filter.sync(document.body, false)
   expect(own()).toBe(false)
 })

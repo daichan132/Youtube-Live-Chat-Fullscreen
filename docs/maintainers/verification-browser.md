@@ -83,7 +83,7 @@ Chrome 以外の Chromium 系ブラウザで content script、fullscreen、チ�
 ```bash
 yarn build:e2e
 YLC_BROWSER_EXECUTABLE_PATH="/path/to/browser" YLC_E2E_HEADED=1 \
-  yarn playwright test --project=fixture e2e/scenarios/live/spaNavigation.fixture.spec.ts
+  yarn playwright test --project=fixture e2e/scenarios/session/navigation.fixture.spec.ts --workers=1
 ```
 
 `YLC_BROWSER_EXECUTABLE_PATH` 指定時は対象ブラウザ本来の User-Agent を維持し、Playwright 同梱 Chromium 用の `channel` と Chrome User-Agent override を適用しない。通常プロファイルや既存の拡張状態は再利用しない。

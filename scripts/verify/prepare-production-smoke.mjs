@@ -20,11 +20,5 @@ const manifest = JSON.parse(await readFile(path.join(destination, 'manifest.json
 if (manifest.version !== packageJson.version || manifest.manifest_version !== 3) {
   throw new Error(`Extracted manifest does not match Chrome v${packageJson.version}.`)
 }
-await access(path.join(destination, 'e2e.html')).then(
-  () => {
-    throw new Error('Production Chrome ZIP contains the testing bridge.')
-  },
-  () => {},
-)
 
 console.log(`Prepared exact production Chrome ZIP for browser smoke: ${path.relative(root, destination)}`)

@@ -1,6 +1,6 @@
+import { getE2ETestTargets } from '@e2e/config/testTargets'
 import { ensureArchiveNativeChatPlayable, openArchiveWatchPage } from '@e2e/support/diagnostics'
 import type { Page } from '@playwright/test'
-import { getE2ETestTargets } from '@e2e/config/testTargets'
 
 export const extractVideoId = (url: string) => {
   try {
@@ -56,4 +56,3 @@ export const selectArchiveReplayTransitionPair = async (page: Page, options: { m
     toUrl: transitionToUrl,
   }
 }
-

@@ -1,3 +1,5 @@
+import { purchaseEventsScript } from './purchases.ts'
+
 // Native component boundaries and layout traps observed in the public YouTube
 // chat templates/CSS. Content and handlers are synthetic; there is no payment SDK.
 const icon = '<span class="ytSpecIconShapeHost"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 5h14v14H5z" /></svg></span>'
@@ -130,7 +132,7 @@ export const standardPurchaseUiHtml = `
 <tp-yt-iron-pages id="content-pages"><div id="chat-messages" class="iron-selected"><yt-live-chat-header-renderer>Chat</yt-live-chat-header-renderer><div id="contents">
   <div id="chat">    <div id="fixture-messages" class="iron-selected"><yt-live-chat-item-list-renderer><div id="item-scroller"><div id="items">Synthetic native purchase UI fixture</div></div></yt-live-chat-item-list-renderer></div></div>
   <tp-yt-iron-pages id="panel-pages" class="yt-live-chat-renderer">
-  <div id="input-panel" class="iron-selected"><yt-live-chat-message-input-renderer><div id="input-container"><div role="textbox" contenteditable="true" aria-label="Normal chat draft">Unsent draft</div></div><div id="product-picker"><button aria-label="Support creator">Support</button></div><yt-live-chat-product-picker-panel-view-model hidden><div id="header">Support creator<button aria-label="Close support choices">Close</button></div><div id="items">${choices.map((c, j) => `<yt-live-chat-product-picker-panel-item-view-model item-id="standard-${j}"><button aria-label="Open ${c}"><div id="text"><yt-attributed-string><span>${c}</span></yt-attributed-string><yt-attributed-string><span>Native purchase option</span></yt-attributed-string></div></button></yt-live-chat-product-picker-panel-item-view-model>`).join('')}</div></yt-live-chat-product-picker-panel-view-model></yt-live-chat-message-input-renderer></div>
+  <div id="input-panel" class="iron-selected"><yt-live-chat-message-input-renderer><div id="input-container"><div role="textbox" contenteditable="true" aria-label="Normal chat draft">Unsent draft</div></div><div id="product-picker"><button aria-label="Open support menu">Support</button></div><yt-live-chat-product-picker-panel-view-model hidden><div id="header">Support creator<button aria-label="Close support choices">Close</button></div><div id="items">${choices.map((c, j) => `<yt-live-chat-product-picker-panel-item-view-model item-id="standard-${j}"><button aria-label="Open ${c}"><div id="text"><yt-attributed-string><span>${c}</span></yt-attributed-string><yt-attributed-string><span>Native purchase option</span></yt-attributed-string></div></button></yt-live-chat-product-picker-panel-item-view-model>`).join('')}</div></yt-live-chat-product-picker-panel-view-model></yt-live-chat-message-input-renderer></div>
     <div id="buy-flow" hidden><yt-live-chat-message-buy-flow-renderer>
       <div id="preview" class="yt-live-chat-message-buy-flow-renderer">
         <div id="header" class="yt-live-chat-message-buy-flow-renderer">${close('Close paid message')}<div id="title">Super Chat</div><div id="help" class="yt-live-chat-message-buy-flow-renderer"><button aria-label="Paid message help">${icon}</button></div></div>
@@ -165,32 +167,56 @@ export const standardPurchaseUiHtml = `
 <dialog aria-label="Native membership offer"><h3>Membership</h3><p>Native account and recurring-price information.</p><button aria-label="Close native membership">Cancel</button><button class="native-buy" aria-label="Confirm membership">Join</button></dialog>
 <script>
 (() => {
+  ${purchaseEventsScript}
   const q = selector => document.querySelector(selector);
-  const probe = window.__ylcFixtureStandardPurchase = { entries:0, trustedEntries:0, preventedEntries:0, stickerSelections:0, packChanges:0, quantityPreviews:0, helpEntries:0, confirmations:0, sends:0 };
-  const input=q('yt-live-chat-message-input-renderer'), picker=q('yt-live-chat-product-picker-panel-view-model'), panel=q('#panel-pages'), messages=q('#fixture-messages'), sc=q('yt-live-chat-message-buy-flow-renderer'), sticker=q('yt-live-chat-paid-sticker-panel-renderer');
-  const count = event => { probe.entries++; if(event.isTrusted)probe.trustedEntries++; queueMicrotask(()=>{if(event.defaultPrevented)probe.preventedEntries++}); };
-  const pages=[q('#buy-flow'),q('#super-sticker-buy-flow'),q('#sponsorships-gift-buy-flow'),q('#donation-flow')];
-  const closeAll=()=>{ q('#input-panel').hidden=false;q('#input-panel').classList.add('iron-selected');for(const e of pages){e.hidden=true;e.classList.remove('iron-selected')} messages.hidden=false;messages.classList.add('iron-selected');input.removeAttribute('product-picker-open');picker.hidden=true;panel.scrollTop=0; };
-  const openPage=(index,event)=>{count(event);q('#input-panel').hidden=true;q('#input-panel').classList.remove('iron-selected');picker.hidden=true;input.removeAttribute('product-picker-open');messages.hidden=true;messages.classList.remove('iron-selected');pages[index].hidden=false;pages[index].classList.add('iron-selected');panel.scrollTop=0};
-  q('[aria-label="Support creator"]').addEventListener('click',event=>{count(event);picker.hidden=false;input.setAttribute('product-picker-open','')});
-  q('[aria-label="Close support choices"]').addEventListener('click',closeAll);
-  for(const [index,modern] of [[0,false],[1,true]]) q('[item-id="standard-'+index+'"] button').addEventListener('click',event=>{openPage(0,event);q('#price-input-container').hidden=modern;q('#info-panel').hidden=!modern;});
-  q('[item-id="standard-2"] button').addEventListener('click',event=>{openPage(1,event);sticker.querySelector('#selection').hidden=false;sticker.querySelector('yt-live-chat-super-sticker-preview-renderer').hidden=true;});
-  q('[item-id="standard-3"] button').addEventListener('click',event=>openPage(2,event));
-  q('[item-id="standard-4"] button').addEventListener('click',event=>{count(event);picker.hidden=true;input.removeAttribute('product-picker-open');q('dialog').showModal();});
-  q('[item-id="standard-5"] button').addEventListener('click',event=>openPage(3,event));
-  for(const label of ['Close paid message','Close sticker catalog','Close sticker preview','Close gift offer','Close donation'])q('[aria-label="'+label+'"]').addEventListener('click',closeAll);
-  q('[aria-label="Close native membership"]').addEventListener('click',()=>{q('dialog').close();closeAll()});
-  for(const button of document.querySelectorAll('yt-live-chat-super-sticker-pack-item-button-renderer button'))button.addEventListener('click',()=>{probe.stickerSelections++;sticker.querySelector('#selection').hidden=true;sticker.querySelector('yt-live-chat-super-sticker-preview-renderer').hidden=false;panel.scrollTop=0});
-  q('[aria-label="Choose another sticker"]').addEventListener('click',()=>{sticker.querySelector('#selection').hidden=false;sticker.querySelector('yt-live-chat-super-sticker-preview-renderer').hidden=true;panel.scrollTop=0});
-  for(const label of ['Sticker pack one','Sticker pack two','Next sticker pack'])q('[aria-label="'+label+'"]').addEventListener('click',()=>probe.packChanges++);
-  for(const button of document.querySelectorAll('[aria-label^="Preview "]'))button.addEventListener('click',()=>probe.quantityPreviews++);
-  const help=q('yt-live-chat-dialog-renderer');q('[aria-label="Paid message help"]').addEventListener('click',()=>{probe.helpEntries++;help.hidden=false;});q('[aria-label="Close paid message help"]').addEventListener('click',()=>help.hidden=true);
-  q('[aria-label="Sticker help"]').addEventListener('click',()=>probe.helpEntries++);
-  const draft=q('[aria-label="Paid message draft"]');
-  const validate=()=>{const modern=!q('#info-panel').hidden;const amount=q('[aria-label="'+(modern?'Modern':'Legacy')+' amount"]');const bad=!Number.isFinite(Number(amount.value))||Number(amount.value)<100||Number(amount.value)>50000;const tooLong=draft.textContent.length>50;sc.toggleAttribute('is-invalid-price',bad);sc.toggleAttribute('message-too-long',tooLong);q('#invalid-input-error').hidden=!bad;q('#revamped-characters').textContent=draft.textContent.length+'/50';q('[aria-label="Confirm paid message"]').disabled=bad||tooLong;};
-  for(const field of document.querySelectorAll('[aria-label="Legacy amount"],[aria-label="Modern amount"],[aria-label="Paid message draft"]'))field.addEventListener('input',validate);
-  for(const button of document.querySelectorAll('[aria-label^="Confirm "]'))button.addEventListener('click',()=>probe.confirmations++);
-  q('[aria-label="Normal chat draft"]').addEventListener('keydown',event=>{if(event.key==='Enter')probe.sends++});
+  const onClick = (selector, listener) => { for (const element of document.querySelectorAll(selector)) element.addEventListener('click', listener); };
+  const input = q('yt-live-chat-message-input-renderer');
+  const picker = q('yt-live-chat-product-picker-panel-view-model');
+  const panel = q('#panel-pages');
+  const paidMessage = q('yt-live-chat-message-buy-flow-renderer');
+  const stickerCatalog = q('yt-live-chat-paid-sticker-panel-renderer #selection');
+  const stickerPreview = q('yt-live-chat-super-sticker-preview-renderer');
+  const purchasePages = ['#buy-flow', '#super-sticker-buy-flow', '#sponsorships-gift-buy-flow', '#donation-flow'].map(q);
+
+  const select = (page, selected) => { page.hidden = !selected; page.classList.toggle('iron-selected', selected); };
+  const closePicker = () => { picker.hidden = true; input.removeAttribute('product-picker-open'); };
+  // Shows one page of a purchase, or the chat again.
+  const show = page => {
+    closePicker();
+    for (const other of purchasePages) select(other, other === page);
+    for (const chat of [q('#fixture-messages'), q('#input-panel')]) select(chat, !page);
+    panel.scrollTop = 0;
+  };
+  const showSticker = chosen => { stickerCatalog.hidden = chosen; stickerPreview.hidden = !chosen; panel.scrollTop = 0; };
+  const onChoice = (name, open) => onClick('[aria-label="Open ' + name + '"]', event => { opened(name, event); open(); });
+
+  onClick('[aria-label="Open support menu"]', event => { opened('support menu', event); picker.hidden = false; input.setAttribute('product-picker-open', ''); });
+  for (const modern of [false, true]) onChoice(modern ? 'Modern Super Chat' : 'Super Chat', () => {
+    show(purchasePages[0]); q('#price-input-container').hidden = modern; q('#info-panel').hidden = !modern;
+  });
+  onChoice('Super Stickers', () => { show(purchasePages[1]); showSticker(false); });
+  onChoice('Membership gifts', () => show(purchasePages[2]));
+  onChoice('Membership', () => { closePicker(); q('dialog').showModal(); });
+  onChoice('Donation', () => show(purchasePages[3]));
+  onClick('[aria-label="Close support choices"], [aria-label="Close paid message"], [aria-label="Close sticker catalog"], [aria-label="Close sticker preview"], [aria-label="Close gift offer"], [aria-label="Close donation"]', () => show(null));
+  onClick('[aria-label="Close native membership"]', () => { q('dialog').close(); show(null); });
+  onClick('yt-live-chat-super-sticker-pack-item-button-renderer button', () => showSticker(true));
+  onClick('[aria-label="Choose another sticker"]', () => showSticker(false));
+  onClick('[aria-label="Paid message help"]', () => { q('yt-live-chat-dialog-renderer').hidden = false; });
+  onClick('[aria-label="Close paid message help"]', () => { q('yt-live-chat-dialog-renderer').hidden = true; });
+  onClick('[aria-label^="Confirm "]', () => purchases.confirmed++);
+
+  const draft = q('[aria-label="Paid message draft"]');
+  const validate = () => {
+    const amount = Number(q(q('#info-panel').hidden ? '[aria-label="Legacy amount"]' : '[aria-label="Modern amount"]').value);
+    const wrongAmount = !(amount >= 100 && amount <= 50000);
+    const tooLong = draft.textContent.length > 50;
+    paidMessage.toggleAttribute('is-invalid-price', wrongAmount);
+    paidMessage.toggleAttribute('message-too-long', tooLong);
+    q('#invalid-input-error').hidden = !wrongAmount;
+    q('#revamped-characters').textContent = draft.textContent.length + '/50';
+    q('[aria-label="Confirm paid message"]').disabled = wrongAmount || tooLong;
+  };
+  for (const field of [q('[aria-label="Legacy amount"]'), q('[aria-label="Modern amount"]'), draft]) field.addEventListener('input', validate);
 })();
 </script>`

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { describe, expect, it } from 'vitest'
-import { CANARY_PROJECT_NAME } from '../../e2e/config/projectClassification'
+import { CANARY_PROJECT_NAME } from '../../e2e/config/projectNames'
 import {
   type CanaryTestOutcome,
   renderCanarySummary,
@@ -108,7 +108,7 @@ ${fixtureTests[scenario]}
 
 const passed: CanaryTestOutcome = {
   title: 'live › auto open',
-  file: 'e2e/scenarios/live/fullscreenChatAutoOpen.spec.ts',
+  file: 'e2e/scenarios/canary/fullscreenChatAutoOpen.canary.spec.ts',
   status: 'passed',
 }
 
@@ -270,20 +270,18 @@ describe('Real YouTube canary summary', () => {
 
   it('keeps diagnostics after a non-green run on a fixed runner image', () => {
     const workflow = readFileSync(resolve(import.meta.dirname, '../../.github/workflows/canary.yml'), 'utf8')
-    const job = workflow.match(/^  canary:\n[\s\S]*?(?=^  [\w-]+:\n|(?![\s\S]))/m)?.[0]
+    const job = workflow.match(/^ {2}canary:\n[\s\S]*?(?=^ {2}[\w-]+:\n|(?![\s\S]))/m)?.[0]
     const upload = job
-      ?.split(/^      - /m)
+      ?.split(/^ {6}- /m)
       .find(
         step =>
-          /^        uses: actions\/upload-artifact@/m.test(step) &&
-          /^            playwright-report$/m.test(step) &&
-          /^            test-results$/m.test(step),
+          /^ {8}uses: actions\/upload-artifact@/m.test(step) && /^ {12}playwright-report$/m.test(step) && /^ {12}test-results$/m.test(step),
       )
 
-    expect(job).toMatch(/^    runs-on: ubuntu-26\.04$/m)
-    expect(upload).toMatch(/^        if: (?:\$\{\{\s*)?always\(\)(?:\s*\}\})?$/m)
-    expect(upload).toMatch(/^        uses: actions\/upload-artifact@/m)
-    expect(upload).toMatch(/^            playwright-report$/m)
-    expect(upload).toMatch(/^            test-results$/m)
+    expect(job).toMatch(/^ {4}runs-on: ubuntu-26\.04$/m)
+    expect(upload).toMatch(/^ {8}if: (?:\$\{\{\s*)?always\(\)(?:\s*\}\})?$/m)
+    expect(upload).toMatch(/^ {8}uses: actions\/upload-artifact@/m)
+    expect(upload).toMatch(/^ {12}playwright-report$/m)
+    expect(upload).toMatch(/^ {12}test-results$/m)
   })
 })

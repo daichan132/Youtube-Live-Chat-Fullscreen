@@ -13,12 +13,13 @@ export const TIMING = {
 } as const
 
 export const TIMEOUT = {
+  /** Enough for a page of our own, which answers at once. The longer limits below are for the real YouTube. */
+  LOCAL_PAGE: 12_000,
   SWITCH_VISIBLE: 10_000,
   SWITCH_ATTRIBUTE: 10_000,
   EXTENSION_CHAT: 20_000,
   ARCHIVE_CHAT: 60_000,
   FULLSCREEN: 8_000,
   NATIVE_CHAT_FRAME: 20_000,
-  SETTINGS_DIALOG: 5_000,
   PAGE_GOTO: 45_000,
 } as const

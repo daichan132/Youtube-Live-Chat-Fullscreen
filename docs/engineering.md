@@ -32,7 +32,7 @@ Read the implementation in this order:
 
 A generation identifies the current video, player, and fullscreen root. Deferred work from an older generation cannot change the new page. Borrowed chat iframes are restored before another is acquired; extension-created iframes are removed. Retry and recovery attempts are bounded.
 
-Returning the same iframe matters because its URL can lag behind its live state. YouTube can change videos without replacing the chat document or updating the iframe's continuation URL. Reloading that URL while moving the chat could bring back an earlier video's chat. The [browsing-context scenario](../e2e/scenarios/live/iframeContextPreservation.fixture.spec.ts) exercises this case through repeated fullscreen entry and exit, checking that the current document and runtime state survive.
+Returning the same iframe matters because its URL can lag behind its live state. YouTube can change videos without replacing the chat document or updating the iframe's continuation URL. Reloading that URL while moving the chat could bring back an earlier video's chat. The [borrowed chat test](../e2e/scenarios/session/borrowedChat.fixture.spec.ts) shows that the page inside survives fullscreen, back and forth, also where its URL is still that of the previous video.
 
 Live streams prefer native live chat and can fall back to an extension-created live iframe. Archives require a playable native replay iframe. Videos without usable chat keep the normal player without an overlay.
 
@@ -58,7 +58,7 @@ The popup links to the current browserâ€™s store review page, the other browserâ
 
 ## Browser scenarios
 
-The deterministic scenarios run the extension against synthetic YouTube pages. You can reproduce a fullscreen transition without finding a live stream or depending on today's YouTube layout. For example, [archive restoration](../e2e/scenarios/archive/borrowRestore.fixture.spec.ts) checks the borrowed iframe's original position and styles, while [channel live entries](../e2e/scenarios/live/channelLiveEntry.fixture.spec.ts) exercise video changes on the same page URL.
+The deterministic scenarios run the extension against synthetic YouTube pages. You can reproduce a fullscreen transition without finding a live stream or depending on today's YouTube layout. For example, the [borrowed chat test](../e2e/scenarios/session/borrowedChat.fixture.spec.ts) checks that YouTube gets its iframe back in its place and with its styles, while the [navigation test](../e2e/scenarios/session/navigation.fixture.spec.ts) follows a channel to its next stream at the same address.
 
 The [typed scenario tools](../e2e/support/youtubeScenario/) keep page construction separate from each test's actions and assertions. See [Contributing](../CONTRIBUTING.md#try-a-focused-test) for a single-scenario command. Real-YouTube canaries separately check compatibility with the current site.
 
@@ -66,6 +66,6 @@ The [typed scenario tools](../e2e/support/youtubeScenario/) keep page constructi
 
 Run `yarn verify` for code, configuration, or dependency changes. Additional browser and package checks depend on the change; [Testing contracts](testing/contracts.md) explains which checks to run and where new tests belong.
 
-Production packages request only `storage`, inject content scripts only on `https://www.youtube.com/*`, and exclude testing bridges and fixtures. Chrome scopes public resources to the same HTTPS origin; Firefox MV2 exposes only the settings page through its resource list. Package checks enforce those rules and the exact extension-page CSP in both manifest formats. After building the production Chrome extension, `node scripts/verify/settings-embedding.browser-test.mjs` checks normal YouTube embedding and rejects an allowed immediate parent under a hostile ancestor without external network access. Diagnostic reports exclude URLs, video IDs, chat text, usernames, and other user-specific content.
+Production packages request only `storage`, inject content scripts only on `https://www.youtube.com/*`, and exclude test files and fixtures. Chrome scopes public resources to the same HTTPS origin; Firefox MV2 exposes only the settings page through its resource list. Package checks enforce those rules and the exact extension-page CSP in both manifest formats. After building the production Chrome extension, `node scripts/verify/settings-embedding.browser-test.mjs` checks normal YouTube embedding and rejects an allowed immediate parent under a hostile ancestor without external network access. Diagnostic reports exclude URLs, video IDs, chat text, usernames, and other user-specific content.
 
 Release candidates and store submission use separate manual workflows. Publication verifies the candidate's hashes and submits the same ZIPs without rebuilding. See the [maintainer guide](maintainers/README.md) for real-browser verification and release procedures.

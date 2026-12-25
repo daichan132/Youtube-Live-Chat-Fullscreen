@@ -5,7 +5,8 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { chromium } from '@playwright/test'
-import { compileYouTubeScenario } from '../../e2e/support/youtubeScenario/compiler.ts'
+import { compileYouTubePage } from '../../e2e/support/youtubeScenario/compiler.ts'
+import { liveStream } from '../../e2e/support/youtubeScenario/pages.ts'
 import { DEFAULT_CHAT_GEOMETRY, DEFAULT_CHAT_PROFILE } from '../../shared/settings/defaults.ts'
 
 const args = new Map()
@@ -52,27 +53,22 @@ try {
     })
   }, { profile, geometry })
 
-  const compiled = compileYouTubeScenario({
-    video: { id: 'ylc-performance', title: 'YLC performance measurement', mode: 'live' },
-    page: { chatContainer: 'present', chatDimensions: 'standard' },
-    fullscreen: false,
-    chat: { mode: 'live', native: { state: 'playable' }, response: 'playable' },
-  })
+  const compiled = compileYouTubePage(liveStream({ id: 'ylc-performance', title: 'YLC performance measurement', native: { state: 'playable' } }))
   const header = chromeShape === 'absent' ? '' : '<yt-live-chat-header-renderer style="display:block;height:56px">Chat menu</yt-live-chat-header-renderer>'
   const input = chromeShape === 'panel' ? '<div id="input-panel" style="height:64px">Input</div>'
     : chromeShape === 'fallback' ? '<yt-live-chat-sign-in-prompt-renderer style="display:block;height:64px">Sign in</yt-live-chat-sign-in-prompt-renderer>' : ''
-  const chatHtml = compiled.chatRoutes[0].body.replace('<yt-live-chat-item-list-renderer></yt-live-chat-item-list-renderer>',
+  const chatHtml = compiled.chat.html.replace('<yt-live-chat-item-list-renderer></yt-live-chat-item-list-renderer>',
     `${header}<yt-live-chat-item-list-renderer><div id="items"></div></yt-live-chat-item-list-renderer>${input}`)
-  const watchHtml = measureControls ? compiled.watchHtml.replace('<div class="ytp-right-controls">', `
+  const watchHtml = measureControls ? compiled.html.replace('<div class="ytp-right-controls">', `
     <div class="ytp-chrome-bottom" style="position:absolute;left:0;bottom:0;width:1280px;height:48px">
       <div id="performance-control" style="position:absolute;left:200px;top:0;width:160px;height:48px;overflow:hidden">
         <span id="performance-control-text">Control text 0</span>
       </div>
     </div>
-    <div class="ytp-right-controls">`) : compiled.watchHtml
-  await page.route(compiled.watchUrl, route => route.fulfill({ status: 200, contentType: 'text/html', body: watchHtml }))
-  await page.route(compiled.chatRoutes[0].pattern, route => route.fulfill({ status: 200, contentType: 'text/html', body: chatHtml }))
-  await page.goto(compiled.watchUrl)
+    <div class="ytp-right-controls">`) : compiled.html
+  await page.route(compiled.url, route => route.fulfill({ status: 200, contentType: 'text/html', body: watchHtml }))
+  await page.route(compiled.chat.pattern, route => route.fulfill({ status: 200, contentType: 'text/html', body: chatHtml }))
+  await page.goto(compiled.url)
   await page.getByRole('button', { name: 'Full screen', exact: true }).click()
   await page.waitForFunction(() => {
     const iframe = document.getElementById('shadow-root-live-chat')?.shadowRoot?.querySelector('iframe[data-ylc-chat]')

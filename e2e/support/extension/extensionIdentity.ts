@@ -1,42 +1,45 @@
-import { createExtensionStorage, type ExtensionStorage } from '@e2e/support/extension/extensionStorage'
-import { isExtensionWorker, waitForMv3Worker } from '@e2e/support/extension/extensionContext'
-import type { BrowserContext, Worker } from '@playwright/test'
+import type { BrowserContext } from '@playwright/test'
+
+export type ExtensionStorage = {
+  get(keys?: string | string[] | null): Promise<Record<string, unknown>>
+  set(items: Record<string, unknown>): Promise<void>
+  clear(): Promise<void>
+}
 
 export type Extension = {
   id: string
-  worker: Worker | null
   url: (path: string) => string
   storage: ExtensionStorage
 }
 
-const resolveExtensionIdFromChromePage = async (context: BrowserContext) => {
-  const page = await context.newPage()
-  try {
-    await page.goto('chrome://extensions', { waitUntil: 'domcontentloaded', timeout: 20000 })
-    const extensionId = await page.waitForFunction(() => {
-      const manager = document.querySelector('extensions-manager')
-      const itemList = manager?.shadowRoot?.querySelector('extensions-item-list')
-      const items = Array.from(itemList?.shadowRoot?.querySelectorAll('extensions-item') ?? [])
-      for (const item of items) {
-        const id = item.getAttribute('id')
-        if (id) return id
-      }
-      return null
-    }, undefined, { timeout: 20000 })
-    return extensionId.jsonValue()
-  } finally {
-    await page.close().catch(() => null)
-  }
-}
-
-export const resolveExtension = async (context: BrowserContext, waitForWorker: boolean): Promise<Extension> => {
-  const worker = waitForWorker ? await waitForMv3Worker(context) : (context.serviceWorkers().find(isExtensionWorker) ?? null)
-  const extensionId = (worker ? new URL(worker.url()).host : null) ?? (await resolveExtensionIdFromChromePage(context))
-  if (!extensionId) throw new Error('Could not resolve extension ID from service worker or chrome://extensions.')
+/**
+ * Finds the loaded extension and opens its manifest in the first tab. Every page of an extension can reach
+ * its storage, and this one runs no code of its own. The tab stays open behind the page under test: a tab
+ * that opens in front for each look at the storage would take the focus and a held pointer away from it.
+ */
+export const resolveExtension = async (context: BrowserContext): Promise<Extension> => {
+  const page = context.pages()[0] ?? (await context.newPage())
+  await page.goto('chrome://extensions', { waitUntil: 'domcontentloaded', timeout: 20000 })
+  const found = await page.waitForFunction(
+    () =>
+      document
+        .querySelector('extensions-manager')
+        ?.shadowRoot?.querySelector('extensions-item-list')
+        ?.shadowRoot?.querySelector('extensions-item')?.id,
+    undefined,
+    { timeout: 20000 },
+  )
+  const id = await found.jsonValue()
+  if (!id) throw new Error('Chrome lists no extension.')
+  const url = (path: string) => `chrome-extension://${id}/${path}`
+  await page.goto(url('manifest.json'))
   return {
-    id: extensionId,
-    worker,
-    url: path => `chrome-extension://${extensionId}/${path}`,
-    storage: createExtensionStorage(context, extensionId, worker),
+    id,
+    url,
+    storage: {
+      get: (keys = null) => page.evaluate(keys => chrome.storage.local.get(keys), keys),
+      set: items => page.evaluate(items => chrome.storage.local.set(items), items),
+      clear: () => page.evaluate(() => chrome.storage.local.clear()),
+    },
   }
 }

@@ -211,14 +211,14 @@ Diagnostic reports contain the extension version, browser family, sanitized evid
 
 ## Invariants and their tests
 
-- At most one `ContentSession` exists, and only on a supported YouTube content surface. `ContentBootstrap.spec.ts` and `youtubeSurface.unit.spec.ts` pin the route matrix and stale-activation disposal.
-- Runtime timers, frames, observers, and listeners are scoped and disposed. `SessionScope.spec.ts`, `ChatRuntime.spec.ts`, and `ChatRuntimeRecovery.spec.ts` pin cleanup and bounded recovery.
-- An incompatible iframe is released before a different video or source is acquired. A ready live/replay transition on the same borrowed iframe retains its single lease and updates its kind. `runtimeModel.unit.spec.ts`, `ResourceReconciler.spec.ts`, and `ChatRuntime.spec.ts` assert release, replacement, and same-iframe behavior.
-- Borrowed YouTube DOM is restored rather than deleted. `iframeAttachment.spec.ts` and the deterministic borrow/restore fixture pin exact slot restoration and native inline style values, including `!important` priorities and mixed border/outline longhands. The snapshot covers only owned properties, so unrelated inline declarations survive.
+- At most one `ContentSession` exists, and only on a supported YouTube content surface. `ContentBootstrap.dom.spec.ts` and `youtubeSurface.unit.spec.ts` pin the route matrix and stale-activation disposal.
+- Runtime timers, frames, observers, and listeners are scoped and disposed. `SessionScope.dom.spec.ts`, `ChatRuntime.dom.spec.ts`, and `ChatRuntimeRecovery.dom.spec.ts` pin cleanup and bounded recovery.
+- An incompatible iframe is released before a different video or source is acquired. A ready live/replay transition on the same borrowed iframe retains its single lease and updates its kind. `runtimeModel.unit.spec.ts`, `ResourceReconcilerLease.dom.spec.ts`, and `ChatRuntime.dom.spec.ts` assert release, replacement, and same-iframe behavior.
+- Borrowed YouTube DOM is restored rather than deleted. `iframeAttachment.dom.spec.ts` and the browser test [`borrowedChat`](../../e2e/scenarios/session/borrowedChat.fixture.spec.ts) pin exact slot restoration and native inline style values, including `!important` priorities and mixed border/outline longhands. The snapshot covers only owned properties, so unrelated inline declarations survive.
 - Evidence is serializable and diagnostics omit video identity. Observation and sanitizer specs pin both boundaries; `runtimeDiagnosticsPrivacy.dom.spec.ts` exercises the public report with an active borrowed chat containing message text, a viewer name, and URLs.
-- YouTube selector fallbacks have unique IDs and non-empty candidates. `selectorCatalog.spec.ts` also pins stable live-state mutation boundaries.
-- Channel live entries are exercised by URL/unit contracts and deterministic browser fixtures that cover initial activation and same-URL video replacement.
-- Managed live chat transitioning to archive replay without a URL change is exercised by the managed/native handoff fixture.
+- YouTube selector fallbacks have unique IDs and non-empty candidates. `selectorCatalog.dom.spec.ts` also pins stable live-state mutation boundaries.
+- Channel live entries are exercised by unit tests of the URL, and by the browser test [`navigation`](../../e2e/scenarios/session/navigation.fixture.spec.ts), which covers initial activation and same-URL video replacement.
+- Managed live chat transitioning to archive replay without a URL change is exercised by the browser test [`chatSource`](../../e2e/scenarios/session/chatSource.fixture.spec.ts).
 
 These guarantees are tests and ownership structure, not a string-matching architecture script. `yarn verify` is the routine source gate; `yarn verify:release` adds production packages and browser layers.
 
@@ -235,7 +235,7 @@ These guarantees are tests and ownership structure, not a string-matching archit
 | Change retry timing | bootstrap or runtime retry constants | fake-timer tests with explicitly controlled clock advancement |
 | Add diagnostic data | sanitizer/report types | privacy tests; never add URL, video ID, or chat content |
 | Add a Vitest spec | `*.unit.spec.ts`, `*.dom.spec.ts(x)`, or `*.contract.spec.ts` | choose the environment intentionally |
-| Add a Playwright scenario | `e2e/scenarios/` | register it exactly once in `projectClassification.ts` |
+| Add a Playwright scenario | `*.fixture.spec.ts` or `*.canary.spec.ts` in `e2e/scenarios/` | local YouTube page, or real YouTube |
 
 ## Gotchas
 

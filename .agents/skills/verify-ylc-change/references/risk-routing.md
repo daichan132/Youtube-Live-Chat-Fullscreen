@@ -16,7 +16,7 @@ Use behavior and diff scope together. Read only rows relevant to the current cha
 | Settings application, extension iframe, messaging | Open once; route real pointer/keyboard input; synchronize storage; preserve focus/a11y | DOM extension-API tests; settings fixture; accessibility checks | Dedicated loaded extension when browser iframe behavior is involved |
 | Locales or direction | Generated outputs match source locale; Chrome/Firefox inventories and RTL stay valid | Generation/source contracts; representative provider tests; package contract | Visual sample only for material layout/direction changes |
 | Manifest, WXT config, permissions, package scripts | Keep least privilege; separate testing assets; build correct Chrome/Firefox packages | Source/config contracts; fresh production build/package; ZIP and size contracts | Inspect final artifact identity if release-facing |
-| E2E actions, fixtures, project classification, reporters | Deterministic project owns product behavior; canary owns external drift; failures do not become skips | Classification and reporter contracts; representative fixture with retries disabled | Compare a real canary only when changing compatibility logic |
+| Browser test helpers, local pages, test names, reporters | Deterministic project owns product behavior; canary owns external drift; failures do not become skips | Discovery and reporter contracts; representative fixture with retries disabled | Compare a real canary only when changing compatibility logic |
 | CI or release workflow | Jobs consume the intended fresh artifacts and repeat required gates | Workflow/source contracts; local equivalent checks where available | Inspect live CI only when the user requests PR/release verification |
 
 ## Risk multipliers

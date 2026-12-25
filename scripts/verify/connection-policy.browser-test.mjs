@@ -8,18 +8,14 @@ import https from 'node:https'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { chromium } from '@playwright/test'
-import { compileYouTubeScenario } from '../../e2e/support/youtubeScenario/compiler.ts'
+import { compileYouTubePage } from '../../e2e/support/youtubeScenario/compiler.ts'
+import { liveStream } from '../../e2e/support/youtubeScenario/pages.ts'
 
 const extension = resolve(process.argv[2] ?? '.output/chrome-mv3')
 const expectUnsafe = process.argv.includes('--expect-unsafe')
 const directory = await mkdtemp(join(tmpdir(), 'ylc-policy-'))
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', join(directory, 'key.pem'), '-out', join(directory, 'cert.pem'), '-days', '1', '-subj', '/CN=www.youtube.com'], { stdio: 'ignore' })
-const scenario = compileYouTubeScenario({
-  video: { id: 'ylc-policy-fixture', title: 'Local connection policy fixture', mode: 'live' },
-  page: { chatContainer: 'present', chatDimensions: 'standard' },
-  fullscreen: false,
-  chat: { mode: 'live', native: { state: 'playable' }, response: 'playable' },
-})
+const youtube = compileYouTubePage(liveStream({ id: 'ylc-policy-fixture', title: 'Local connection policy fixture', native: { state: 'playable' } }))
 const server = https.createServer({ key: await readFile(join(directory, 'key.pem')), cert: await readFile(join(directory, 'cert.pem')) }, (request, response) => {
   const url = new URL(request.url, 'https://www.youtube.com')
   if (url.pathname === '/sw.js') {
@@ -29,8 +25,8 @@ const server = https.createServer({ key: await readFile(join(directory, 'key.pem
   }
   const policy = url.searchParams.get('policy')
   response.writeHead(200, { 'Content-Type': 'text/html', ...(policy === 'report' ? { 'Connection-Allowlist-Report-Only': '(response-origin)' } : policy === 'enforce' ? { 'Connection-Allowlist': '(response-origin)' } : {}) })
-  const chat = scenario.chatRoutes.find(route => url.pathname === new URL(route.pattern.replaceAll('**', ''), 'https://www.youtube.com').pathname)
-  response.end(url.pathname === '/watch' ? scenario.watchHtml : chat?.body ?? '<!doctype html><title>Local policy seed</title>')
+  const pages = { '/watch': youtube.html, '/live_chat': youtube.chat.html }
+  response.end(pages[url.pathname] ?? '<!doctype html><title>Local policy seed</title>')
 })
 await new Promise(done => server.listen(0, '127.0.0.1', done))
 let context
@@ -67,7 +63,7 @@ try {
     session.on('Log.entryAdded', ({ entry }) => {
       if (entry.text.includes('Unsafe attempt') && entry.text.includes('chrome-extension:')) errors.push(entry.text)
     })
-    await page.goto(`${scenario.watchUrl}&policy=${policy}`)
+    await page.goto(`${youtube.url}&policy=${policy}`)
     assert.equal(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)), true)
     if (expectUnsafe && policy === 'enforce') {
       await page.waitForTimeout(1800)

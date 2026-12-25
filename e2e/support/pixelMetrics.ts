@@ -107,26 +107,42 @@ const linearChannel = (value: number) => {
   return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
 }
 
-const relativeLuminance = (r: number, g: number, b: number) =>
-  linearChannel(r) * 0.2126 + linearChannel(g) * 0.7152 + linearChannel(b) * 0.0722
+/** The light that a color gives off, from 0 for black to 1 for white, as WCAG defines it. */
+export const luminance = (red: number, green: number, blue: number) =>
+  linearChannel(red) * 0.2126 + linearChannel(green) * 0.7152 + linearChannel(blue) * 0.0722
 
-/** The lowest WCAG contrast that a flat color reaches against the pixels of an area. */
-export const lowestContrast = (image: PixelImage, rect: PixelRect, color: { r: number; g: number; b: number }) => {
+/** The WCAG contrast of two luminances: 1 when they are equal, 21 for black on white. */
+export const contrastRatio = (one: number, other: number) => (Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05)
+
+const luminanceAt = (image: PixelImage, offset: number) =>
+  luminance(
+    byteAt(image.pixels, offset, 'Pixel image'),
+    byteAt(image.pixels, offset + 1, 'Pixel image'),
+    byteAt(image.pixels, offset + 2, 'Pixel image'),
+  )
+
+/** The lowest contrast that a color of this luminance reaches against the pixels of an area. */
+export const lowestContrast = (image: PixelImage, rect: PixelRect, own: number) => {
   assertRect(image, rect)
-  const own = relativeLuminance(color.r, color.g, color.b)
   let lowest = Number.POSITIVE_INFINITY
   for (let y = rect.y; y < rect.y + rect.height; y += 1) {
     for (let x = rect.x; x < rect.x + rect.width; x += 1) {
-      const offset = (y * image.width + x) * image.channels
-      const pixel = relativeLuminance(
-        byteAt(image.pixels, offset, 'Pixel image'),
-        byteAt(image.pixels, offset + 1, 'Pixel image'),
-        byteAt(image.pixels, offset + 2, 'Pixel image'),
-      )
-      lowest = Math.min(lowest, (Math.max(own, pixel) + 0.05) / (Math.min(own, pixel) + 0.05))
+      lowest = Math.min(lowest, contrastRatio(own, luminanceAt(image, (y * image.width + x) * image.channels)))
     }
   }
   return lowest
+}
+
+/** How many pixels of a picture change by at least this contrast. */
+export const changedPixels = (before: PixelImage, after: PixelImage, contrast: number) => {
+  if (before.width !== after.width || before.height !== after.height || before.channels !== after.channels) {
+    throw new Error('Screenshots must have identical dimensions and color formats.')
+  }
+  let changed = 0
+  for (let offset = 0; offset < before.pixels.length; offset += before.channels) {
+    if (contrastRatio(luminanceAt(before, offset), luminanceAt(after, offset)) >= contrast) changed += 1
+  }
+  return changed
 }
 
 export const edgeEnergy = (image: PixelImage, rect: PixelRect) => {

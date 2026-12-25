@@ -7,7 +7,6 @@ import { selectArchiveReplayUrl } from '@e2e/support/urls/archiveReplay'
 import { findLiveUrlWithChat } from '@e2e/utils/liveUrl'
 import type { BrowserContext } from '@playwright/test'
 import type { CompatibilityFingerprint } from '../../entrypoints/content/diagnostics/compatibilityFingerprint'
-import { CANARY_PROJECT_NAME } from '../config/projectClassification'
 import { captureCompatibilityFingerprint } from '../support/compatibilityFingerprint'
 
 type CanaryWorkerFixtures = {
@@ -17,7 +16,10 @@ type CanaryWorkerFixtures = {
   compatibilityHistory: Map<CompatibilityFingerprint['mode'], CompatibilityFingerprint>
 }
 
-export const test = fullscreenTest.extend<{}, CanaryWorkerFixtures>({
+export { expect } from '@playwright/test'
+
+/** The `test` for the real YouTube: it also finds videos to watch, and records what YouTube looked like. */
+export const test = fullscreenTest.extend<object, CanaryWorkerFixtures>({
   urlLookupContext: [
     // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture requires destructuring
     async ({}, use) => {
@@ -67,7 +69,7 @@ export const test = fullscreenTest.extend<{}, CanaryWorkerFixtures>({
 })
 
 test.afterEach(async ({ page, compatibilityHistory }, testInfo) => {
-  if (testInfo.project.name !== CANARY_PROJECT_NAME || page.isClosed()) return
+  if (page.isClosed()) return
   const previous = [...compatibilityHistory.values()].at(-1) ?? null
   const artifact = await captureCompatibilityFingerprint(page, testInfo, previous)
   if (!artifact) return

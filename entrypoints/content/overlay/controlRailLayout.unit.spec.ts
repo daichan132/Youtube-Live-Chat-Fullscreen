@@ -26,7 +26,12 @@ describe('native-safe control rail placement', () => {
     }
     expect(layout.bridge).not.toBeNull()
     if (!layout.bridge) throw new Error('Expected an outside hover connection')
-    expect(intersects({ ...layout.bridge, left: chat.left + layout.bridge.left, top: chat.top + layout.bridge.top }, chat)).toBe(false)
+    const bridge = { ...layout.bridge, left: chat.left + layout.bridge.left, top: chat.top + layout.bridge.top }
+    expect(intersects(bridge, chat)).toBe(false)
+    // It fills the gap: a pointer on its way from the chat to the controls never leaves both.
+    const reach = { left: bridge.left - 1, top: bridge.top - 1, width: bridge.width + 2, height: bridge.height + 2 }
+    expect(intersects(reach, chat)).toBe(true)
+    expect(intersects(reach, rail)).toBe(true)
   })
 
   it('fits measured larger controls instead of assuming the default icon dimensions', () => {

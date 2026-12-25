@@ -1,22 +1,81 @@
+import { SettingsWindow } from '@e2e/pages/SettingsWindow'
 import { TIMEOUT } from '@e2e/support/constants'
 import { isExtensionArchiveChatPlayable, isExtensionChatLoaded } from '@e2e/support/diagnostics'
-import { reliableClick } from '@e2e/utils/actions'
-import { MOVIE_PLAYER, SHADOW_HOST, switchButtonSelector } from '@e2e/utils/selectors'
+import { reliableClick, waitForFramePointerTarget } from '@e2e/utils/actions'
+import { type Box, boundsOf, centerOf, expectInside } from '@e2e/utils/bounds'
+import { MOVIE_PLAYER, SHADOW_HOST, switchButtonContainerSelector, switchButtonSelector } from '@e2e/utils/selectors'
 import { expect, type Locator, type Page } from '@playwright/test'
 
+const CHAT_FRAME = `${SHADOW_HOST} iframe[data-ylc-chat]`
 const SETTINGS_FRAME = `${SHADOW_HOST} iframe[data-ylc-settings-frame]`
 
+/** The chat over the video, as a viewer sees and uses it. Tests name its parts here, not by selector. */
 export class ExtensionOverlay {
   constructor(private page: Page) {}
 
+  private part(attribute: string) {
+    return this.page.locator(`${SHADOW_HOST} [${attribute}]`)
+  }
+
+  /** The window with the chat, which the viewer moves and resizes. */
   frame() {
-    return this.page.locator(`${SHADOW_HOST} [data-ylc-resizable]`)
+    return this.part('data-ylc-resizable')
   }
 
   chatViewport() {
-    return this.page.locator(`${SHADOW_HOST} [data-ylc-chat-viewport]`)
+    return this.part('data-ylc-chat-viewport')
   }
 
+  /** What the window shows until its chat is ready. */
+  loading() {
+    return this.part('data-ylc-loading-overlay')
+  }
+
+  /** The inside of the chat: YouTube's own document. */
+  chat() {
+    return this.page.frameLocator(CHAT_FRAME)
+  }
+
+  chatIframe() {
+    return this.page.locator(CHAT_FRAME)
+  }
+
+  /** The strip of buttons next to the window. */
+  controls() {
+    return this.part('data-ylc-control-rail')
+  }
+
+  settingsButton() {
+    return this.part('data-ylc-settings-btn')
+  }
+
+  moveButton() {
+    return this.part('data-ylc-drag-handle')
+  }
+
+  placementButton() {
+    return this.part('data-ylc-placement-button')
+  }
+
+  /** The menu that moves and resizes the window step by step. */
+  placementPanel() {
+    return this.part('data-ylc-placement-panel')
+  }
+
+  placementAction(name: string) {
+    return this.placementPanel().getByRole('button', { name, exact: true })
+  }
+
+  /** The help that appears next to a button of the strip. */
+  tooltip() {
+    return this.part('data-ylc-control-tooltip')
+  }
+
+  settingsWindow() {
+    return this.page.locator(SETTINGS_FRAME)
+  }
+
+  /** The inside of the settings window: the extension's own document. */
   settingsFrame() {
     return this.page.frameLocator(SETTINGS_FRAME)
   }
@@ -56,32 +115,37 @@ export class ExtensionOverlay {
     await expect(btn).toHaveAttribute('aria-pressed', 'false', { timeout: TIMEOUT.SWITCH_ATTRIBUTE })
   }
 
-  async expectSwitchOff(): Promise<void> {
-    const btn = this.switchButton()
-    if ((await btn.getAttribute('aria-pressed')) === 'true') {
-      await reliableClick(btn, async () => (await btn.getAttribute('aria-pressed')) === 'false')
-    }
-    await expect(btn).toHaveAttribute('aria-pressed', 'false', { timeout: TIMEOUT.SWITCH_ATTRIBUTE })
-  }
-
   async expectChatLoaded(options?: { timeout?: number }): Promise<void> {
-    const timeout = options?.timeout ?? TIMEOUT.EXTENSION_CHAT
+    const timeout = options?.timeout ?? TIMEOUT.LOCAL_PAGE
     await expect.poll(async () => this.page.evaluate(isExtensionChatLoaded), { timeout }).toBe(true)
   }
 
   async expectArchiveChatPlayable(options?: { timeout?: number }): Promise<void> {
-    const timeout = options?.timeout ?? TIMEOUT.ARCHIVE_CHAT
+    const timeout = options?.timeout ?? TIMEOUT.LOCAL_PAGE
     await expect.poll(async () => this.page.evaluate(isExtensionArchiveChatPlayable), { timeout }).toBe(true)
   }
 
-  async expectChatDetached(options?: { timeout?: number }): Promise<void> {
-    const timeout = options?.timeout ?? TIMEOUT.EXTENSION_CHAT
-    await expect.poll(async () => this.page.evaluate(isExtensionChatDetached), { timeout }).toBe(true)
+  /** The chat is YouTube's own, whose iframe the extension has moved from its place on the page. */
+  async expectBorrowedChat(url: string) {
+    await expect(this.chatIframe()).toHaveAttribute('id', 'chatframe')
+    await this.expectChatUrl(url)
   }
 
-  async expectOverlayRemoved(options?: { timeout?: number }): Promise<void> {
-    const timeout = options?.timeout ?? TIMEOUT.EXTENSION_CHAT
-    await expect.poll(async () => this.page.locator(SHADOW_HOST).count(), { timeout }).toBe(0)
+  /** The chat is one that the extension opened by itself, for this video. */
+  async expectOwnChat(videoId: string) {
+    await expect(this.chatIframe()).toHaveAttribute('data-ylc-owned', 'true')
+    await this.expectChatUrl(`/live_chat?v=${videoId}`)
+  }
+
+  private async expectChatUrl(url: string) {
+    await expect(this.chat().locator('html')).toHaveJSProperty('ownerDocument.URL', `https://www.youtube.com${url}`)
+    await this.expectChatLoaded()
+  }
+
+  /** Nothing of the extension is on the page: no chat, and no button in the player. */
+  async expectNothing(options?: { timeout?: number }) {
+    await expect(this.page.locator(SHADOW_HOST)).toHaveCount(0, options)
+    await expect(this.page.locator(switchButtonContainerSelector)).toHaveCount(0, options)
   }
 
   async emulateDocumentFocus(focused: boolean) {
@@ -108,31 +172,6 @@ export class ExtensionOverlay {
     }
   }
 
-  async getHostCompositingState() {
-    return this.page.locator(SHADOW_HOST).evaluate((host, playerSelector) => {
-      const hostElement = host as HTMLElement
-      const player = document.querySelector(playerSelector) as HTMLElement | null
-      const hostStyle = window.getComputedStyle(hostElement)
-      const hostRect = hostElement.getBoundingClientRect()
-      const playerRect = player?.getBoundingClientRect() ?? null
-
-      return {
-        width: hostRect.width,
-        height: hostRect.height,
-        matchesPlayer:
-          playerRect !== null &&
-          Math.abs(hostRect.left - playerRect.left) < 1 &&
-          Math.abs(hostRect.top - playerRect.top) < 1 &&
-          Math.abs(hostRect.width - playerRect.width) < 1 &&
-          Math.abs(hostRect.height - playerRect.height) < 1,
-        zIndex: hostStyle.zIndex,
-        isolation: hostStyle.isolation,
-        transform: hostStyle.transform,
-        pointerEvents: hostStyle.pointerEvents,
-      }
-    }, MOVIE_PLAYER)
-  }
-
   async getGeometry() {
     return this.frame().evaluate(element => {
       const rect = element.getBoundingClientRect()
@@ -147,192 +186,59 @@ export class ExtensionOverlay {
     })
   }
 
-  getAppliedFontSize() {
-    return this.page.evaluate(() => {
-      const iframe = window.__ylcHelpers.getExtensionIframe()
-      return iframe?.contentDocument?.documentElement.style.getPropertyValue('--extension-yt-live-chat-font-size') ?? null
-    })
-  }
-
-  async installChatTypographyProbe() {
-    await this.page.evaluate(() => {
-      const document = window.__ylcHelpers.getExtensionIframe()?.contentDocument
-      const list = document?.querySelector('yt-live-chat-item-list-renderer')
-      if (!document || !list) throw new Error('The live-chat message list has not loaded.')
-      const message = document.createElement('yt-live-chat-text-message-renderer')
-      message.setAttribute('data-ylc-preview-message', '')
-      // Model child-level native typography: testing only the renderer's size
-      // misses text that does not inherit its parent's font-size/line-height.
-      const nativeStyle = document.createElement('style')
-      nativeStyle.textContent = `
-        yt-live-chat-text-message-renderer { line-height: 20px; }
-        #content.yt-live-chat-text-message-renderer, #message.yt-live-chat-text-message-renderer { font-size: 13px; line-height: 20px; }
-        yt-live-chat-author-chip, #author-name.yt-live-chat-author-chip { font-size: 13px; line-height: 20px; }
-        #timestamp.yt-live-chat-text-message-renderer { font-size: 11px; line-height: 16px; }
-      `
-      document.head.append(nativeStyle)
-      message.innerHTML = `
-        <span id="timestamp" class="yt-live-chat-text-message-renderer">12:34</span>
-        <div id="content" class="yt-live-chat-text-message-renderer">
-          <yt-live-chat-author-chip><span id="author-name" class="yt-live-chat-author-chip">Fixture viewer</span></yt-live-chat-author-chip>
-          <span id="message" class="yt-live-chat-text-message-renderer">Native slider preview <a href="https://example.invalid/">fixture link</a></span>
-        </div>`
-      list.append(message)
-    })
-  }
-
-  getChatTypographyState() {
-    return this.page.evaluate(() => {
-      const document = window.__ylcHelpers.getExtensionIframe()?.contentDocument
-      const message = document?.querySelector('[data-ylc-preview-message]')
-      if (!document?.defaultView || !message) throw new Error('The live-chat preview message is missing.')
-      const text = message.querySelector('#message')
-      const author = message.querySelector('#author-name')
-      const timestamp = message.querySelector('#timestamp')
-      const link = message.querySelector('a')
-      if (!text || !author || !timestamp || !link) throw new Error('The live-chat preview text is missing.')
-      return {
-        variable: document.documentElement.style.getPropertyValue('--extension-yt-live-chat-font-size'),
-        renderedFontSize: document.defaultView.getComputedStyle(text).fontSize,
-        authorFontSize: document.defaultView.getComputedStyle(author).fontSize,
-        timestampFontSize: document.defaultView.getComputedStyle(timestamp).fontSize,
-        linkFontSize: document.defaultView.getComputedStyle(link).fontSize,
-        textHeight: text.getBoundingClientRect().height,
-        messageHeight: message.getBoundingClientRect().height,
-      }
-    })
-  }
-
-  async installChatOnlyGeometryProbe() {
-    await this.page.evaluate(() => {
-      const iframe = window.__ylcHelpers.getExtensionIframe()
-      const document = iframe?.contentDocument
-      if (!iframe || !document?.head || !document.body) throw new Error('Extension chat document is unavailable.')
-
-      const style = document.createElement('style')
-      style.dataset.ylcGeometryProbe = 'true'
-      style.textContent = `
-        yt-live-chat-renderer { display: block; position: relative; width: 100%; height: 100%; }
-        #input-panel { height: 64px; }
-        [data-ylc-reaction-probe] { position: absolute; right: 16px; bottom: 16px; width: 44px; height: 44px; }
-        [data-ylc-popover-probe] { position: absolute; left: 20px; top: 48px; width: 180px; height: 96px; }
-      `
-      document.head.append(style)
-      document.body.innerHTML = `
-        <yt-live-chat-renderer>
-          <yt-live-chat-header-renderer style="display: block">
-            <button type="button" data-ylc-header-button>Chat menu</button>
-            <div data-ylc-popover-probe>Chat menu popover</div>
-          </yt-live-chat-header-renderer>
-          <div id="ticker"><yt-live-chat-ticker-renderer>Super Chat</yt-live-chat-ticker-renderer></div>
-          <yt-live-chat-item-list-renderer>Messages</yt-live-chat-item-list-renderer>
-          <div id="input-panel"><yt-live-chat-message-input-renderer>Say something</yt-live-chat-message-input-renderer></div>
-          <yt-reaction-control-panel-view-model data-ylc-reaction-probe>
-            <button type="button">React</button>
-          </yt-reaction-control-panel-view-model>
-        </yt-live-chat-renderer>
-      `
-    })
-  }
-
-  getChatOnlyGeometryState() {
-    return this.page.evaluate(() => {
-      const iframe = window.__ylcHelpers.getExtensionIframe()
-      const document = iframe?.contentDocument
-      const overlayRoot = window.document.getElementById('shadow-root-live-chat')?.shadowRoot
-      const viewport = overlayRoot?.querySelector<HTMLElement>('[data-ylc-chat-viewport]')
-      const carrier = overlayRoot?.querySelector<HTMLElement>('[data-ylc-iframe-carrier]')
-      const header = document?.querySelector<HTMLElement>('yt-live-chat-header-renderer')
-      const input = document?.querySelector<HTMLElement>('#input-panel')
-      const reaction = document?.querySelector<HTMLElement>('[data-ylc-reaction-probe]')
-      const popover = document?.querySelector<HTMLElement>('[data-ylc-popover-probe]')
-      if (!iframe || !document?.body || !viewport || !carrier || !header || !input || !reaction || !popover) {
-        throw new Error('Chat-only geometry probe is incomplete.')
-      }
-
-      const rect = (element: Element) => {
-        const bounds = element.getBoundingClientRect()
-        return {
-          left: bounds.left,
-          top: bounds.top,
-          right: bounds.right,
-          bottom: bounds.bottom,
-          width: bounds.width,
-          height: bounds.height,
-        }
-      }
-      const fullyInside = (inner: DOMRect, outer: DOMRect) =>
-        inner.left >= outer.left && inner.top >= outer.top && inner.right <= outer.right && inner.bottom <= outer.bottom
-      const isHit = (element: HTMLElement, x: number, y: number) => {
-        const hit = document.elementFromPoint(x, y)
-        return hit === element || (hit instanceof Node && element.contains(hit))
-      }
-      const centerHitTestVisible = (element: HTMLElement, bounds: DOMRect) =>
-        isHit(element, bounds.left + bounds.width / 2, bounds.top + bounds.height / 2)
-      const cornerHitTestVisible = (element: HTMLElement, bounds: DOMRect) => {
-        const inset = 4
-        const points = [
-          [bounds.left + inset, bounds.top + inset],
-          [bounds.right - inset, bounds.top + inset],
-          [bounds.left + inset, bounds.bottom - inset],
-          [bounds.right - inset, bounds.bottom - inset],
-        ] as const
-        return points.every(([x, y]) => isHit(element, x, y))
-      }
-      const iframeRect = iframe.getBoundingClientRect()
-      const viewportRect = viewport.getBoundingClientRect()
-      const carrierRect = carrier.getBoundingClientRect()
-      const documentViewport = new DOMRect(0, 0, iframe.contentWindow?.innerWidth ?? 0, iframe.contentWindow?.innerHeight ?? 0)
-      const reactionRect = reaction.getBoundingClientRect()
-      const popoverRect = popover.getBoundingClientRect()
-
-      return {
-        collapsed: document.body.classList.contains('chat-only-display'),
-        header: rect(header),
-        input: rect(input),
-        iframe: rect(iframe),
-        viewport: rect(viewport),
-        carrier: rect(carrier),
-        reaction: rect(reaction),
-        popover: rect(popover),
-        iframeMatchesViewport:
-          Math.abs(iframeRect.left - viewportRect.left) < 1 &&
-          Math.abs(iframeRect.top - viewportRect.top) < 1 &&
-          Math.abs(iframeRect.width - viewportRect.width) < 1 &&
-          Math.abs(iframeRect.height - viewportRect.height) < 1,
-        carrierMatchesViewport:
-          Math.abs(carrierRect.left - viewportRect.left) < 1 &&
-          Math.abs(carrierRect.top - viewportRect.top) < 1 &&
-          Math.abs(carrierRect.width - viewportRect.width) < 1 &&
-          Math.abs(carrierRect.height - viewportRect.height) < 1,
-        reactionFullyVisible: fullyInside(reactionRect, documentViewport),
-        popoverFullyVisible: fullyInside(popoverRect, documentViewport),
-        reactionHitTestVisible: centerHitTestVisible(reaction, reactionRect),
-        popoverHitTestVisible: cornerHitTestVisible(popover, popoverRect),
-      }
-    })
-  }
-
   getResizeDirections() {
     return this.frame()
       .locator('[data-ylc-resize-direction]')
       .evaluateAll(elements => elements.map(element => element.getAttribute('data-ylc-resize-direction')))
   }
 
+  /** Waits until the window has this place and size, in pixels of the player. */
+  async expectLayout(layout: Partial<Box>, message?: string) {
+    await expect.poll(() => this.getGeometry(), { message }).toMatchObject(layout)
+  }
+
+  /** Where there is room below the chat, its buttons are 6 pixels under its lower right corner. */
+  async expectControlsUnder(chat: Box) {
+    await expect(this.controls()).toHaveCSS('opacity', '1')
+    await expect(async () => {
+      const controls = await boundsOf(this.controls())
+      expect(controls.y).toBeCloseTo(chat.y + chat.height + 6, 1)
+      expect(controls.x + controls.width).toBeCloseTo(chat.x + chat.width, 1)
+    }).toPass({ timeout: 3000 })
+  }
+
   async revealControls() {
     await this.frame().hover({ force: true })
-    await expect(this.dragHandle()).toBeVisible()
-    await expect(this.dragHandle()).toBeEnabled()
+    await expect(this.moveButton()).toBeVisible()
+    await expect(this.moveButton()).toBeEnabled()
+  }
+
+  async openPlacement() {
+    await this.revealControls()
+    await this.placementButton().click()
+    await expect(this.placementPanel()).toBeVisible()
+  }
+
+  /** Opens the support menu inside a local chat with purchases, and chooses an item. */
+  async openPurchase(item: string) {
+    await this.frame().hover({ position: { x: 100, y: 100 } })
+    const support = this.chat().getByRole('button', { name: 'Open support menu' })
+    await expectInside(support, this.chatIframe())
+    await support.click()
+    await expectInside(this.chat().locator('yt-live-chat-product-picker-panel-view-model'), this.chatIframe())
+    await this.chat()
+      .getByRole('button', { name: `Open ${item}`, exact: true })
+      .click()
   }
 
   async openSettings() {
     await this.revealControls()
-    const dialog = this.settingsDialog()
-    if (await dialog.isVisible()) return
-    await reliableClick(this.page.locator(`${SHADOW_HOST} [data-ylc-settings-btn]`), async () => dialog.isVisible(), {
-      verifyTimeoutMs: TIMEOUT.SETTINGS_DIALOG,
-    })
-    await expect(dialog).toBeVisible()
+    await this.settingsButton().click()
+    const settings = new SettingsWindow(this.settingsFrame())
+    await expect(settings.panel()).toBeVisible()
+    // The window can be seen a moment before the pointer reaches into its iframe. A click in between is lost.
+    await waitForFramePointerTarget(settings.body())
+    return settings
   }
 
   /**
@@ -345,26 +251,21 @@ export class ExtensionOverlay {
     // The answer to the key going down can be lost in the same way: wait for the
     // window, not for the key.
     this.page.keyboard.down('Escape').catch(() => null)
-    await expect(this.page.locator(SETTINGS_FRAME)).toHaveCount(0)
+    await expect(this.settingsWindow()).toHaveCount(0)
     await this.page.keyboard.up('Escape')
   }
 
-  async startDrag(delta: { x: number; y: number }) {
-    await this.revealControls()
-    await this.startPointerGesture(this.dragHandle(), delta)
+  /** The strip along an edge or in a corner of the window that resizes it, partly outside its border. */
+  resizeEdge(direction: string) {
+    return this.frame().locator(`[data-ylc-resize-direction="${direction}"]`)
   }
 
   async startResize(direction: string, delta: { x: number; y: number }) {
-    await this.startPointerGesture(this.frame().locator(`[data-ylc-resize-direction="${direction}"]`), delta)
+    await this.startPointerGesture(this.resizeEdge(direction), delta)
   }
 
   finishPointerGesture() {
     return this.page.mouse.up()
-  }
-
-  async moveWithKeyboard(key: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight') {
-    await this.revealControls()
-    await this.dragHandle().press(key)
   }
 
   async clickPlayerBoundaryProbe() {
@@ -378,20 +279,10 @@ export class ExtensionOverlay {
       .then(value => Number(value ?? 0))
   }
 
-  private dragHandle() {
-    return this.page.getByRole('button', { name: 'Drag to move' })
-  }
-
   private async startPointerGesture(target: Locator, delta: { x: number; y: number }) {
-    const box = await target.boundingBox()
-    if (!box) throw new Error('Overlay interaction target has no browser bounding box.')
-    const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    const start = await centerOf(target)
     await this.page.mouse.move(start.x, start.y)
     await this.page.mouse.down()
     await this.page.mouse.move(start.x + delta.x, start.y + delta.y)
   }
-}
-
-const isExtensionChatDetached = () => {
-  return !window.__ylcHelpers.getExtensionIframe()
 }

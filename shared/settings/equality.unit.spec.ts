@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { areChatGeometriesEqual, areChatProfilesEqual, areChatSettingsEqual, areGlobalSettingsEqual, areRGBAEqual } from './equality'
+import {
+  areChatGeometriesEqual,
+  areChatProfilesEqual,
+  areChatSettingsEqual,
+  areGlobalSettingsEqual,
+  areMembershipColorsEqual,
+  areRGBAEqual,
+} from './equality'
 import { DEFAULT_CHAT_SETTINGS } from './migrateSettings'
 import type {
   ChatAppearance,
@@ -34,6 +41,15 @@ describe('settings equality', () => {
       expect(areRGBAEqual(color, { ...color, [channel]: color[channel] + 1 })).toBe(false)
     }
     expect(areRGBAEqual(color, { ...color })).toBe(true)
+  })
+
+  it('compares the own colors for members, and no color when YouTube decides', () => {
+    const value: RGBA = { r: 1, g: 2, b: 3, a: 1 }
+    const own = { mode: 'custom', value } as const
+    expect(areMembershipColorsEqual(own, { mode: 'custom', value: { ...value } })).toBe(true)
+    expect(areMembershipColorsEqual(own, { mode: 'custom', value: { ...value, b: 4 } })).toBe(false)
+    expect(areMembershipColorsEqual(own, { mode: 'youtube-default' })).toBe(false)
+    expect(areMembershipColorsEqual({ mode: 'youtube-default' }, { mode: 'youtube-default' })).toBe(true)
   })
 
   it('detects a change to each appearance and display setting', () => {

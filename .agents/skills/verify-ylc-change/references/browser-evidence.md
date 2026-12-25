@@ -43,14 +43,14 @@ When live-entry resolution, iframe restoration, or no-chat expectations need an 
 ```bash
 yarn build
 YLC_EXTENSION_OUTPUT_DIR=.output/chrome-mv3 \
-YLC_REQUIRE_E2E_BRIDGE=0 YLC_E2E_HEADED=1 \
+YLC_E2E_HEADED=1 \
 yarn playwright test --project=fixture \
-  e2e/scenarios/live/channelLiveEntry.fixture.spec.ts \
-  e2e/scenarios/archive/borrowRestore.fixture.spec.ts \
-  e2e/scenarios/live/noChatVideo.fixture.spec.ts \
+  e2e/scenarios/session/navigation.fixture.spec.ts \
+  e2e/scenarios/session/borrowedChat.fixture.spec.ts \
+  e2e/scenarios/session/noChat.fixture.spec.ts \
   --retries=0 --workers=1
 ```
 
-This uses disposable profiles and the ordinary production storage fallback. Select only relevant scenarios; it is not an extra gate for every change. For an exact-ZIP check, use `yarn prepare:production-smoke` and its extracted `.output/production-smoke/chrome` artifact instead; confirm current repository support before adapting the command.
+This uses disposable profiles. Select only relevant scenarios; it is not an extra gate for every change. For an exact-ZIP check, use `yarn prepare:production-smoke` and its extracted `.output/production-smoke/chrome` artifact instead; confirm current repository support before adapting the command.
 
 If a required browser, login, source, or hardware is unavailable, state the missing boundary and complete independent deterministic work. Do not convert an extension failure to an external-precondition skip or claim adjacent evidence proves the unavailable case.

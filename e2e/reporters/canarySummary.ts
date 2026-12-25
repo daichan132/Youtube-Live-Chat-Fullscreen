@@ -1,7 +1,7 @@
 import { appendFile, mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { FullResult, Reporter, Suite } from '@playwright/test/reporter'
-import { CANARY_PROJECT_NAME } from '../config/projectClassification'
+import { CANARY_PROJECT_NAME } from '../config/projectNames'
 
 export type CanaryTestOutcome = {
   title: string

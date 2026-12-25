@@ -18,7 +18,7 @@ const setup = () => {
   const frame = view.getByTitle('content.aria.settingsFrameTitle') as HTMLIFrameElement
   const send = (data: unknown, source: MessageEventSource | null = frame.contentWindow, origin = extensionOrigin) =>
     fireEvent(window, new MessageEvent('message', { source, origin, data }))
-  const preview = (active = true) => send({ type: SETTINGS_FRAME_MESSAGE.stylePreview, profile, active })
+  const preview = (active = true, shown = profile) => send({ type: SETTINGS_FRAME_MESSAGE.stylePreview, profile: shown, active })
   return { store, view, frame, send, preview }
 }
 
@@ -62,6 +62,16 @@ describe('embedded settings style preview', () => {
     expect(store.get(effectiveProfileAtom)).toEqual(profile)
     act(() => store.set(chatSettingsStateAtom, { ...store.get(chatSettingsStateAtom), profile }))
     expect(store.get(settingsPreviewStateAtom)).toBeNull()
+    expect(store.get(effectiveProfileAtom)).toEqual(profile)
+  })
+
+  it('shows the next saved appearance after a gesture that ended where it began', () => {
+    const { store, preview } = setup()
+    const { profile: saved } = store.get(chatSettingsStateAtom)
+    preview()
+    preview(false, saved)
+    expect(store.get(effectiveProfileAtom)).toEqual(saved)
+    act(() => store.set(chatSettingsStateAtom, { ...store.get(chatSettingsStateAtom), profile }))
     expect(store.get(effectiveProfileAtom)).toEqual(profile)
   })
 

@@ -21,7 +21,7 @@ Follow the [verification guide](https://github.com/daichan132/Youtube-Live-Chat-
 - [ ] `yarn test:package` for package, manifest, or build changes
 - [ ] `yarn verify:firefox-source` for package, manifest, Firefox-source, or release changes
 - [ ] Real-browser verification, when relevant
-- [ ] Deterministic E2E or accessibility checks, when relevant
+- [ ] Browser tests on local pages (`yarn e2e`), when relevant
 
 ## Browser behavior
 

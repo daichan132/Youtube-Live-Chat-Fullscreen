@@ -72,6 +72,18 @@ const deliverMutation = async (change: () => void) => {
 
 const advanceFrame = () => act(() => vi.advanceTimersToNextFrame())
 
+const press = ({ onPointerDown }: ReturnType<typeof useOverlayGeometry>) =>
+  act(() =>
+    onPointerDown({
+      button: 0,
+      pointerId: 1,
+      clientX: 0,
+      clientY: 0,
+      currentTarget: document.createElement('button'),
+      preventDefault: () => {},
+    } as unknown as React.PointerEvent),
+  )
+
 describe('automatic placement work during player updates', () => {
   it('does not render the overlay for 100 progress updates with unchanged obstacle bounds', async () => {
     const { controls, renderCount } = setup()
@@ -129,20 +141,22 @@ describe('automatic placement work during player updates', () => {
     expect(collectPlayerObstacles).toHaveBeenCalledTimes(initialMeasurements + 2)
   })
 
+  it('stays under a pressed pointer that has not moved yet', async () => {
+    const { result, captionText, setObstacles } = setup()
+    press(result.current)
+    setObstacles([{ kind: 'caption', rect: { x: 0, y: 0, width: 400, height: 600 } }])
+    await deliverMutation(() => {
+      captionText.data = 'Expanded caption before a drag'
+    })
+    advanceFrame()
+
+    expect(result.current.displayGeometry.coordinates).toEqual({ x: 10, y: 10 })
+  })
+
   it('defers automatic placement while a pointer gesture is active and applies fresh bounds after cancellation', async () => {
     const { result, captionText, setObstacles } = setup()
-    const handle = document.createElement('button')
     const initialMeasurements = vi.mocked(collectPlayerObstacles).mock.calls.length
-    act(() =>
-      result.current.onPointerDown({
-        button: 0,
-        pointerId: 1,
-        clientX: 0,
-        clientY: 0,
-        currentTarget: handle,
-        preventDefault: () => {},
-      } as unknown as React.PointerEvent),
-    )
+    press(result.current)
     act(() => window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: 30, clientY: 30 })))
     advanceFrame()
     setObstacles([{ kind: 'caption', rect: { x: 0, y: 0, width: 400, height: 600 } }])

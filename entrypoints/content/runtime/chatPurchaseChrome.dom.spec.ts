@@ -441,6 +441,7 @@ describe('native purchase chrome protection', () => {
     stop()
     input.setAttribute('product-picker-open', '')
     await settleMutation()
+    for (const type of ['transitionend', 'animationend']) input.dispatchEvent(new Event(type, { bubbles: true }))
     expect(changed).toHaveBeenCalledTimes(3)
   })
 

@@ -7,7 +7,7 @@ Consult relevant traps when results may not support the claim. This reference do
 | Stale or wrong bundle | Process arguments, an open browser, or old computed CSS | Confirm loaded extension entry, version, exact output path, current page artifact, and reload state |
 | Wrong profile, page, or port | Targeting an app by name alone or accepting the inspector's first watch tab | Match dedicated profile, port, intended route, and loaded extension; pass a route-specific `--url-includes` |
 | Fullscreen implies presentation | Missing DOM is treated as a load failure despite no-chat, user-off, or pending capability | Establish native source, enabled intent, and settled runtime expectations before failing; inspector exit status alone cannot decide this |
-| Production/testing confusion | Fixture E2E succeeds with a testing bridge | Verify production Chrome/Firefox outputs and package contracts separately |
+| Production/testing confusion | Fixture E2E succeeds with the testing build | Verify production Chrome/Firefox outputs and package contracts separately |
 | All-skipped green | Command exits zero but no product scenario executed | Read executed/skipped/failed counts and run a deterministic fixture or valid source |
 | External precondition overreach | Missing YLC UI becomes a YouTube-availability skip | Skip only source discovery or other YouTube-owned prerequisites; fail after the prerequisite exists |
 | Retry or timeout masking | A larger timeout eventually hides an unstable boundary | Identify the missing state convergence and prove it with controlled evidence |
