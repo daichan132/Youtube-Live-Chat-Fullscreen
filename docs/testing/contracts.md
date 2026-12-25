@@ -44,6 +44,8 @@ Browser setup and assertions need independent evidence too:
 - Before asserting that extension UI stays absent, establish that the content runtime has processed the current fullscreen page through its public status response. DOM absence alone also matches a content script that never started.
 - A loaded chat assertion requires an accessible document with its chat renderer and message list, and no structural error renderer. An iframe that navigated to a non-blank URL can still contain only a loading or error page.
 
+For the first pointer action in a newly mounted settings iframe, DOM visibility alone can precede native input routing. `waitForFramePointerTarget` moves the real pointer until the target inside that frame matches `:hover`, then the scenario sends its click once and asserts the selected tab and rendered panel. It does not retry clicks or bypass hit testing. The preset usability scenario repeats fullscreen entry and settings creation to cover this boundary.
+
 See [良いテストを書き、良いテストを見分ける](https://zenn.dev/nexta_/articles/unit-testing-principles-essence) and Khorikov's [When to Mock](https://enterprisecraftsmanship.com/posts/when-to-mock/) for the reasoning behind this approach.
 
 CSS DOM tests resolve `currentColor` through the element's computed color and check outline longhands instead of shorthand spelling. Fixtures attach elements before reading computed styles and explicitly provide native link decoration. jsdom 31 normalizes time units and treats `-webkit-filter` as a `filter` alias; restoration fixtures use a consistent native value and priority for both names. Header and gift-quantity hover surfaces are verified with real pointer input in `overlayInteraction.fixture.spec.ts`, rather than synthetic mouseover in jsdom.

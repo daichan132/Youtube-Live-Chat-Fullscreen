@@ -354,6 +354,22 @@ export const usePresetReorder = ({
   const getHandleProps = (id: string) => ({
     'aria-pressed': activeId === id,
     onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => begin(id, event),
+    onBlur: (event: React.FocusEvent<HTMLButtonElement>) => {
+      if (pointerGestureRef.current || activeIdRef.current !== id) return
+      const handle = event.currentTarget
+      const resources = resourcesRef.current
+      // React can briefly blur and refocus a moved row during the same commit.
+      // End only this keyboard lift after focus has actually left its handle.
+      queueMicrotask(() => {
+        if (
+          resourcesRef.current === resources &&
+          activeIdRef.current === id &&
+          !pointerGestureRef.current &&
+          handle.ownerDocument.activeElement !== handle
+        )
+          finish(false)
+      })
+    },
     onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => {
       if (event.nativeEvent.isComposing) return
       if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown' && event.key !== 'Enter' && event.key !== ' ') return

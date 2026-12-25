@@ -1,4 +1,7 @@
 import { type Extension, expect, test } from '@e2e/fixtures'
+import { ExtensionOverlay } from '@e2e/pages/ExtensionOverlay'
+import { YouTubeScenario } from '@e2e/support/youtubeScenario'
+import { waitForFramePointerTarget } from '@e2e/utils/actions'
 import { patchOverlayStore } from '@e2e/utils/storageHelper'
 import type { Locator, Page } from '@playwright/test'
 import type { ChatProfile } from '../../../shared/settings/model'
@@ -33,6 +36,45 @@ test.describe('color picker focus usability', { tag: '@fixture' }, () => {
   test.afterEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 })
   })
+
+  for (const exit of ['Escape', 'Shift+Tab'] as const) {
+    test(`closes the font list locally on ${exit} after focus returns to its trigger`, async ({ page, extension }) => {
+      const before = (await extension.storage.get(APPEARANCE_STORAGE_KEY))[APPEARANCE_STORAGE_KEY]
+      const scenario = new YouTubeScenario(page)
+      await scenario.load({
+        video: { id: 'font-menu-focus', title: 'Font menu focus fixture', mode: 'live' },
+        page: { chatContainer: 'present', chatDimensions: 'standard' },
+        fullscreen: false,
+        chat: { mode: 'live', native: { state: 'absent' }, response: 'playable' },
+      })
+      await scenario.enterFullscreen()
+      const overlay = new ExtensionOverlay(page)
+      await overlay.expectChatLoaded({ timeout: 12000 })
+      await overlay.revealControls()
+      await page.locator('[data-ylc-settings-btn]').click()
+      const frame = page.frameLocator('[data-ylc-settings-frame]')
+      const font = frame.getByRole('button', { name: 'Font' })
+      await waitForFramePointerTarget(font)
+      await font.click()
+      const search = frame.getByRole('combobox', { name: 'Search fonts', exact: true })
+      await expect(search).toBeFocused()
+      await page.keyboard.type('Noto')
+      await page.keyboard.press('Shift+Tab')
+      await expect(font).toBeFocused()
+      await expect(search).toBeVisible()
+
+      await page.keyboard.press(exit)
+
+      await expect(page.locator('[data-ylc-settings-frame]')).toHaveCount(1)
+      await expect(search).toHaveCount(0)
+      await expect(exit === 'Escape' ? font : frame.getByRole('button', { name: 'Member Name Color' })).toBeFocused()
+      await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true)
+      expect((await extension.storage.get(APPEARANCE_STORAGE_KEY))[APPEARANCE_STORAGE_KEY]).toEqual(before)
+      await frame.getByRole('button', { name: 'Close', exact: true }).click()
+      await scenario.exitFullscreen()
+      await overlay.expectOverlayRemoved()
+    })
+  }
 
   test('keeps internal sliders open and replaces the active picker through real Tab and Enter', async ({ page }, testInfo) => {
     const background = page.getByRole('button', { name: 'Background Color' })

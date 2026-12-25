@@ -19,7 +19,10 @@ export const useNativeChatAutoDisable = ({ enabled, setYTDLiveChat: injectedSett
   useEffect(() => {
     if (!enabled) return
 
-    const handlePointerDown = (event: Event) => {
+    const handleClick = (event: MouseEvent) => {
+      // Native buttons emit click for pointer and keyboard activation. Ignore
+      // secondary/cancelled presses and our own archive-recovery .click().
+      if (!event.isTrusted || event.button !== 0) return
       const target = event.target as HTMLElement | null
       if (!target) return
 
@@ -31,7 +34,7 @@ export const useNativeChatAutoDisable = ({ enabled, setYTDLiveChat: injectedSett
       setYTDLiveChat(false)
     }
 
-    document.addEventListener('pointerdown', handlePointerDown, true)
-    return () => document.removeEventListener('pointerdown', handlePointerDown, true)
+    document.addEventListener('click', handleClick, true)
+    return () => document.removeEventListener('click', handleClick, true)
   }, [enabled, setYTDLiveChat])
 }
