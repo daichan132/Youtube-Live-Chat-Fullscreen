@@ -6,6 +6,7 @@ import {
   TbCoin,
   TbCrown,
   TbEye,
+  TbFilter,
   TbMessageCircle,
   TbPaint,
   TbPalette,
@@ -25,7 +26,7 @@ import { FontFamilyInput } from './YLCChangeItems/FontFamilyInput'
 import { YLCColorPicker } from './YLCChangeItems/YLCColorPicker'
 import { YLCNumberSlider } from './YLCChangeItems/YLCNumberSlider'
 
-type ChatElementKey = 'showUserName' | 'showUserIcon' | 'showSuperChatBar' | 'showPollsAndPinnedMessages'
+type ChatElementKey = 'showUserName' | 'showUserIcon' | 'showSuperChatBar' | 'showPollsAndPinnedMessages' | 'hideRegularMessages'
 type ToggleSettingKey = 'idleVisibility' | 'contentMode' | ChatElementKey
 
 const SettingGroup = ({ legend, children }: { legend: string; children: ReactNode }) => (
@@ -184,6 +185,9 @@ export const SettingContent = () => {
         </ToggleRow>
         <ToggleRow icon={TbPin} title={t('content.setting.pollsAndPinnedMessagesDisplay')}>
           <DisplayToggleSettingSwitch settingKey='showPollsAndPinnedMessages' label={t('content.setting.pollsAndPinnedMessagesDisplay')} />
+        </ToggleRow>
+        <ToggleRow icon={TbFilter} title={t('content.setting.membersOnly')}>
+          <DisplayToggleSettingSwitch settingKey='hideRegularMessages' label={t('content.setting.membersOnly')} />
         </ToggleRow>
       </SettingGroup>
     </>

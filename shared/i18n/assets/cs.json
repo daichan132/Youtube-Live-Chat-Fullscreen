@@ -15,6 +15,7 @@
       "userIconDisplay": "Zobrazit profilové obrázky",
       "superChatBarDisplay": "Zobrazit lištu Super Chat",
       "pollsAndPinnedMessagesDisplay": "Zobrazit ankety a připnuté zprávy",
+      "membersOnly": "Zobrazit jen zprávy členů",
       "backgroundColor": "Barva pozadí",
       "fontColor": "Barva textu",
       "fontFamily": "Písmo",

@@ -15,6 +15,7 @@
       "userIconDisplay": "사용자 아이콘 표시",
       "superChatBarDisplay": "Super Chat 바 표시",
       "pollsAndPinnedMessagesDisplay": "설문조사 및 고정 메시지 표시",
+      "membersOnly": "멤버의 메시지만 표시",
       "backgroundColor": "배경색",
       "fontColor": "글자색",
       "fontFamily": "글꼴",

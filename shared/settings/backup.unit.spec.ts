@@ -40,6 +40,7 @@ describe('settings backup', () => {
         showUserIcon: false,
         showSuperChatBar: false,
         showPollsAndPinnedMessages: false,
+        hideRegularMessages: true,
       },
       display: { idleVisibility: 'auto-hide', contentMode: 'messages-only' },
     } satisfies ChatProfile
@@ -91,6 +92,7 @@ describe('settings backup', () => {
     expect(normalized?.globalSetting).toEqual({ ytdLiveChat: true, themeMode: 'dark' })
     expect(normalized?.chatSettings.profile.appearance.fontSize).toBe(22)
     expect(normalized?.chatSettings.profile.appearance.showPollsAndPinnedMessages).toBe(true)
+    expect(normalized?.chatSettings.profile.appearance.hideRegularMessages).toBe(false)
   })
 
   it('imports a version 1 backup through the v6 to v7 migration', () => {

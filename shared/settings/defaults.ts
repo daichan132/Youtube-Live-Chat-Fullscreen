@@ -23,6 +23,7 @@ export const DEFAULT_CHAT_PROFILE: ChatProfile = {
     showUserIcon: true,
     showSuperChatBar: true,
     showPollsAndPinnedMessages: true,
+    hideRegularMessages: false,
   },
   display: {
     idleVisibility: 'always-visible',

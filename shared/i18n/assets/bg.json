@@ -15,6 +15,7 @@
       "userIconDisplay": "Показване на профилните снимки",
       "superChatBarDisplay": "Показване на лентата Super Chat",
       "pollsAndPinnedMessagesDisplay": "Показване на анкети и фиксирани съобщения",
+      "membersOnly": "Показване само на съобщения от членове",
       "backgroundColor": "Цвят на фона",
       "fontColor": "Цвят на текста",
       "fontFamily": "Шрифт",

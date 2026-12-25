@@ -15,6 +15,7 @@
       "userIconDisplay": "Visa profilbild",
       "superChatBarDisplay": "Visa Super Chat-fältet",
       "pollsAndPinnedMessagesDisplay": "Visa omröstningar och fästa meddelanden",
+      "membersOnly": "Visa bara meddelanden från medlemmar",
       "backgroundColor": "Bakgrundsfärg",
       "fontColor": "Textfärg",
       "fontFamily": "Teckensnitt",

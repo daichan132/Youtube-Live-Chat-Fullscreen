@@ -13,6 +13,7 @@ import type { PageObservation, PageTargets } from '../platform/youtube/types'
 import type { ChatDecision } from './resolveChatDecision'
 import { type ChatChromeLease, type ChatOnlyChromeIntent, createChatChromeLease } from './resources/ChatChromeLease'
 import { type ChatIframeLease, createIframeLease } from './resources/ChatIframeLease'
+import { MemberFilter } from './resources/MemberFilter'
 import { createPlayerLayoutLease, type PlayerLayoutLease } from './resources/PlayerLayoutLease'
 import { createPresentationLease, type PortalTargets, type PresentationLease } from './resources/PresentationLease'
 import type { RuntimePlan } from './runtimeModel'
@@ -30,6 +31,7 @@ export type ResourceDiagnosticSnapshot = {
 }
 
 export class ResourceReconciler {
+  private readonly memberFilter = new MemberFilter()
   private readonly presentation: PresentationLease
   private readonly chatChrome: ChatChromeLease
   private readonly createLease: (source: AvailableDecision['source'], videoId: string, generation: number) => ChatIframeLease
@@ -217,6 +219,7 @@ export class ResourceReconciler {
       failed = true
     }
     try {
+      this.memberFilter.release()
       this.clearLoadListener()
       this.chatChrome.sync(null, 'inactive')
     } catch (error) {
@@ -345,6 +348,7 @@ export class ResourceReconciler {
     // A profile update can reach a replacement document before its load event.
     if (lease.ownership === 'borrowed') lease.captureDocumentStyle()
     applyChatProfileToDocument(doc, this.profile)
+    this.memberFilter.sync(doc.body, this.profile.appearance.hideRegularMessages)
     return true
   }
 

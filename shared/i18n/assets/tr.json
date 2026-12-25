@@ -15,6 +15,7 @@
       "userIconDisplay": "Profil resimlerini göster",
       "superChatBarDisplay": "Super Chat çubuğunu göster",
       "pollsAndPinnedMessagesDisplay": "Anketleri ve sabitlenmiş mesajları göster",
+      "membersOnly": "Yalnızca üyelerin mesajlarını göster",
       "backgroundColor": "Arka plan rengi",
       "fontColor": "Metin rengi",
       "fontFamily": "Yazı tipi",

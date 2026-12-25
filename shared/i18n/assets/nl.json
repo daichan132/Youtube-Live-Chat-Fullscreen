@@ -15,6 +15,7 @@
       "userIconDisplay": "Profielfoto tonen",
       "superChatBarDisplay": "Super Chat-balk tonen",
       "pollsAndPinnedMessagesDisplay": "Peilingen en vastgezette berichten tonen",
+      "membersOnly": "Alleen berichten van leden tonen",
       "backgroundColor": "Achtergrondkleur",
       "fontColor": "Tekstkleur",
       "fontFamily": "Lettertype",

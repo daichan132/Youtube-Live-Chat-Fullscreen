@@ -15,6 +15,7 @@
       "userIconDisplay": "Показувати аватари",
       "superChatBarDisplay": "Показувати панель Super Chat",
       "pollsAndPinnedMessagesDisplay": "Показувати опитування та закріплені повідомлення",
+      "membersOnly": "Показувати лише повідомлення спонсорів",
       "backgroundColor": "Колір фону",
       "fontColor": "Колір тексту",
       "fontFamily": "Шрифт",

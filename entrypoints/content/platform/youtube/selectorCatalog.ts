@@ -242,3 +242,7 @@ export const identifyProbeForElement = (root: ParentNode, probe: SelectorProbe, 
 
 export const archiveSidebarOpenSelectors = archiveSidebarOpenControlProbe.selectors
 export const archivePlayerChatToggleSelectors = archivePlayerChatToggleProbe.selectors
+
+export const chatTextRowSelector = 'yt-live-chat-item-list-renderer #items > yt-live-chat-text-message-renderer'
+export const chatAuthorHandleSelector = 'yt-live-chat-author-chip #author-name'
+export const chatComposerSelector = chatMessageInputTag

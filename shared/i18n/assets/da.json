@@ -15,6 +15,7 @@
       "userIconDisplay": "Vis profilbillede",
       "superChatBarDisplay": "Vis Super Chat-bjælke",
       "pollsAndPinnedMessagesDisplay": "Vis afstemninger og fastgjorte beskeder",
+      "membersOnly": "Vis kun beskeder fra medlemmer",
       "backgroundColor": "Baggrundsfarve",
       "fontColor": "Tekstfarve",
       "fontFamily": "Skrifttype",

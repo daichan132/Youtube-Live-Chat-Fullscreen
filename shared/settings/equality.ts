@@ -42,6 +42,7 @@ const areAppearancesEqual = compareFields<ChatAppearance>({
   showUserIcon: equalValue,
   showSuperChatBar: equalValue,
   showPollsAndPinnedMessages: equalValue,
+  hideRegularMessages: equalValue,
 })
 
 const areDisplaysEqual = compareFields<ChatDisplay>({
