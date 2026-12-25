@@ -241,8 +241,9 @@ test('filters regular viewer rows only in fullscreen, including new arrivals', {
   await expect(toggle).not.toBeChecked()
   await toggle.check()
   await expect(toggle).toBeChecked()
-  await expect(viewer).toBeVisible()
+  await expect(viewer).toHaveCSS('display', 'none')
   const own = chat.locator('[data-own]')
+  await expect(own).toBeVisible()
   await chat
     .locator('[data-filter-list]')
     .evaluate(list =>

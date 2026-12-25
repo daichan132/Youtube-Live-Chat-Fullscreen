@@ -78,7 +78,6 @@ export class ResourceReconciler {
   })
 
   reconcilePlan(plan: RuntimePlan, observation: PageObservation | null, scope: SessionScope | null, onLoad: () => void) {
-    if (observation?.evidence.videoId) this.memberFilter.setVideo(observation.evidence.videoId)
     const pageTargets = observation?.targets ?? null
     if (pageTargets) this.reconcileRestoring(pageTargets)
 
@@ -178,7 +177,6 @@ export class ResourceReconciler {
   }
 
   createIframe(decision: AvailableDecision, generation: number) {
-    this.memberFilter.setVideo(decision.videoId)
     this.iframeLease = this.createLease(decision.source, decision.videoId, generation)
   }
 

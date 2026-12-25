@@ -16,30 +16,24 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-it('retains late member detection only for the same video and ignores released rows', async () => {
-  filter.setVideo('first')
-  const row = mount()
-  filter.sync(document.body, true)
-  expect(active()).toBe(false)
-  row.setAttribute('author-type', 'member')
-  await Promise.resolve()
-  expect(active()).toBe(true)
-  filter.release()
-  expect(active()).toBe(false)
-  const replacement = mount()
-  filter.setVideo('first')
-  filter.sync(document.body, true)
-  expect(active()).toBe(true)
-  replacement.setAttribute('author-type', 'member')
-  filter.setVideo('second')
+it('filters immediately without a member message and cleans up when switched off or moved to another chat', () => {
   mount()
-  filter.sync(document.body, true)
-  await Promise.resolve()
+  filter.sync(document.body, false)
   expect(active()).toBe(false)
+  filter.sync(document.body, true)
+  expect(active()).toBe(true)
+  filter.sync(document.body, false)
+  expect(active()).toBe(false)
+  filter.sync(document.body, true)
+  const nextChat = document.implementation.createHTMLDocument().body
+  filter.sync(nextChat, true)
+  expect(active()).toBe(false)
+  expect(nextChat.classList.contains('ylc-hide-regular-messages')).toBe(true)
+  filter.release()
+  expect(nextChat.classList.contains('ylc-hide-regular-messages')).toBe(false)
 })
 
 it('updates the exemption for a late composer and recycled chat rows without matching display names', async () => {
-  filter.setVideo('third')
   const row = mount()
   const chip = '<yt-live-chat-author-chip><span id="author-name">Alex</span></yt-live-chat-author-chip>'
   row.innerHTML = chip

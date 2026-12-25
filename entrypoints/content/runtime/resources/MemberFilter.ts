@@ -7,20 +7,10 @@ const readHandle = (root: Element | null) => {
   return name?.startsWith('@') && name.length > 1 ? name : null
 }
 
-// Detection belongs to the video, while DOM changes belong only to the attached chat.
+// Hides regular viewer rows in the attached chat and keeps the viewer's own messages visible.
 export class MemberFilter {
-  private videoId: string | null = null
-  private seen = false
   private body: HTMLElement | null = null
   private observer: MutationObserver | null = null
-  private enabled = false
-
-  setVideo(videoId: string) {
-    if (this.videoId === videoId) return
-    this.release()
-    this.videoId = videoId
-    this.seen = false
-  }
 
   release() {
     this.observer?.disconnect()
@@ -31,21 +21,16 @@ export class MemberFilter {
   }
 
   sync(body: HTMLElement, enabled: boolean) {
-    if (this.body === body && this.enabled === enabled) return
+    if (enabled && this.body === body) return
     this.release()
+    if (!enabled) return
     this.body = body
-    this.enabled = enabled
-    if (!enabled && this.seen) return
+    body.classList.add(IFRAME_HIDE_REGULAR_MESSAGES_CLASS)
 
-    const currentViewer = () => (enabled ? readHandle(body.querySelector(chatComposerSelector)) : null)
+    const currentViewer = () => readHandle(body.querySelector(chatComposerSelector))
     let viewer = currentViewer()
     const update = (rows: Iterable<Element>) => {
-      for (const row of rows) {
-        if (row.getAttribute('author-type') === 'member') this.seen = true
-        if (enabled) row.toggleAttribute(ownMessage, !!viewer && readHandle(row) === viewer)
-      }
-      body.classList.toggle(IFRAME_HIDE_REGULAR_MESSAGES_CLASS, enabled && this.seen)
-      if (!enabled && this.seen) this.observer?.disconnect()
+      for (const row of rows) row.toggleAttribute(ownMessage, !!viewer && readHandle(row) === viewer)
     }
 
     this.observer = new MutationObserver(records => {
@@ -74,13 +59,7 @@ export class MemberFilter {
       }
       if (rows.size) update(rows)
     })
-    this.observer.observe(body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['author-type'],
-      characterData: enabled,
-    })
+    this.observer.observe(body, { childList: true, subtree: true, characterData: true })
     update(body.querySelectorAll(chatTextRowSelector))
   }
 }
