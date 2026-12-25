@@ -64,7 +64,7 @@ describe('PresetItem', () => {
 
     const sample = getByDisplayValue('Custom Preset').previousElementSibling
     expect(sample).toHaveAttribute('data-ylc-preset-sample')
-    expect(sample?.querySelector('.ylc-color-swatch-fill')).toHaveStyle({ backgroundColor: 'rgba(1, 2, 3, 0.4)' })
+    expect(sample?.querySelector('.ylc-preset-sample-panel')).toHaveStyle({ backgroundColor: 'rgba(1, 2, 3, 0.4)' })
   })
 
   it('persists a custom name only when editing is committed', () => {

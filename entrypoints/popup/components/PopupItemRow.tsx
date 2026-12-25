@@ -1,30 +1,20 @@
-import type React from 'react'
+import type { ReactNode } from 'react'
 import type { IconType } from '@/shared/components/icons'
 
 interface PopupItemRowProps {
-  icon?: IconType
+  icon: IconType
   title: string
-  data: React.ReactNode
-  /** Render the row as a <label> so clicking anywhere toggles the contained control. */
-  asLabel?: boolean
-  /** Size the action column to its content instead of the fixed column width. */
-  actionAuto?: boolean
+  children: ReactNode
 }
 
-export const PopupItemRow = ({ icon: Icon, title, data, asLabel = false, actionAuto = false }: PopupItemRowProps) => {
-  const RowTag = asLabel ? 'label' : 'div'
-  const actionClassName = actionAuto ? 'ylc-row-action ylc-row-action--auto' : 'ylc-row-action'
-  return (
-    <RowTag className='ylc-row'>
-      <div className='ylc-row-label'>
-        {Icon ? (
-          <span className='ylc-row-icon' aria-hidden='true'>
-            <Icon size={19} />
-          </span>
-        ) : null}
-        <p className='ylc-row-title'>{title}</p>
-      </div>
-      <div className={actionClassName}>{data}</div>
-    </RowTag>
-  )
-}
+export const PopupItemRow = ({ icon: Icon, title, children }: PopupItemRowProps) => (
+  <div className='ylc-row'>
+    <div className='ylc-row-label'>
+      <span className='ylc-row-icon' aria-hidden='true'>
+        <Icon size={19} />
+      </span>
+      <p className='ylc-row-title'>{title}</p>
+    </div>
+    <div className='ylc-row-action'>{children}</div>
+  </div>
+)

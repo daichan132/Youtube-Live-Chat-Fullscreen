@@ -108,20 +108,21 @@ test.describe('settings design accessibility', () => {
         await expect(control).toHaveCSS('outline-style', 'solid')
         await expect.poll(async () => (await colorsAt(control, 'outlineColor')).ratio).toBeGreaterThanOrEqual(3)
       }
-      // The panel clips its edges, so a tab draws its ring inside the header instead of around itself.
+      // The panel clips its edges, so the header has to leave room for the ring around a tab.
       const tab = page.getByRole('tab', { name: 'Settings', exact: true })
       await tab.focus()
-      expect((await colorsAt(tab, 'outlineColor', '::before')).ratio).toBeGreaterThanOrEqual(3)
+      expect((await colorsAt(tab, 'outlineColor')).ratio).toBeGreaterThanOrEqual(3)
       const ring = await tab.evaluate(element => {
         const header = element.closest('header')?.getBoundingClientRect()
         const box = element.getBoundingClientRect()
-        const style = getComputedStyle(element, '::before')
+        const style = getComputedStyle(element)
         const width = Number.parseFloat(style.outlineWidth)
+        const reach = Number.parseFloat(style.outlineOffset) + width
         if (!header) throw new Error('Expected the tab in the settings header')
         return {
           line: `${style.outlineStyle} ${width}`,
-          above: box.top + Number.parseFloat(style.top) - width - header.top,
-          below: header.bottom - (box.bottom - Number.parseFloat(style.bottom) + width),
+          above: box.top - reach - header.top,
+          below: header.bottom - box.bottom - reach,
         }
       })
       expect(ring.line).toBe('solid 2')
@@ -142,6 +143,37 @@ test.describe('settings design accessibility', () => {
       for (const apply of await page.locator('.ylc-preset-apply').all()) {
         expect((await colorsAt(apply, 'color')).ratio).toBeGreaterThanOrEqual(4.5)
       }
+      // Repeated icons stay in the background without fading below the limit for controls.
+      for (const icon of await page.locator('.ylc-preset').first().locator('.ylc-preset-grip, .ylc-preset-del').all()) {
+        expect((await colorsAt(icon, 'color')).ratio).toBeGreaterThanOrEqual(3)
+      }
+    })
+
+    test(`keeps the popup readable with the chat on and off in ${theme}`, async ({ page, extension }, testInfo) => {
+      await extension.storage.set({ [THEME_STORAGE_KEY]: { schemaVersion: 1, writerId: 'design-accessibility', value: theme } })
+      await page.setViewportSize({ width: 450, height: 600 })
+      await page.goto(extension.url('popup.html'))
+      const toggle = page.getByRole('switch', { name: 'Fullscreen Chat', exact: true })
+      const card = page.locator('label').filter({ has: toggle })
+      for (const state of ['on', 'off']) {
+        await toggle.setChecked(state === 'on')
+        await page.mouse.move(0, 0)
+        for (const text of await page
+          .locator('.ylc-popup-name, .ylc-chat-card-title, .ylc-row-title, .ylc-support-message, .ylc-support-action')
+          .all()) {
+          await expect.poll(async () => (await colorsAt(text, 'color')).ratio).toBeGreaterThanOrEqual(4.5)
+        }
+        for (const control of await page.locator('.ylc-theme-segment-option, .ylc-popup-action, select').all()) {
+          expect((await colorsAt(control, 'color')).ratio).toBeGreaterThanOrEqual(4.5)
+        }
+        await expect.poll(async () => (await colorsAt(toggle, 'backgroundColor', '::before')).ratio).toBeGreaterThanOrEqual(3)
+        await page.screenshot({ path: testInfo.outputPath(`popup-${theme}-${state}.png`) })
+      }
+      // The picture says the same as the switch: its chat is there only while the chat is on.
+      await expect(card.locator('.ylc-chat-picture-panel')).toHaveCSS('opacity', '0')
+      await card.click()
+      await expect(toggle).toBeChecked()
+      await expect(card.locator('.ylc-chat-picture-panel')).toHaveCSS('opacity', '1')
     })
   }
 
@@ -285,7 +317,7 @@ test.describe('settings design accessibility', () => {
         await first.scrollIntoViewIfNeeded()
         await page.screenshot({ path: testInfo.outputPath(`presets-${locale}-touch.png`) })
         await first.locator('.ylc-preset-del').click()
-        const remove = page.locator('.ylc-dialog-btn-danger')
+        const remove = page.locator('.ylc-btn-danger')
         await expect(remove).toBeVisible()
         expect((await colorsAt(remove, 'color')).ratio).toBeGreaterThanOrEqual(4.5)
         await remove.hover()

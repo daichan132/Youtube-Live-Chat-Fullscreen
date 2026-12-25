@@ -34,7 +34,7 @@ type ToggleSettingKey = 'idleVisibility' | 'contentMode' | ChatElementKey
 const SettingGroup = ({ legend, children }: { legend: string; children: ReactNode }) => (
   <fieldset className='ylc-setting-group'>
     <legend className='ylc-setting-group-legend'>{legend}</legend>
-    {children}
+    <div className='ylc-setting-card'>{children}</div>
   </fieldset>
 )
 
@@ -127,7 +127,7 @@ const MembershipNameColorSetting = () => {
       <span className='ylc-theme-tooltip' data-tooltip={resetLabel}>
         <button
           type='button'
-          className='ylc-color-reset h-[36px] w-[36px] shrink-0 inline-flex items-center justify-center rounded-[8px] border border-solid ylc-theme-border ylc-theme-surface ylc-theme-text-secondary hover:text-[var(--ylc-text-primary)] hover:bg-[var(--ylc-hover-surface)] cursor-pointer transition-colors duration-160 ylc-theme-focus-ring disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--ylc-text-secondary)]'
+          className='ylc-color-reset ylc-theme-focus-ring'
           onClick={resetToDefault}
           disabled={isDefault}
           aria-label={resetLabel}

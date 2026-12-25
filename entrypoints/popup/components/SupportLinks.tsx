@@ -1,6 +1,18 @@
 import { FaChrome, FaFirefox, FaGithub, TbHeart } from '@/shared/components/icons'
 import { useT } from '@/shared/i18n/react'
 
+/** A line may otherwise end at the hyphen inside "Ko-fi". */
+const keepNameWhole = (label: string) =>
+  label.split(/(Ko-fi)/).map(part =>
+    part === 'Ko-fi' ? (
+      <span key={part} className='whitespace-nowrap'>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  )
+
 export const SupportLinks = () => {
   const t = useT()
   const firefox = import.meta.env.FIREFOX
@@ -14,36 +26,29 @@ export const SupportLinks = () => {
     : 'https://addons.mozilla.org/firefox/addon/youtube-live-chat-fullscreen/'
   return (
     <section className='ylc-support' aria-label={t('popup.supportTitle')}>
-      <div className='ylc-support-intro'>
-        <span className='ylc-support-mark'>
-          <TbHeart size={18} aria-hidden='true' />
-        </span>
-        <div>
-          <div className='ylc-support-heading'>{t('popup.supportTitle')}</div>
-          <p className='ylc-support-message'>{t('popup.supportMessage')}</p>
-        </div>
-      </div>
+      <div className='ylc-support-heading'>{t('popup.supportTitle')}</div>
+      <p className='ylc-support-message'>{t('popup.supportMessage')}</p>
       <div className='ylc-support-actions'>
-        <a href={storeUrl} target='_blank' rel='noopener noreferrer' className='ylc-btn ylc-support-action'>
-          <StoreIcon size={17} aria-hidden='true' />
+        <a href={storeUrl} target='_blank' rel='noopener noreferrer' className='ylc-support-action'>
+          <StoreIcon size={19} aria-hidden='true' />
           <span>{t('popup.reviewAction')}</span>
         </a>
-        <a href={otherUrl} target='_blank' rel='noopener noreferrer' className='ylc-btn ylc-support-action'>
-          <OtherIcon size={17} aria-hidden='true' />
+        <a href={otherUrl} target='_blank' rel='noopener noreferrer' className='ylc-support-action'>
+          <OtherIcon size={19} aria-hidden='true' />
           <span>{t(firefox ? 'popup.chromeEdition' : 'popup.firefoxEdition')}</span>
         </a>
         <a
           href='https://github.com/daichan132/Youtube-Live-Chat-Fullscreen'
           target='_blank'
           rel='noopener noreferrer'
-          className='ylc-btn ylc-support-action'
+          className='ylc-support-action'
         >
-          <FaGithub size={17} aria-hidden='true' />
+          <FaGithub size={19} aria-hidden='true' />
           <span>{t('popup.starAction')}</span>
         </a>
-        <a href='https://ko-fi.com/daichan132' target='_blank' rel='noopener noreferrer' className='ylc-btn ylc-support-action'>
-          <TbHeart size={17} aria-hidden='true' />
-          <span>{t('popup.donateAction')}</span>
+        <a href='https://ko-fi.com/daichan132' target='_blank' rel='noopener noreferrer' className='ylc-support-action'>
+          <TbHeart size={19} aria-hidden='true' />
+          <span>{keepNameWhole(t('popup.donateAction'))}</span>
         </a>
       </div>
     </section>

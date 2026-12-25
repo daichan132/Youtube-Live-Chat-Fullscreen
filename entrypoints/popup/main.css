@@ -37,75 +37,138 @@ html[data-ylc-backup-tab] body {
   background: transparent;
 }
 
-.ylc-popup {
-  --ylc-action-width-popup: 208px;
-}
-
 html[data-ylc-backup-tab] .ylc-popup {
   margin-inline: auto;
+  border-radius: 16px;
+  box-shadow: var(--ylc-shadow-sm);
 }
 
-.ylc-popup-content {
-  padding: 8px;
+.ylc-popup-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 10px;
 }
 
-:is(.ylc-popup, .ylc-popup-sheet) .ylc-btn:not(.ylc-btn-primary) {
+.ylc-popup-name {
+  min-width: 0;
+  margin: 0;
+  color: var(--ylc-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* The card is the switch most people open the popup for. Its color and its picture say the same as the switch. */
+.ylc-chat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 12px;
+  padding: 11px;
+  /* Seen only where the system replaces the card's color. */
+  border: 1px solid transparent;
+  border-radius: 16px;
   background: var(--ylc-control-surface);
+  cursor: pointer;
+  transition: background-color 200ms ease;
 }
 
-:is(.ylc-popup, .ylc-popup-sheet) .ylc-btn:not(.ylc-btn-primary):hover {
+.ylc-chat-card:hover {
   background: var(--ylc-control-surface-hover);
+}
+
+.ylc-chat-card:has(input:checked) {
+  background: var(--ylc-accent-soft);
+}
+
+.ylc-chat-card:has(input:checked):hover {
+  background: color-mix(in srgb, var(--ylc-accent-soft), var(--ylc-accent) 7%);
+}
+
+.ylc-chat-card .ylc-theme-toggle {
+  --ylc-switch-width: 48px;
+  --ylc-switch-height: 28px;
+}
+
+.ylc-chat-card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.ylc-chat-picture {
+  flex-shrink: 0;
+  width: 120px;
+  height: 68px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.ylc-chat-picture-panel {
+  transition:
+    opacity 240ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ylc-chat-card:not(:has(input:checked)) .ylc-chat-picture-panel {
+  opacity: 0;
+  transform: translateX(10px);
+}
+
+/* Names on one side, their controls lined up on the other. The controls get narrower before a word in a name is split. */
+.ylc-popup-rows {
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) minmax(min-content, 244px);
+  grid-auto-rows: minmax(44px, auto);
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.ylc-popup-rows .ylc-row {
+  display: contents;
+}
+
+.ylc-popup-rows .ylc-row-title {
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
+
+.ylc-popup-rows .ylc-row-action {
+  width: 100%;
 }
 
 .ylc-popup .ylc-theme-select-wrap::after {
   border-color: var(--ylc-text-secondary);
 }
 
-/* Controls line up in one column, which widens only when a font needs more room for a whole word. */
-.ylc-popup .ylc-row-action:not(.ylc-row-action--auto) {
-  width: min(100%, var(--ylc-action-width-popup));
-  min-width: min-content;
+.ylc-popup .ylc-theme-select {
+  min-height: 44px;
+  padding-inline-start: 14px;
+}
+
+.ylc-popup .ylc-theme-segment-option {
+  min-height: 36px;
 }
 
 .ylc-popup-actions {
   display: flex;
-  align-items: stretch;
   gap: 8px;
   width: 100%;
-  min-width: 0;
 }
 
 /* Labels wrap between words. The widths of these equal parts give way before a word is split. */
 .ylc-popup-action {
   flex: 1;
-  min-height: 56px;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 4px;
-  font-size: 12px;
-  line-height: 1.4;
-  white-space: normal;
-  text-align: center;
-}
-
-.ylc-popup .ylc-theme-segment-option {
-  box-sizing: border-box;
-  min-height: 56px;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px 3px;
-  line-height: 1.4;
-  white-space: normal;
-  text-align: center;
-}
-
-.ylc-popup .ylc-theme-segment-option > svg {
-  flex-shrink: 0;
-}
-
-.ylc-popup .ylc-theme-select,
-.ylc-popup .ylc-btn:not(.ylc-popup-action) {
   min-height: 44px;
+  padding: 6px 8px;
+  white-space: normal;
+  text-align: center;
 }
 
 /* Backup confirmation and result. The dialog is mounted outside .ylc-popup, so the sheet sets its own text. */
@@ -211,86 +274,96 @@ html[data-ylc-backup-tab] [role="dialog"] .ylc-popup-sheet {
   min-width: 0;
 }
 
+.ylc-support {
+  padding: 14px 16px 12px;
+  border-top: 1px solid var(--ylc-divider);
+}
+
+.ylc-support-heading {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ylc-support-message {
+  margin: 0;
+  color: var(--ylc-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ylc-support-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px -4px 0;
+}
+
+/* Icons start at the same height, so labels of one and two lines still read as one row. */
+.ylc-support-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 2px;
+  border-radius: var(--ylc-radius-lg);
+  color: var(--ylc-text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.ylc-support-action > svg {
+  flex-shrink: 0;
+}
+
+.ylc-support-action:hover {
+  background: var(--ylc-hover-surface);
+  color: var(--ylc-text-primary);
+}
+
+.ylc-support-action:focus-visible {
+  outline: 2px solid var(--ylc-focus-ring);
+  outline-offset: -2px;
+}
+
 @media (max-width: 399px) {
-  .ylc-popup .ylc-row:not(label) {
+  /* The name of the main switch needs the picture's width. */
+  .ylc-chat-picture {
+    display: none;
+  }
+
+  .ylc-popup-rows {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+
+  .ylc-popup-rows .ylc-row {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
-  }
-
-  .ylc-popup .ylc-row:not(label) .ylc-row-action {
-    width: calc(100% - 32px);
-    min-width: 0;
-    max-width: none;
-    margin-inline-start: 32px;
-    justify-content: flex-start;
+    min-height: 0;
+    padding: 0;
   }
 
   .ylc-popup .ylc-theme-segment,
   .ylc-popup-actions {
     flex-wrap: wrap;
   }
-}
 
-.ylc-support {
-  margin: 8px 8px 4px;
-  padding: 14px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: var(--ylc-control-surface);
-}
-
-.ylc-support-intro {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.ylc-support-mark {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  flex: none;
-  border-radius: 10px;
-  background: var(--ylc-bg-surface);
-  color: #bb694e;
-}
-[data-ylc-theme="dark"] .ylc-support-mark {
-  color: #f1b59f;
-}
-.ylc-support-heading {
-  font-size: 13px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.ylc-support-message {
-  margin: 4px 0 0;
-  color: var(--ylc-text-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.ylc-support-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.ylc-support-action {
-  min-width: 0;
-  min-height: 48px;
-  padding: 8px;
-  gap: 8px;
-  font-size: 12px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-.ylc-popup .ylc-btn.ylc-support-action:not(.ylc-btn-primary) {
-  background: var(--ylc-bg-surface);
-  border: 1px solid transparent;
-}
-
-.ylc-popup .ylc-btn.ylc-support-action:not(.ylc-btn-primary):hover {
-  background: var(--ylc-control-surface-hover);
+  .ylc-support-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

@@ -196,7 +196,7 @@ export const PresetItem = ({ id, reorder, focusName = false, onNameFocused, poin
           shouldReturnFocusAfterClose={true}
           overlayClassName='fixed top-0 left-0 w-full h-full bg-black/35'
           overlayStyle={DELETE_MODAL_OVERLAY_STYLE}
-          contentClassName='fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(92vw,380px)] max-h-[calc(100dvh-24px)] box-border flex min-h-0 flex-col ylc-theme-surface rounded-xl ylc-theme-shadow-md outline-none overflow-hidden ylc-theme-dialog-border'
+          contentClassName='fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(92vw,380px)] max-h-[calc(100dvh-24px)] box-border flex min-h-0 flex-col ylc-theme-surface rounded-2xl ylc-theme-shadow-md outline-none overflow-hidden ylc-theme-dialog-border'
           parentSelector={getModalParentElement}
         >
           <div className='shrink-0 px-5 pt-5 pb-3'>
@@ -219,18 +219,10 @@ export const PresetItem = ({ id, reorder, focusName = false, onNameFocused, poin
             </p>
           </section>
           <div className='shrink-0 px-5 pt-2 pb-4 flex flex-wrap justify-end items-center gap-2'>
-            <button
-              type='button'
-              onClick={() => setIsDeleteModalOpen(false)}
-              className='rounded-md leading-none font-medium cursor-pointer transition-colors border-none bg-transparent ylc-theme-focus-ring-soft ylc-theme-text-primary hover:bg-[var(--ylc-hover-surface)] ylc-dialog-btn'
-            >
+            <button type='button' onClick={() => setIsDeleteModalOpen(false)} className='ylc-btn'>
               {t('content.preset.cancel')}
             </button>
-            <button
-              type='button'
-              onClick={deleteAndRestoreFocus}
-              className='rounded-md leading-none font-semibold cursor-pointer border-none ylc-theme-focus-ring-soft ylc-dialog-btn-primary ylc-dialog-btn-danger'
-            >
+            <button type='button' onClick={deleteAndRestoreFocus} className='ylc-btn ylc-btn-danger'>
               {t('content.preset.delete')}
             </button>
           </div>

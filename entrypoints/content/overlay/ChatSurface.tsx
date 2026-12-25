@@ -45,7 +45,7 @@ export const ChatSurface = ({ children, innerStyle, boundsRevision, isDragging, 
     // biome-ignore lint/a11y/noStaticElementInteractions: Hover controls chat visibility; interactive descendants keep their semantics.
     <div
       data-ylc-chat-inner
-      className='relative h-full w-full pointer-events-auto'
+      className='relative h-full w-full rounded-chat pointer-events-auto'
       style={innerStyle}
       onMouseEnter={event => handlePointerOverVisibleChat(event, true)}
       onMouseMove={handlePointerOverVisibleChat}

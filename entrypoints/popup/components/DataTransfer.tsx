@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { TbAlertCircle, TbCheck, TbDownload, TbUpload } from '@/shared/components/icons'
+import { TbAlertCircle, TbCheck, TbDownload } from '@/shared/components/icons'
 import { Modal } from '@/shared/components/Modal'
 import { useT } from '@/shared/i18n/react'
 import { useAppRuntime } from '@/shared/runtime/AppProvider'
@@ -113,12 +113,10 @@ export const DataTransfer = () => {
     <>
       <div className='ylc-popup-actions'>
         <button type='button' className='ylc-btn ylc-popup-action' onClick={() => handleExport(runtime.exportSettings())}>
-          <TbDownload size={18} aria-hidden='true' />
           <span>{t('popup.export')}</span>
         </button>
         {importInTab ? (
           <a href={BACKUP_TAB_HREF} target='_blank' rel='noopener noreferrer' className='ylc-btn ylc-popup-action'>
-            <TbUpload size={18} aria-hidden='true' />
             <span>{t('popup.import')}</span>
           </a>
         ) : (
@@ -129,7 +127,6 @@ export const DataTransfer = () => {
             className='ylc-btn ylc-popup-action'
             onClick={() => fileInputRef.current?.click()}
           >
-            <TbUpload size={18} aria-hidden='true' />
             <span>{t('popup.import')}</span>
           </button>
         )}

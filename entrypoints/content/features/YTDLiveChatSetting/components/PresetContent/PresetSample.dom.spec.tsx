@@ -25,7 +25,7 @@ describe('PresetSample', () => {
 
     expect(sample).toHaveAttribute('aria-hidden', 'true')
     expect(sample).toHaveTextContent('')
-    expect(sample.querySelector('.ylc-color-swatch-fill')).toHaveStyle({ backgroundColor: 'rgba(10, 20, 30, 0.5)' })
+    expect(sample.querySelector('.ylc-preset-sample-panel')).toHaveStyle({ backgroundColor: 'rgba(10, 20, 30, 0.5)' })
     expect(sample.querySelector('svg')).toHaveAttribute('fill', 'rgba(240, 230, 220, 0.9)')
     expect(messages).toHaveLength(3)
   })
@@ -64,8 +64,8 @@ describe('PresetSample', () => {
       expect(message.x).toBeGreaterThanOrEqual(0)
       expect(message.y).toBeGreaterThanOrEqual(0)
       expect(message.width).toBeGreaterThan(0)
-      expect(message.x + message.width).toBeLessThanOrEqual(48)
-      expect(message.y + message.height).toBeLessThanOrEqual(36)
+      expect(message.x + message.width).toBeLessThanOrEqual(44)
+      expect(message.y + message.height).toBeLessThanOrEqual(34)
     }
   })
 })

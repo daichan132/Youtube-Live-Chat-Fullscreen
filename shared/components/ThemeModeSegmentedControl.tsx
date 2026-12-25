@@ -1,5 +1,4 @@
 import { useId } from 'react'
-import { type IconType, TbDeviceDesktop, TbMoon, TbSun } from '@/shared/components/icons'
 import { useT } from '@/shared/i18n/react'
 import type { ThemeMode } from '@/shared/theme'
 
@@ -9,11 +8,7 @@ interface ThemeModeSegmentedControlProps {
   ariaLabel?: string
 }
 
-const themeModeOptions: { mode: ThemeMode; icon: IconType }[] = [
-  { mode: 'system', icon: TbDeviceDesktop },
-  { mode: 'light', icon: TbSun },
-  { mode: 'dark', icon: TbMoon },
-]
+const themeModes: ThemeMode[] = ['system', 'light', 'dark']
 
 export const ThemeModeSegmentedControl = ({ value, onChange, ariaLabel }: ThemeModeSegmentedControlProps) => {
   const t = useT()
@@ -22,12 +17,11 @@ export const ThemeModeSegmentedControl = ({ value, onChange, ariaLabel }: ThemeM
   return (
     <fieldset className='ylc-theme-segment'>
       <legend className='ylc-visually-hidden'>{ariaLabel ?? t('content.setting.theme')}</legend>
-      {themeModeOptions.map(({ mode, icon: Icon }) => {
+      {themeModes.map(mode => {
         const label = t(`content.setting.themeMode.${mode}`)
         return (
           <label key={mode} className='ylc-theme-segment-option'>
             <input type='radio' name={groupName} value={mode} checked={value === mode} aria-label={label} onChange={() => onChange(mode)} />
-            <Icon size={18} aria-hidden='true' />
             <span>{label}</span>
           </label>
         )

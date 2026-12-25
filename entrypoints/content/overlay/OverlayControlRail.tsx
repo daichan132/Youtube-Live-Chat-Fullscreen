@@ -392,19 +392,13 @@ export const OverlayControlRail = ({
           data-ylc-control-tooltip
           data-ylc-tooltip-side={tooltipLayout?.side}
           aria-hidden='true'
-          className='absolute rounded-md border border-solid px-2.5 py-1.5 text-xs font-medium leading-snug shadow-sm pointer-events-none'
+          className='ylc-overlay-tooltip absolute pointer-events-none'
           style={{
             left: tooltipLayout?.left ?? 0,
             top: tooltipLayout?.top ?? 0,
             visibility: tooltipLayout ? 'visible' : 'hidden',
             width: 'max-content',
             maxWidth: Math.min(220, Math.max(0, (viewportSize?.width ?? 240) - TOOLTIP_VIEWPORT_PADDING * 2)),
-            boxSizing: 'border-box',
-            background: 'var(--ylc-tooltip-bg)',
-            color: 'var(--ylc-tooltip-fg)',
-            borderColor: 'var(--ylc-border-strong)',
-            whiteSpace: 'normal',
-            textAlign: 'center',
           }}
         >
           {tooltipLabel}

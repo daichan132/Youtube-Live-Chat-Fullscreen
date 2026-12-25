@@ -1,5 +1,7 @@
 @theme {
   --spacing: 4px;
+  /* Native chat controls stay reachable 3px inside this corner. */
+  --radius-chat: 10px;
   --text-xs: 12px;
   --text-xs--line-height: 16px;
   --text-sm: 14px;

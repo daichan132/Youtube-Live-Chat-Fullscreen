@@ -1,9 +1,10 @@
 import { useAtomValue } from 'jotai'
-import { useCallback, useId, useMemo, useState } from 'react'
+import { type CSSProperties, useCallback, useId, useState } from 'react'
 import { CHAT_PANEL_LAYER } from '@/shared/constants/zIndex'
 import { useT } from '@/shared/i18n/react'
 import { effectiveProfileAtom } from '@/shared/state'
 import { useChatRuntimeInstance } from '../runtime/ChatRuntimeContext'
+import { getControlPalette } from './controlPalette'
 import { useChatInputFocus } from './useChatInputFocus'
 import { useChatPurchaseActivity } from './useChatPurchaseActivity'
 
@@ -45,17 +46,6 @@ export const ChatViewport = ({
   const appearance = useAtomValue(effectiveProfileAtom).appearance
   const showLoading = loading && !purchaseActive
   const chatVisible = visible && !showLoading
-  const loaderColor = useMemo(() => {
-    const { r, g, b, a } = appearance.fontColor
-    const grayLuma = Math.round(r * 0.299 + g * 0.587 + b * 0.114)
-    const desaturateMix = 0.68
-    return {
-      r: Math.round(r * (1 - desaturateMix) + grayLuma * desaturateMix),
-      g: Math.round(g * (1 - desaturateMix) + grayLuma * desaturateMix),
-      b: Math.round(b * (1 - desaturateMix) + grayLuma * desaturateMix),
-      a: Math.min(0.5, Math.max(0.22, a * 0.55)),
-    }
-  }, [appearance.fontColor])
   const backgroundColor = appearance.backgroundColor
   const backdropFilter = appearance.blur > 0 ? `blur(${appearance.blur}px)` : 'none'
 
@@ -63,7 +53,7 @@ export const ChatViewport = ({
     <>
       <div
         data-ylc-chat-background
-        className='absolute inset-0 rounded-md transition-[background-color,opacity] duration-200 ease-out'
+        className='absolute inset-0 rounded-chat transition-[background-color,opacity] duration-200 ease-out'
         style={{
           backgroundColor: `rgba(${backgroundColor.r}, ${backgroundColor.g}, ${backgroundColor.b}, ${backgroundColor.a})`,
           backdropFilter,
@@ -73,7 +63,7 @@ export const ChatViewport = ({
       />
       <div
         data-ylc-chat-viewport
-        className='relative h-full w-full overflow-hidden rounded-md transition-opacity duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity]'
+        className='relative h-full w-full overflow-hidden rounded-chat transition-opacity duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity]'
         style={{ opacity: chatVisible ? 1 : 0 }}
       >
         <div id={carrierId} ref={setCarrierRef} data-ylc-iframe-carrier className='absolute inset-0' />
@@ -82,16 +72,14 @@ export const ChatViewport = ({
         <div
           aria-hidden='true'
           data-ylc-loading-overlay
-          className='absolute inset-0 flex items-center justify-center pointer-events-auto transition-opacity duration-140 ease-out'
+          className='absolute inset-0 flex items-center justify-center pointer-events-auto'
           style={LOADING_OVERLAY_STYLE}
         >
-          <div className='flex justify-center'>
-            <div
-              className='animate-ping h-5 w-5 rounded-full'
-              style={{
-                backgroundColor: `rgba(${loaderColor.r}, ${loaderColor.g}, ${loaderColor.b}, ${loaderColor.a})`,
-              }}
-            />
+          {/* The chat's own colors may be see-through. Those of its controls stay readable over any video. */}
+          <div className='ylc-loading-bubble' style={getControlPalette(backgroundColor, appearance.fontColor) as CSSProperties}>
+            <span />
+            <span />
+            <span />
           </div>
         </div>
       ) : null}

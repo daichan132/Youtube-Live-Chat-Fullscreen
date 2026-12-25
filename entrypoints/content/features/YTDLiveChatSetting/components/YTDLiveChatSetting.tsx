@@ -205,11 +205,11 @@ export const YTDLiveChatSetting = ({ open, onOpenChange }: YTDLiveChatSettingPro
         style={{ outline: 'none', width: 'min(460px, calc(100vw - 24px))', maxHeight: 'calc(100dvh - 24px)', boxSizing: 'border-box' }}
         data-ylc-theme={resolvedThemeMode}
         dir={direction}
-        className='ylc-setting-panel flex min-h-0 flex-col rounded-xl ylc-theme-surface ylc-theme-shadow-md overflow-hidden border border-solid ylc-theme-border'
+        className='ylc-setting-panel flex min-h-0 flex-col ylc-theme-shadow-md overflow-hidden border border-solid ylc-theme-border'
         onWheel={e => e.stopPropagation()}
         onKeyDownCapture={handlePanelKeyDown}
       >
-        <header className='ylc-theme-setting-header shrink-0 justify-between items-stretch min-h-[48px]'>
+        <header className='ylc-theme-setting-header shrink-0'>
           <div ref={tablistRef} className='ylc-theme-tablist min-w-0' role='tablist'>
             {tabs.map(item => (
               <button
@@ -229,14 +229,14 @@ export const YTDLiveChatSetting = ({ open, onOpenChange }: YTDLiveChatSettingPro
               </button>
             ))}
           </div>
-          <div className='ylc-setting-header-actions self-center inline-flex shrink-0 items-center gap-0.5'>
+          <div className='ylc-setting-header-actions inline-flex shrink-0 items-center gap-0.5'>
             <HeaderActionTooltip label={t('content.setting.header.undo')}>
               <button
                 type='button'
                 aria-label={t('content.setting.header.undo')}
                 aria-keyshortcuts='Meta+Z Control+Z'
                 disabled={!canUndo}
-                className='ylc-setting-history-button inline-flex items-center justify-center w-[36px] h-[36px] p-[8px] cursor-pointer rounded-md border-none bg-transparent transition-colors duration-160 ylc-theme-focus-ring-soft ylc-theme-text-secondary hover:text-[var(--ylc-text-primary)] disabled:opacity-35 disabled:cursor-not-allowed'
+                className='ylc-setting-history-button ylc-icon-btn'
                 onClick={handleUndo}
               >
                 <TbArrowBackUp size={20} />
@@ -248,7 +248,7 @@ export const YTDLiveChatSetting = ({ open, onOpenChange }: YTDLiveChatSettingPro
                 aria-label={t('content.setting.header.redo')}
                 aria-keyshortcuts='Meta+Shift+Z Control+Shift+Z Control+Y'
                 disabled={!canRedo}
-                className='ylc-setting-history-button inline-flex items-center justify-center w-[36px] h-[36px] p-[8px] cursor-pointer rounded-md border-none bg-transparent transition-colors duration-160 ylc-theme-focus-ring-soft ylc-theme-text-secondary hover:text-[var(--ylc-text-primary)] disabled:opacity-35 disabled:cursor-not-allowed'
+                className='ylc-setting-history-button ylc-icon-btn'
                 onClick={handleRedo}
               >
                 <TbArrowForwardUp size={20} />
@@ -259,7 +259,7 @@ export const YTDLiveChatSetting = ({ open, onOpenChange }: YTDLiveChatSettingPro
                 type='button'
                 data-ylc-setting-close-button
                 aria-label={t('content.aria.close')}
-                className='ylc-setting-close-button inline-flex items-center justify-center w-[40px] h-[40px] p-[8px] cursor-pointer rounded-md border-none bg-transparent transition-colors duration-160 ylc-theme-focus-ring-soft ylc-theme-text-secondary hover:text-[var(--ylc-text-primary)]'
+                className='ylc-setting-close-button ylc-icon-btn'
                 onClick={handleClose}
               >
                 <RiCloseLine size={24} />
@@ -279,7 +279,7 @@ export const YTDLiveChatSetting = ({ open, onOpenChange }: YTDLiveChatSettingPro
           tabIndex={-1}
           aria-labelledby={`ylc-tab-${menuItem}`}
           data-ylc-setting-scroll-container='true'
-          className='min-h-0 flex-auto overflow-y-auto h-[clamp(380px,64dvh,560px)] p-2 rounded-2xl'
+          className='ylc-setting-body min-h-0 flex-auto overflow-y-auto h-[clamp(380px,64dvh,560px)]'
           style={{ overscrollBehavior: 'contain' }}
           onScroll={event => {
             scrollPositionsRef.current[menuItem] = event.currentTarget.scrollTop
@@ -288,7 +288,7 @@ export const YTDLiveChatSetting = ({ open, onOpenChange }: YTDLiveChatSettingPro
           {menuItem === 'setting' && <SettingContent />}
           {menuItem === 'preset' && <PresetContent />}
         </div>
-        <footer className='ylc-theme-setting-footer flex shrink-0 justify-end items-center px-2 py-1'>
+        <footer className='ylc-theme-setting-footer flex shrink-0 justify-end items-center'>
           <div className='ylc-theme-footer-links'>
             <a
               href={

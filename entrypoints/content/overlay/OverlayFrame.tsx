@@ -127,7 +127,7 @@ export const OverlayFrame = ({
       <div role='application' data-ylc-resizable className='absolute' style={frameStyle}>
         <div data-ylc-draggable-frame className='relative h-full w-full'>
           <ChatSurface
-            innerStyle={{ overflow: 'hidden', borderRadius: 6 }}
+            innerStyle={{ overflow: 'hidden' }}
             boundsRevision={chatBoundsRevision}
             isDragging={interaction.state === 'dragging'}
             onEnterChat={interaction.enterChat}

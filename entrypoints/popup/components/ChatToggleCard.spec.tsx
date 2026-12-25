@@ -6,8 +6,7 @@ import { type AppRuntime, createAppRuntime } from '@/shared/runtime/createAppRun
 import { createSettingsRepository, type SettingsRepository } from '@/shared/settings/repository'
 import { ENABLED_STORAGE_KEY, THEME_STORAGE_KEY } from '@/shared/settings/storageKeys'
 import { EMPTY_MESSAGES } from '@/shared/state/atoms'
-import { PopupItemRow } from './PopupItemRow'
-import { YTDLiveChatSwitch } from './YTDLiveChatSwitch'
+import { ChatToggleCard } from './ChatToggleCard'
 
 const sessions: { runtime: AppRuntime; repository: SettingsRepository }[] = []
 
@@ -17,7 +16,7 @@ const openPopup = async () => {
   sessions.push({ runtime, repository })
   const view = render(
     <AppProvider runtime={runtime}>
-      <PopupItemRow title='Show chat' data={<YTDLiveChatSwitch />} asLabel />
+      <ChatToggleCard />
     </AppProvider>,
   )
   return { view, repository, runtime }
@@ -33,12 +32,23 @@ afterEach(async () => {
 })
 
 describe('popup chat switch', () => {
+  it('switches from anywhere on its card, including the picture', async () => {
+    const user = userEvent.setup()
+    const { view } = await openPopup()
+    const toggle = screen.getByRole('switch', { name: 'popup.showChatOnFullscreen' })
+
+    await user.click(view.container.querySelector('svg') as SVGElement)
+    expect(toggle).not.toBeChecked()
+    await user.click(screen.getByText('popup.showChatOnFullscreen'))
+    expect(toggle).toBeChecked()
+  })
+
   it('saves the chosen state independently of the theme and shows it when reopened', async () => {
     const user = userEvent.setup()
     const theme = { schemaVersion: 1, writerId: 'other-page', value: 'dark' }
     await chrome.storage.local.set({ [THEME_STORAGE_KEY]: theme })
     const { view, repository, runtime } = await openPopup()
-    const toggle = screen.getByRole('switch', { name: 'Show chat' })
+    const toggle = screen.getByRole('switch', { name: 'popup.showChatOnFullscreen' })
     expect(toggle).toBeChecked()
 
     await user.click(toggle)
@@ -52,6 +62,6 @@ describe('popup chat switch', () => {
     view.unmount()
     runtime.dispose()
     await openPopup()
-    expect(screen.getByRole('switch', { name: 'Show chat' })).not.toBeChecked()
+    expect(screen.getByRole('switch', { name: 'popup.showChatOnFullscreen' })).not.toBeChecked()
   })
 })

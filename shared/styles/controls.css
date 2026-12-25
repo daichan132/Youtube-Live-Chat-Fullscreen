@@ -1,15 +1,17 @@
+/* Indigo neutrals and one royal blue, taken from the extension's own artwork. The blue means "on",
+   "selected" or "the main action"; everything else stays neutral, so the current state stands out. */
 [data-ylc-theme] {
-  --ylc-accent: #2f6fed;
   --ylc-danger-fill: #d83a3a;
   --ylc-danger-fill-hover: #c83232;
   --ylc-danger-contrast: #ffffff;
   --ylc-border-width: 1px;
-  --ylc-action-width-popup: 176px;
   --ylc-action-width-setting: 176px;
   --ylc-radius-sm: 6px;
   --ylc-radius-md: 8px;
   --ylc-radius-lg: 10px;
-  --ylc-radius-xl: 12px;
+  --ylc-radius-xl: 14px;
+  /* The video behind the preset samples, in the colors of the popup's picture of a player. */
+  --ylc-scene: linear-gradient(118deg, #112366 38%, #4771c8 38% 66%, #15297a 66%);
   /* Local component layers; top-level fullscreen surfaces live in shared/constants/zIndex.ts. */
   --ylc-z-raised: 10;
   --ylc-z-popover: 20;
@@ -92,32 +94,39 @@
 }
 
 [data-ylc-theme="light"] {
-  --ylc-bg-canvas: #f1f3f5;
+  --ylc-bg-canvas: #f1f3fa;
   --ylc-bg-surface: #ffffff;
   --ylc-bg-surface-elevated: #ffffff;
-  --ylc-bg-surface-muted: #f6f8fa;
-  --ylc-text-primary: #0f1419;
-  --ylc-text-secondary: #5b6470;
-  --ylc-text-muted: #657080;
-  --ylc-border: #e6e9ee;
-  --ylc-border-strong: #d2d8e0;
-  --ylc-accent-text: #245fd6;
-  --ylc-divider: #eef1f4;
-  --ylc-accent-hover: #245fd6;
+  --ylc-bg-surface-muted: #eef1f9;
+  /* The groove that a row of choices sits in; the chosen one is raised out of it. */
+  --ylc-bg-well: #e4e9f5;
+  --ylc-bg-raised: #ffffff;
+  --ylc-text-primary: #161d38;
+  --ylc-text-secondary: #515a7a;
+  --ylc-text-muted: #636c8e;
+  /* For repeated secondary icons, which stay findable without competing with the content. */
+  --ylc-icon-quiet: #8089a8;
+  --ylc-border: #e1e6f2;
+  --ylc-border-strong: #ccd4e6;
+  --ylc-accent: #325ee2;
+  --ylc-accent-text: #264fca;
+  --ylc-divider: #e8ecf6;
+  --ylc-accent-hover: #264fca;
   --ylc-accent-contrast: #ffffff;
-  --ylc-accent-soft: rgba(47, 111, 237, 0.1);
-  --ylc-tooltip-bg: #2b2d35;
-  --ylc-tooltip-fg: #f6f7f9;
-  --ylc-focus-ring: #245fd6;
-  --ylc-shadow-sm: 0 1px 2px rgba(15, 20, 25, 0.06), 0 0 0 1px var(--ylc-border);
-  --ylc-shadow-md: 0 10px 30px rgba(15, 20, 25, 0.13), 0 0 0 1px var(--ylc-border);
-  --ylc-scroll-shadow: rgba(15, 20, 25, 0.16);
-  --ylc-switch-track-off-bg: #dde2e9;
+  --ylc-accent-soft: rgba(50, 94, 226, 0.1);
+  --ylc-tooltip-bg: #161d38;
+  --ylc-tooltip-fg: #ffffff;
+  --ylc-focus-ring: #264fca;
+  --ylc-shadow-raised: 0 1px 3px rgba(22, 29, 56, 0.16);
+  --ylc-shadow-sm: 0 1px 2px rgba(22, 29, 56, 0.06), 0 0 0 1px var(--ylc-border);
+  --ylc-shadow-md: 0 12px 32px rgba(22, 29, 56, 0.18), 0 0 0 1px var(--ylc-border);
+  --ylc-scroll-shadow: rgba(22, 29, 56, 0.16);
+  --ylc-switch-track-off-bg: #d5dbea;
   --ylc-switch-track-on-bg: var(--ylc-accent);
   --ylc-switch-thumb-bg: #ffffff;
-  --ylc-switch-thumb-off-bg: #697586;
-  --ylc-hover-surface: #f0f3f7;
-  --ylc-slider-track: #dde2e9;
+  --ylc-switch-thumb-off-bg: #626b8c;
+  --ylc-hover-surface: #f3f5fb;
+  --ylc-slider-track: #d5dbea;
   --ylc-slider-fill: var(--ylc-accent);
   --ylc-slider-thumb-bg: #ffffff;
   --ylc-danger-border: #d83a3a;
@@ -126,54 +135,58 @@
   --ylc-error-text: #8c1c13;
   --ylc-error-border: #b42318;
   --ylc-danger-hover: rgba(216, 58, 58, 0.1);
-  --ylc-alpha-grid-dark: #d6dee8;
-  --ylc-alpha-grid-light: #edf2f7;
-  --ylc-preview-border-muted: rgba(100, 116, 139, 0.28);
-  --ylc-preview-border-strong: rgba(71, 85, 105, 0.32);
+  --ylc-alpha-grid-dark: #d3daea;
+  --ylc-alpha-grid-light: #eef1f9;
+  --ylc-preview-border-muted: rgba(82, 94, 134, 0.3);
+  --ylc-preview-border-strong: rgba(58, 69, 108, 0.32);
   --ylc-preview-border-soft: rgba(255, 255, 255, 0.3);
 }
 
 [data-ylc-theme="dark"] {
-  --ylc-bg-canvas: #0f0f0f;
-  --ylc-bg-surface: #212124;
-  --ylc-bg-surface-elevated: #2a2a2d;
-  --ylc-bg-surface-muted: #191a1c;
-  --ylc-text-primary: #f1f1f1;
-  --ylc-text-secondary: #c4c7cc;
-  --ylc-text-muted: #9b9ea5;
-  --ylc-accent: #5b8def;
-  --ylc-border: #3a3a3d;
-  --ylc-border-strong: #4a4b4f;
-  --ylc-accent-text: #9dbdff;
-  --ylc-divider: #2e2f32;
-  --ylc-accent-hover: #6f9cf2;
-  --ylc-accent-contrast: #0d1014;
-  --ylc-accent-soft: rgba(91, 141, 239, 0.18);
-  --ylc-tooltip-bg: #ececed;
-  --ylc-tooltip-fg: #18181b;
-  --ylc-focus-ring: #9dbdff;
+  --ylc-bg-canvas: #0f1324;
+  --ylc-bg-surface: #191e33;
+  --ylc-bg-surface-elevated: #20263e;
+  --ylc-bg-surface-muted: #262d48;
+  --ylc-bg-well: #1d2339;
+  --ylc-bg-raised: #3b466d;
+  --ylc-text-primary: #eef1fb;
+  --ylc-text-secondary: #bcc4df;
+  --ylc-text-muted: #9aa4c6;
+  --ylc-icon-quiet: #7681a6;
+  --ylc-accent: #4169ee;
+  --ylc-border: #2c3452;
+  --ylc-border-strong: #414b72;
+  --ylc-accent-text: #a9bdff;
+  --ylc-divider: #262d47;
+  --ylc-accent-hover: #365cdb;
+  --ylc-accent-contrast: #ffffff;
+  --ylc-accent-soft: rgba(127, 156, 255, 0.16);
+  --ylc-tooltip-bg: #eef1fb;
+  --ylc-tooltip-fg: #161d38;
+  --ylc-focus-ring: #a9bdff;
+  --ylc-shadow-raised: 0 1px 3px rgba(0, 0, 0, 0.36);
   --ylc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--ylc-border);
-  --ylc-shadow-md: 0 14px 36px rgba(0, 0, 0, 0.62), 0 0 0 1px var(--ylc-border);
+  --ylc-shadow-md: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--ylc-border);
   --ylc-scroll-shadow: rgba(0, 0, 0, 0.55);
-  --ylc-switch-track-off-bg: #45464b;
+  --ylc-switch-track-off-bg: #3c4568;
   --ylc-switch-track-on-bg: var(--ylc-accent);
   --ylc-switch-thumb-bg: #ffffff;
-  --ylc-switch-thumb-off-bg: #b8bdc7;
-  --ylc-hover-surface: #2f3034;
-  --ylc-slider-track: #45464b;
-  --ylc-slider-fill: var(--ylc-accent);
-  --ylc-slider-thumb-bg: #f1f1f1;
+  --ylc-switch-thumb-off-bg: #b7c0de;
+  --ylc-hover-surface: #20263e;
+  --ylc-slider-track: #3c4568;
+  --ylc-slider-fill: #6186ff;
+  --ylc-slider-thumb-bg: #ffffff;
   --ylc-danger-border: #f07171;
   --ylc-danger-text: #ff9b9b;
   --ylc-error-bg: #411d1b;
   --ylc-error-text: #ffd7d2;
   --ylc-error-border: #fda29b;
   --ylc-danger-hover: rgba(240, 113, 113, 0.18);
-  --ylc-alpha-grid-dark: #3a3a3d;
-  --ylc-alpha-grid-light: #2a2a2d;
-  --ylc-preview-border-muted: rgba(148, 163, 184, 0.34);
+  --ylc-alpha-grid-dark: #3b4467;
+  --ylc-alpha-grid-light: #262d48;
+  --ylc-preview-border-muted: rgba(154, 164, 198, 0.36);
   --ylc-preview-border-strong: rgba(0, 0, 0, 0.44);
-  --ylc-preview-border-soft: rgba(241, 245, 249, 0.32);
+  --ylc-preview-border-soft: rgba(238, 241, 251, 0.3);
 }
 
 .ylc-theme-surface {
@@ -182,6 +195,9 @@
 }
 
 .ylc-setting-panel {
+  border-radius: 18px;
+  background: var(--ylc-bg-canvas);
+  color: var(--ylc-text-primary);
   font-size: 14px;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
@@ -333,7 +349,7 @@
   background: var(--ylc-accent);
   border: 2px solid var(--ylc-slider-thumb-bg);
   box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.32),
+    0 1px 3px rgba(22, 29, 56, 0.32),
     0 0 0 1px var(--ylc-border-strong);
 }
 
@@ -345,7 +361,7 @@
   background: var(--ylc-accent);
   border: 2px solid var(--ylc-slider-thumb-bg);
   box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.32),
+    0 1px 3px rgba(22, 29, 56, 0.32),
     0 0 0 1px var(--ylc-border-strong);
 }
 
@@ -374,10 +390,10 @@
   box-sizing: border-box;
   border: none;
   border-radius: var(--ylc-radius-lg);
-  background: var(--ylc-bg-surface);
+  background: var(--ylc-control-surface);
   color: var(--ylc-text-primary);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
   text-decoration: none;
@@ -392,12 +408,7 @@
 }
 
 .ylc-btn:hover {
-  background: var(--ylc-hover-surface);
-  border-color: var(--ylc-text-muted);
-}
-
-.ylc-btn:active {
-  opacity: 0.85;
+  background: var(--ylc-control-surface-hover);
 }
 
 .ylc-btn:focus-visible {
@@ -410,11 +421,46 @@
   color: var(--ylc-accent-contrast);
 }
 
-.ylc-btn-primary:hover,
-.ylc-btn-primary:active {
+.ylc-btn-primary:hover {
   background: var(--ylc-accent-hover);
-  color: var(--ylc-accent-contrast);
-  opacity: 1;
+}
+
+.ylc-btn-danger {
+  background: var(--ylc-danger-fill);
+  color: var(--ylc-danger-contrast);
+}
+
+.ylc-btn-danger:hover {
+  background: var(--ylc-danger-fill-hover);
+}
+
+/* An action shown as an icon alone, in a place where every button is one. */
+.ylc-icon-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ylc-radius-md);
+  background: transparent;
+  color: var(--ylc-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.ylc-icon-btn:hover:not(:disabled) {
+  background: var(--ylc-bg-well);
+  color: var(--ylc-text-primary);
+}
+
+.ylc-icon-btn:focus-visible {
+  outline: 2px solid var(--ylc-focus-ring);
+  outline-offset: 2px;
 }
 
 /* A save failure stays readable in either extension theme and is independent
@@ -424,10 +470,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 8px;
-  padding: 8px 12px;
+  margin: 12px;
+  padding-block: 8px;
+  padding-inline: 14px 8px;
   border: 1px solid var(--ylc-error-border);
-  border-radius: var(--ylc-radius-lg);
+  border-radius: var(--ylc-radius-xl);
   background: var(--ylc-error-bg);
   color: var(--ylc-error-text);
   font-size: 14px;
@@ -453,9 +500,9 @@
   flex-shrink: 0;
   min-width: 44px;
   min-height: 44px;
-  padding: 6px 10px;
+  padding: 6px 12px;
   border: 1px solid currentColor;
-  border-radius: var(--ylc-radius-sm);
+  border-radius: var(--ylc-radius-lg);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -483,6 +530,22 @@
   display: inline-flex;
 }
 
+.ylc-overlay-tooltip,
+.ylc-theme-tooltip[data-tooltip]::after {
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: var(--ylc-border-width) solid var(--ylc-border-strong);
+  border-radius: var(--ylc-radius-md);
+  background: var(--ylc-tooltip-bg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  color: var(--ylc-tooltip-fg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+}
+
 .ylc-theme-tooltip[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;
@@ -491,20 +554,9 @@
   z-index: var(--ylc-z-tooltip);
   width: max-content;
   max-width: 220px;
-  padding: 6px 10px;
-  border-radius: var(--ylc-radius-md);
-  background: var(--ylc-tooltip-bg);
-  border: var(--ylc-border-width) solid var(--ylc-border-strong);
-  color: var(--ylc-tooltip-fg);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.35;
-  text-align: center;
-  white-space: normal;
   pointer-events: none;
   opacity: 0;
   transition: opacity 120ms ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 /* The control owns the accessible name; do not announce the visual copy as well. */
@@ -550,10 +602,11 @@
 
 .ylc-theme-setting-header {
   display: flex;
-  padding-inline-start: 16px;
-  padding-inline-end: 8px;
-  background-color: transparent;
-  border-bottom: var(--ylc-border-width) solid var(--ylc-divider);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 10px 8px;
+  padding-inline: 12px 8px;
 }
 
 /* Long tab names need the decorative icons' room to stay clear of the header actions. */
@@ -568,7 +621,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     row-gap: 4px;
-    padding-block: 6px;
+    padding-inline-end: 12px;
   }
 
   .ylc-theme-setting-header .ylc-setting-header-actions {
@@ -582,28 +635,29 @@
     grid-column: 1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
     width: 100%;
   }
 
   .ylc-theme-setting-header .ylc-theme-tab {
-    justify-content: center;
     min-height: 40px;
-    padding-block: 6px;
+    padding: 6px 8px;
   }
 
   .ylc-theme-setting-header .ylc-setting-tab-label {
     overflow-wrap: anywhere;
   }
+}
 
-  .ylc-theme-setting-header .ylc-theme-tab:focus-visible::before {
-    inset: 2px 0;
+/* The body already shrinks in a window this short, so leave the height to the settings. */
+@media (max-height: 500px) {
+  .ylc-theme-setting-header {
+    row-gap: 2px;
+    padding-block: 4px 3px;
   }
 }
 
 .ylc-theme-setting-footer {
-  background-color: transparent;
-  border-top: var(--ylc-border-width) solid var(--ylc-divider);
+  padding: 4px 8px 6px;
 }
 
 .ylc-theme-footer-link {
@@ -644,12 +698,17 @@
 
 /* Native <input type="checkbox" role="switch"> */
 .ylc-theme-toggle {
+  --ylc-switch-width: 40px;
+  --ylc-switch-height: 24px;
+  --ylc-switch-inset: 3px;
+  --ylc-switch-thumb: calc(var(--ylc-switch-height) - 6px);
+  --ylc-switch-travel: calc(var(--ylc-switch-width) - var(--ylc-switch-height));
   appearance: none;
   -webkit-appearance: none;
   flex-shrink: 0;
   position: relative;
-  width: 40px;
-  height: 22px;
+  width: var(--ylc-switch-width);
+  height: var(--ylc-switch-height);
   margin: 0;
   padding: 0;
   border-radius: 9999px;
@@ -667,10 +726,10 @@
 .ylc-theme-toggle::before {
   content: "";
   position: absolute;
-  top: 3px;
-  inset-inline-start: 3px;
-  width: 16px;
-  height: 16px;
+  top: var(--ylc-switch-inset);
+  inset-inline-start: var(--ylc-switch-inset);
+  width: var(--ylc-switch-thumb);
+  height: var(--ylc-switch-thumb);
   border-radius: 50%;
   background: var(--ylc-switch-thumb-off-bg);
   border: 0;
@@ -685,11 +744,11 @@
 
 .ylc-theme-toggle:checked::before {
   background: var(--ylc-switch-thumb-bg);
-  transform: translateX(18px);
+  transform: translateX(var(--ylc-switch-travel));
 }
 
 [dir="rtl"] .ylc-theme-toggle:checked::before {
-  transform: translateX(-18px);
+  transform: translateX(calc(-1 * var(--ylc-switch-travel)));
 }
 
 .ylc-theme-toggle:focus-visible {
@@ -718,8 +777,8 @@
   top: 50%;
   width: 7px;
   height: 7px;
-  border-right: var(--ylc-border-width) solid color-mix(in srgb, var(--ylc-text-secondary) 88%, transparent);
-  border-bottom: var(--ylc-border-width) solid color-mix(in srgb, var(--ylc-text-secondary) 88%, transparent);
+  border-right: 1.5px solid var(--ylc-text-secondary);
+  border-bottom: 1.5px solid var(--ylc-text-secondary);
   transform: translateY(-60%) rotate(45deg);
   pointer-events: none;
   transition:
@@ -728,7 +787,7 @@
 }
 
 .ylc-theme-select-wrap:hover::after {
-  border-color: color-mix(in srgb, var(--ylc-text-primary) 72%, transparent);
+  border-color: var(--ylc-text-primary);
 }
 
 .ylc-theme-select {
@@ -800,8 +859,8 @@
   width: 7px;
   height: 7px;
   margin-inline-start: 10px;
-  border-right: var(--ylc-border-width) solid color-mix(in srgb, var(--ylc-text-secondary) 88%, transparent);
-  border-bottom: var(--ylc-border-width) solid color-mix(in srgb, var(--ylc-text-secondary) 88%, transparent);
+  border-right: 1.5px solid var(--ylc-text-secondary);
+  border-bottom: 1.5px solid var(--ylc-text-secondary);
   transform: translateY(-1px) rotate(45deg);
   flex-shrink: 0;
   transition: border-color 160ms ease;
@@ -812,7 +871,7 @@
 }
 
 .ylc-font-combobox-trigger:hover::after {
-  border-color: color-mix(in srgb, var(--ylc-text-primary) 72%, transparent);
+  border-color: var(--ylc-text-primary);
 }
 
 .ylc-font-combobox-trigger:focus-visible {
@@ -940,38 +999,77 @@
   padding: 7px 10px;
 }
 
-/* Native <input type="radio"> segmented control wrapped in <label> */
-.ylc-theme-segment {
+/* One look for every "pick one of these": a groove with the current choice raised out of it.
+   Theme choices are native radios wrapped in labels; the settings tabs are buttons. */
+.ylc-theme-segment,
+.ylc-theme-tablist {
   display: inline-flex;
-  width: 100%;
   box-sizing: border-box;
-  margin: 0;
-  min-inline-size: 0;
-  padding: 3px;
   gap: 2px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 3px;
   border: var(--ylc-border-width) solid transparent;
-  border-radius: var(--ylc-radius-xl);
+  border-radius: 12px;
+}
+
+.ylc-theme-segment {
+  width: 100%;
   background: var(--ylc-control-surface);
 }
 
-.ylc-theme-segment-option {
+.ylc-theme-tablist {
+  background: var(--ylc-bg-well);
+}
+
+.ylc-theme-segment-option,
+.ylc-theme-tab {
   position: relative;
-  flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 8px;
+  gap: 7px;
+  box-sizing: border-box;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px 14px;
+  border: 0;
   border-radius: var(--ylc-radius-md);
+  background: transparent;
   color: var(--ylc-text-secondary);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
   cursor: pointer;
-  white-space: nowrap;
   transition:
     color 140ms ease,
     background-color 140ms ease;
+}
+
+/* Every choice gets the room its own word needs, and an equal share of what is left. */
+.ylc-theme-segment-option {
+  flex: 1 1 auto;
+  padding-inline: 7px;
+}
+
+.ylc-theme-segment-option:hover,
+.ylc-theme-tab:hover {
+  color: var(--ylc-text-primary);
+}
+
+.ylc-theme-segment-option:has(input:checked),
+.ylc-theme-tab-active {
+  background: var(--ylc-bg-raised);
+  box-shadow: var(--ylc-shadow-raised);
+  color: var(--ylc-accent-text);
+  cursor: default;
+}
+
+.ylc-theme-segment-option:has(input:focus-visible),
+.ylc-theme-tab:focus-visible {
+  outline: 2px solid var(--ylc-focus-ring);
+  outline-offset: 2px;
 }
 
 .ylc-theme-segment-option > input {
@@ -981,100 +1079,6 @@
   height: 1px;
   margin: 0;
   pointer-events: none;
-}
-
-.ylc-theme-segment-option:hover {
-  background: var(--ylc-hover-surface);
-  color: var(--ylc-text-primary);
-}
-
-.ylc-theme-segment-option:has(input:checked) {
-  background: var(--ylc-bg-surface);
-  color: var(--ylc-text-primary);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
-}
-
-[data-ylc-theme="dark"] .ylc-theme-segment-option:has(input:checked) {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.ylc-theme-segment-option:has(input:focus-visible) {
-  outline: 2px solid var(--ylc-focus-ring);
-  outline-offset: 2px;
-}
-
-.ylc-theme-tablist {
-  display: inline-flex;
-  align-self: stretch;
-  align-items: stretch;
-  gap: 20px;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-}
-
-/* Underline-indicator tabs (no pill fill) */
-.ylc-theme-tab {
-  position: relative;
-  border: 0;
-  background: transparent;
-  color: var(--ylc-text-muted);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.1;
-  padding: 0 2px;
-  margin: 0;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  transition: color 160ms ease;
-}
-
-.ylc-theme-tab > svg {
-  opacity: 0.85;
-}
-
-.ylc-theme-tab::after {
-  content: "";
-  position: absolute;
-  inset-inline: -2px;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: transparent;
-  transition: background-color 160ms ease;
-}
-
-.ylc-theme-tab:hover {
-  color: var(--ylc-text-secondary);
-}
-
-.ylc-theme-tab-active {
-  color: var(--ylc-text-primary);
-  cursor: default;
-}
-
-.ylc-theme-tab-active::after {
-  background: var(--ylc-accent);
-}
-
-.ylc-theme-tab-active:hover {
-  color: var(--ylc-text-primary);
-}
-
-/* A tab is as tall as the header, so a ring around it would be cut off by the panel's edge. */
-.ylc-theme-tab:focus-visible {
-  outline: none;
-}
-
-.ylc-theme-tab:focus-visible::before {
-  content: "";
-  position: absolute;
-  inset: 8px -6px;
-  border-radius: var(--ylc-radius-sm);
-  outline: 2px solid var(--ylc-focus-ring);
 }
 
 .ylc-overlay-control-icon {
@@ -1088,7 +1092,7 @@
   border: none;
   background: transparent;
   color: inherit;
-  border-radius: var(--ylc-radius-md);
+  border-radius: 9px;
   line-height: 0;
   transition:
     background-color 160ms ease,
@@ -1099,9 +1103,10 @@
 .ylc-overlay-control-rail {
   padding: 3px;
   border: none;
-  border-radius: var(--ylc-radius-lg);
+  border-radius: 12px;
   background: var(--ylc-overlay-control-rail-bg);
-  box-shadow: none;
+  /* Lifts the controls off a video of the same color. */
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
   color: var(--ylc-overlay-control-ink);
   transform-origin: top right;
   will-change: opacity, transform;
@@ -1130,37 +1135,60 @@
 .ylc-overlay-control-icon:focus-visible {
   outline: 2px solid var(--ylc-overlay-control-ink);
   outline-offset: 2px;
-  border-radius: var(--ylc-radius-md);
+}
+
+/* Somebody is about to speak: a small bubble while the chat loads. A quick load finishes before it appears. */
+.ylc-loading-bubble {
+  display: flex;
+  gap: 5px;
+  padding: 11px 14px;
+  border-radius: 16px 16px 16px 5px;
+  background: var(--ylc-overlay-control-rail-bg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+  color: var(--ylc-overlay-control-ink);
+  animation: ylc-loading-appear 180ms ease 250ms both;
+}
+
+.ylc-loading-bubble > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+  animation: ylc-loading-dot 1.2s ease-in-out infinite;
+}
+
+.ylc-loading-bubble > span:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.ylc-loading-bubble > span:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+@keyframes ylc-loading-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ylc-loading-dot {
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+
+  60% {
+    opacity: 0.45;
+    transform: none;
+  }
 }
 
 .ylc-setting-panel button:disabled,
 .ylc-setting-panel input:disabled,
 .ylc-setting-panel select:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.ylc-dialog-btn {
-  height: 36px;
-  padding-inline: 12px;
-  font-size: 14px;
-}
-
-.ylc-dialog-btn-danger {
-  background: var(--ylc-danger-fill);
-  color: var(--ylc-danger-contrast);
-}
-
-.ylc-dialog-btn-danger:hover,
-.ylc-dialog-btn-danger:active {
-  background: var(--ylc-danger-fill-hover);
-  opacity: 1;
-}
-
-.ylc-dialog-btn-primary {
-  height: 36px;
-  padding-inline: 16px;
-  font-size: 14px;
+  opacity: 0.45;
 }
 
 /* ── Scrollbar ── */
@@ -1193,6 +1221,13 @@
   background: var(--ylc-text-secondary);
 }
 
+.ylc-setting-body {
+  --ylc-body-top: 4px;
+  --ylc-body-inline: 12px;
+  --ylc-body-bottom: 12px;
+  padding: var(--ylc-body-top) var(--ylc-body-inline) var(--ylc-body-bottom);
+}
+
 /* ── Scroll hints ── */
 
 /* The settings body can end exactly between two rows while its scrollbar is
@@ -1209,21 +1244,21 @@
   position: sticky;
   z-index: var(--ylc-z-raised);
   height: 10px;
-  /* Sticky offsets start inside the body's 8px padding, so reach across it on every side. */
-  margin-inline: -8px;
+  /* Sticky offsets start inside the body's padding, so reach across it on every side. */
+  margin-inline: calc(-1 * var(--ylc-body-inline));
   pointer-events: none;
   opacity: 0;
   transition: opacity 160ms ease;
 }
 
 .ylc-setting-panel [role="tabpanel"]::before {
-  top: -8px;
+  top: calc(-1 * var(--ylc-body-top));
   margin-bottom: -10px;
   background: radial-gradient(farthest-side at 50% 0, var(--ylc-scroll-shadow), transparent);
 }
 
 .ylc-setting-panel [role="tabpanel"]::after {
-  bottom: -8px;
+  bottom: calc(-1 * var(--ylc-body-bottom));
   margin-top: -10px;
   background: radial-gradient(farthest-side at 50% 100%, var(--ylc-scroll-shadow), transparent);
 }
@@ -1263,28 +1298,12 @@
   }
 }
 
-@media (prefers-contrast: more) {
-  [data-ylc-theme="light"] {
-    --ylc-text-secondary: #1e293b;
-    --ylc-text-muted: #334155;
-    --ylc-border: #64748b;
-  }
-
-  [data-ylc-theme="dark"] {
-    --ylc-text-secondary: #f1f5f9;
-    --ylc-text-muted: #cbd5e1;
-    --ylc-border: #94a3b8;
-  }
-}
-
 @media (forced-colors: active) {
   .ylc-setting-panel {
     border: 1px solid ButtonText;
   }
-  .ylc-theme-tab-active {
-    border-bottom: 2px solid Highlight;
-  }
-  .ylc-overlay-control-rail {
+  .ylc-overlay-control-rail,
+  .ylc-loading-bubble {
     --ylc-overlay-control-rail-bg: Canvas !important;
     --ylc-overlay-control-ink: CanvasText !important;
     --ylc-overlay-control-hover: ButtonFace !important;
@@ -1292,15 +1311,12 @@
   .ylc-overlay-control-icon {
     border: 1px solid ButtonText;
   }
-}
-
-.ylc-setting-panel .ylc-theme-surface,
-.ylc-setting-panel .ylc-theme-tab,
-.ylc-setting-panel .ylc-theme-tab:hover,
-.ylc-setting-panel .ylc-theme-tab-active,
-.ylc-setting-panel .ylc-theme-tab-active:hover {
-  background: transparent;
-  background-color: transparent;
+  .ylc-loading-bubble {
+    border: 1px solid CanvasText;
+  }
+  .ylc-loading-bubble > span {
+    background: CanvasText;
+  }
 }
 
 /* =========================================================================
@@ -1319,7 +1335,7 @@
   border: 0;
 }
 
-/* Fieldset grouping (settings modal) */
+/* A group of settings: its name on the canvas, its rows together on one card. */
 .ylc-setting-group {
   border: 0;
   margin: 0;
@@ -1328,18 +1344,24 @@
 }
 
 .ylc-setting-group + .ylc-setting-group {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .ylc-setting-group-legend {
   display: block;
   box-sizing: border-box;
   width: 100%;
-  padding: 14px 12px 4px;
+  padding: 4px 14px 6px;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
   color: var(--ylc-text-secondary);
+}
+
+.ylc-setting-card {
+  padding: 4px;
+  border-radius: var(--ylc-radius-xl);
+  background: var(--ylc-bg-surface);
 }
 
 /* Row (shared by popup + settings) */
@@ -1349,8 +1371,8 @@
   gap: 12px;
   min-height: 48px;
   margin: 0;
-  padding: 8px 12px;
-  border-radius: var(--ylc-radius-md);
+  padding: 6px 10px;
+  border-radius: var(--ylc-radius-lg);
   box-sizing: border-box;
 }
 
@@ -1386,7 +1408,7 @@ label.ylc-row:has(:focus-visible) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--ylc-text-muted);
+  color: var(--ylc-icon-quiet);
 }
 
 .ylc-row-title {
@@ -1417,17 +1439,22 @@ label.ylc-row:has(:focus-visible) {
 /* Preset card */
 .ylc-preset {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px;
-  margin: 8px 12px;
-  padding: 6px 8px;
-  border: var(--ylc-border-width) solid var(--ylc-border);
+  margin: 0;
+  padding-block: 6px;
+  padding-inline: 4px 8px;
+  border: var(--ylc-border-width) solid transparent;
   border-radius: var(--ylc-radius-xl);
   background: var(--ylc-bg-surface);
   transition:
     border-color 160ms ease,
     box-shadow 160ms ease;
+}
+
+.ylc-preset + .ylc-preset {
+  margin-top: 8px;
 }
 
 .ylc-preset:hover {
@@ -1439,11 +1466,11 @@ label.ylc-row:has(:focus-visible) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
+  width: 24px;
   height: 40px;
   touch-action: none;
   padding: 0;
-  color: var(--ylc-text-muted);
+  color: var(--ylc-icon-quiet);
   cursor: grab;
   border: 0;
   border-radius: var(--ylc-radius-sm);
@@ -1451,7 +1478,7 @@ label.ylc-row:has(:focus-visible) {
 }
 
 .ylc-preset-grip:hover {
-  color: var(--ylc-text-secondary);
+  color: var(--ylc-text-primary);
 }
 
 .ylc-preset-grip:focus-visible {
@@ -1462,19 +1489,28 @@ label.ylc-row:has(:focus-visible) {
 .ylc-preset-identity {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 
-/* A miniature chat over a stand-in for the video, so a translucent preset looks translucent. */
+/* A small player with this preset's chat over it, so a translucent chat looks translucent. */
 .ylc-preset-sample {
   position: relative;
   flex-shrink: 0;
-  width: 48px;
-  height: 36px;
+  width: 64px;
+  height: 40px;
   overflow: hidden;
-  border-radius: var(--ylc-radius-sm);
-  background: linear-gradient(135deg, #4d7ea8, #7fa6a0 45%, #d8a36b);
+  border-radius: 8px;
+  background: var(--ylc-scene);
+}
+
+.ylc-preset-sample-panel {
+  position: absolute;
+  inset-block: 3px;
+  right: 3px;
+  width: 44px;
+  overflow: hidden;
+  border-radius: 5px;
 }
 
 .ylc-preset-sample-chat {
@@ -1532,16 +1568,17 @@ input.ylc-preset-name:focus-visible {
   min-width: 0;
 }
 
+/* Neutral until it is pointed at, so the preset in use is the only blue one. */
 .ylc-preset-apply {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 32px;
-  padding: 0 10px;
+  height: 34px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 9999px;
-  background: var(--ylc-accent-soft);
-  color: var(--ylc-accent-text);
+  border-radius: var(--ylc-radius-lg);
+  background: var(--ylc-control-surface);
+  color: var(--ylc-text-primary);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -1569,7 +1606,7 @@ input.ylc-preset-name:focus-visible {
   border: 0;
   border-radius: var(--ylc-radius-sm);
   background: transparent;
-  color: var(--ylc-text-muted);
+  color: var(--ylc-icon-quiet);
   cursor: pointer;
   transition:
     background-color 140ms ease,
@@ -1586,22 +1623,23 @@ input.ylc-preset-name:focus-visible {
   outline-offset: 2px;
 }
 
-/* Neutral "add current settings" button */
+/* The place where the next card will appear. */
 .ylc-add-preset {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 8px 0 0;
   padding: 10px 16px;
-  width: calc(100% - 24px);
-  margin: 12px 12px;
-  min-height: 44px;
-  border: var(--ylc-border-width) solid var(--ylc-border);
-  border-radius: var(--ylc-radius-lg);
+  border: var(--ylc-border-width) dashed var(--ylc-icon-quiet);
+  border-radius: var(--ylc-radius-xl);
   background: transparent;
   color: var(--ylc-text-secondary);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition:
     background-color 140ms ease,
@@ -1611,17 +1649,12 @@ input.ylc-preset-name:focus-visible {
 
 .ylc-add-preset > svg {
   flex-shrink: 0;
-  color: var(--ylc-text-muted);
 }
 
 .ylc-add-preset:hover:not(:disabled) {
-  background: var(--ylc-hover-surface);
-  border-color: var(--ylc-border-strong);
-  color: var(--ylc-text-primary);
-}
-
-.ylc-add-preset:hover:not(:disabled) > svg {
-  color: inherit;
+  background: var(--ylc-accent-soft);
+  border-color: var(--ylc-accent);
+  color: var(--ylc-accent-text);
 }
 
 .ylc-add-preset:focus-visible {
@@ -1632,6 +1665,29 @@ input.ylc-preset-name:focus-visible {
 .ylc-add-preset:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.ylc-color-reset {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ylc-radius-lg);
+  background: var(--ylc-control-surface);
+  color: var(--ylc-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.ylc-color-reset:hover:not(:disabled) {
+  background: var(--ylc-control-surface-hover);
+  color: var(--ylc-text-primary);
 }
 
 /* Color picker trigger — swatch + hex/alpha value */
@@ -1650,9 +1706,9 @@ input.ylc-preset-name:focus-visible {
   flex: 1;
   min-width: 0;
   height: 36px;
-  padding: 4px 10px 4px 4px;
+  padding: 4px 11px 4px 5px;
   border: var(--ylc-border-width) solid transparent;
-  border-radius: var(--ylc-radius-md);
+  border-radius: var(--ylc-radius-lg);
   background: var(--ylc-control-surface);
   cursor: pointer;
 }
@@ -1664,12 +1720,12 @@ input.ylc-preset-name:focus-visible {
 .ylc-color-trigger::after {
   content: "";
   flex-shrink: 0;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   margin-inline-start: auto;
-  margin-inline-end: 2px;
-  border-right: 1px solid var(--ylc-text-secondary);
-  border-bottom: 1px solid var(--ylc-text-secondary);
+  margin-inline-end: 1px;
+  border-right: 1.5px solid var(--ylc-text-secondary);
+  border-bottom: 1.5px solid var(--ylc-text-secondary);
   transform: translateY(-1px) rotate(45deg);
 }
 
@@ -1738,10 +1794,10 @@ input.ylc-preset-name:focus-visible {
 .ylc-placement-panel {
   padding: 12px;
   border: 1px solid var(--ylc-border);
-  border-radius: 14px;
-  background: var(--ylc-bg-surface-elevated);
+  border-radius: 16px;
+  background: var(--ylc-bg-surface);
   color: var(--ylc-text-primary);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
   scrollbar-width: thin;
   scrollbar-color: var(--ylc-text-secondary) transparent;
   overscroll-behavior: contain;
@@ -1752,7 +1808,8 @@ input.ylc-preset-name:focus-visible {
   align-items: center;
   gap: 6px;
   margin-bottom: 8px;
-  font-size: 12px;
+  padding-inline-start: 2px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -1765,11 +1822,8 @@ input.ylc-preset-name:focus-visible {
 
 .ylc-placement-step {
   flex-shrink: 0;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: var(--ylc-bg-surface-muted);
-  color: var(--ylc-text-secondary);
-  font-size: 11px;
+  color: var(--ylc-text-muted);
+  font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -1786,17 +1840,14 @@ input.ylc-preset-name:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--ylc-text-secondary);
-  opacity: 0.65;
+  color: var(--ylc-icon-quiet);
 }
 
 .ylc-placement-dimensions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--ylc-border);
+  gap: 4px;
+  margin-top: 14px;
 }
 
 .ylc-placement-action {
@@ -1810,9 +1861,9 @@ input.ylc-preset-name:focus-visible {
   min-height: 44px;
   /* The three direction columns leave a two-word label barely enough room for one line. */
   padding: 6px 1px;
-  border: 1px solid var(--ylc-border);
-  border-radius: 8px;
-  background: var(--ylc-bg-surface);
+  border: 1px solid transparent;
+  border-radius: var(--ylc-radius-lg);
+  background: var(--ylc-control-surface);
   color: inherit;
   font: inherit;
   font-size: 12px;
@@ -1824,7 +1875,7 @@ input.ylc-preset-name:focus-visible {
   user-select: none;
   transition:
     background-color 120ms ease,
-    border-color 120ms ease;
+    color 120ms ease;
 }
 
 .ylc-placement-icon {
@@ -1858,13 +1909,15 @@ input.ylc-preset-name:focus-visible {
   color: var(--ylc-text-primary);
 }
 
-.ylc-placement-action:hover:not(:disabled) {
-  background: var(--ylc-accent-soft);
-  border-color: var(--ylc-accent);
+.ylc-placement-action:hover:not(:disabled),
+.ylc-placement-restore:hover:not(:disabled) {
+  background: var(--ylc-control-surface-hover);
 }
 
+/* The press itself turns blue: holding an arrow keeps moving the chat. */
 .ylc-placement-action:active:not(:disabled) {
   background: var(--ylc-accent-soft);
+  color: var(--ylc-accent-text);
 }
 
 .ylc-placement-restore {
@@ -1875,21 +1928,16 @@ input.ylc-preset-name:focus-visible {
   gap: 6px;
   width: 100%;
   min-height: 36px;
-  margin-top: 12px;
+  margin-top: 8px;
   padding: 6px;
-  border: 1px solid var(--ylc-border);
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--ylc-radius-lg);
   background: transparent;
   color: inherit;
   font: inherit;
   font-size: 12px;
   line-height: 1.4;
   cursor: pointer;
-}
-
-.ylc-placement-restore:hover:not(:disabled) {
-  background: var(--ylc-accent-soft);
-  border-color: var(--ylc-accent);
 }
 
 .ylc-placement-action:disabled,
@@ -1899,14 +1947,13 @@ input.ylc-preset-name:focus-visible {
 }
 
 .ylc-preset[data-ylc-preset-current="true"] {
-  border-color: color-mix(in srgb, var(--ylc-accent) 28%, var(--ylc-border));
-  background: color-mix(in srgb, var(--ylc-bg-surface) 60%, var(--ylc-accent-soft));
+  border-color: var(--ylc-accent);
 }
 
 .ylc-preset-apply[aria-pressed="true"] {
   opacity: 1;
   cursor: default;
-  background: var(--ylc-accent-soft);
+  background: transparent;
   color: var(--ylc-accent-text);
 }
 
@@ -1958,8 +2005,8 @@ input.ylc-preset-name:focus-visible {
   position: fixed;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: 6px;
+  padding: 6px;
   box-sizing: border-box;
   border: 1px solid var(--ylc-accent);
   border-radius: var(--ylc-radius-xl);
@@ -1971,7 +2018,7 @@ input.ylc-preset-name:focus-visible {
 }
 
 .ylc-preset-drag-name {
-  padding-inline-start: 2px;
+  padding-inline-start: 6px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1998,8 +2045,6 @@ input.ylc-preset-name:focus-visible {
   .ylc-overlay-control-icon,
   .ylc-placement-close,
   .ylc-placement-restore,
-  .ylc-dialog-btn,
-  .ylc-dialog-btn-primary,
   .ylc-range,
   .ylc-setting-close-button,
   .ylc-setting-history-button,
@@ -2014,10 +2059,57 @@ input.ylc-preset-name:focus-visible {
   }
 }
 
+@media (prefers-contrast: more) {
+  [data-ylc-theme="light"] {
+    --ylc-text-secondary: #262e4d;
+    --ylc-text-muted: #343d60;
+    --ylc-icon-quiet: #4b557b;
+    --ylc-border: #68729a;
+    --ylc-border-strong: #4b557b;
+    --ylc-divider: #68729a;
+  }
+
+  [data-ylc-theme="dark"] {
+    --ylc-text-secondary: #f1f3fc;
+    --ylc-text-muted: #cfd6ee;
+    --ylc-icon-quiet: #b7c0de;
+    --ylc-border: #95a0c6;
+    --ylc-border-strong: #b7c0de;
+    --ylc-divider: #95a0c6;
+  }
+
+  .ylc-theme-select,
+  .ylc-font-combobox-search,
+  .ylc-font-combobox-trigger,
+  .ylc-color-trigger,
+  .ylc-theme-segment,
+  .ylc-theme-tablist,
+  .ylc-preset,
+  .ylc-placement-action {
+    border-color: var(--ylc-border);
+  }
+
+  .ylc-btn,
+  .ylc-preset-apply:not(:where([aria-pressed="true"])),
+  .ylc-color-reset,
+  .ylc-setting-card {
+    outline: 1px solid var(--ylc-border);
+    outline-offset: -1px;
+  }
+}
+
 @media (forced-colors: active) {
+  /* System colors flatten every fill, so a button that is only a filled shape needs an edge. */
+  .ylc-btn,
+  .ylc-preset-apply,
+  .ylc-color-reset {
+    border: 1px solid ButtonText;
+  }
+
   .ylc-theme-select,
   .ylc-font-combobox-search,
   .ylc-theme-segment,
+  .ylc-theme-tablist,
   .ylc-font-combobox-trigger,
   .ylc-color-trigger {
     border-color: ButtonText;
@@ -2040,8 +2132,8 @@ input.ylc-preset-name:focus-visible {
   }
 
   .ylc-theme-toggle::before {
-    top: 2px;
-    inset-inline-start: 2px;
+    /* The border now takes one pixel of the inset. */
+    --ylc-switch-inset: 2px;
     background: ButtonText;
     border-color: ButtonText;
   }
@@ -2102,12 +2194,14 @@ input.ylc-preset-name:focus-visible {
   }
 
   .ylc-preset-apply[aria-pressed="true"],
-  .ylc-theme-segment-option:has(input:checked) {
+  .ylc-theme-segment-option:has(input:checked),
+  .ylc-theme-tab-active {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
 
-  .ylc-theme-segment-option:has(input:focus-visible) {
+  .ylc-theme-segment-option:has(input:focus-visible),
+  .ylc-theme-tab:focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
@@ -2143,6 +2237,7 @@ input.ylc-preset-name:focus-visible {
     .ylc-setting-panel .ylc-preset-actions {
       grid-column: 2;
       flex-wrap: wrap;
+      justify-content: space-between;
       gap: 8px;
       max-width: 100%;
       margin-inline-start: 0;
