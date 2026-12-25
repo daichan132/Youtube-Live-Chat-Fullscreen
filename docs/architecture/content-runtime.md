@@ -110,10 +110,25 @@ YouTube's `yt-page-data-updated` also schedules observation: updates inside the 
 
 `resolveChatDecision` produces one of four semantic outcomes:
 
-- `inactive`: unsupported surface, not fullscreen, or disabled;
+- `inactive`: unsupported surface or not fullscreen;
 - `pending`: the current page may expose chat but required evidence is incomplete;
 - `available`: a live or archive source is usable;
 - `unavailable`: the current video has no usable chat.
+
+The evidence is checked in this order, and the first match wins:
+
+| Evidence | Decision |
+| --- | --- |
+| Not a supported page, or not fullscreen | `inactive` |
+| The video is not identified yet | `pending` |
+| Chat is reported unavailable | `unavailable` |
+| A native replay iframe is selected | `available`, borrowing the replay; `pending` until it is ready |
+| A native live iframe is selected | `available`, borrowing the live chat |
+| A managed live iframe is in use, or can be created for a live video | `available`, with the managed live chat |
+| The archive panel can be opened, replay is still pending, or the video type is unknown | `pending` |
+| None of these | `unavailable` |
+
+`resolveChatDecision` does not read the extension switch. `transitionRuntimeModel` applies it afterwards and reports `inactive` while the extension is off.
 
 Live streams prefer a native `live_chat` iframe and may fall back to a managed `https://www.youtube.com/live_chat?v=<id>` iframe. Archives use only a native playable `live_chat_replay` iframe because no equivalent standalone replay URL exists.
 
@@ -145,6 +160,21 @@ Resource reconciliation uses a fixed order. An incompatible iframe is released b
 Profile and chat-chrome updates wait until the lease is attached; selecting a native iframe does not authorize changing it before borrowing. Before applying a profile to a borrowed document, the reconciler captures that document's original styles even if its load event has not arrived. Capture remains once per document, so later profile changes and load notifications cannot replace the native snapshot with extension styles.
 
 The shared `chatPurchaseActivity.ts` observes native purchase visibility at the catalogued picker/offer/loading boundaries. The chat-chrome lease and the overlay independently bind this observer to their current document; neither owns the other's lifecycle. The lease keeps a requested collapse pending while a purchase is open, then resumes the requested intent when the native UI closes. Its purchase-active body class is extension-owned and cleared on document replacement or release. The overlay separately observes the current carrier document to keep presentation visible and temporarily fit purchase content without committing geometry. If the same frame becomes inaccessible or returns a revoked document after an open offer, its previous document observer is released while the presentation remains held until an accessible document returns or the frame is removed/replaced. This does not inspect or style a cross-origin payment destination. Neither observer activates a paid action or modifies native event routing.
+
+The extension borrows YouTube's own chat iframe for the overlay and returns it afterwards:
+
+<p align="center">
+  <img src="../assets/illustrations/trip.en.webp" alt="Same chat, out and back. On the left, YouTube's page with an empty outline where chat was: its place is kept. On the right, the fullscreen overlay with that chat over the video. One arrow says borrow, the other return." width="840" />
+</p>
+
+| Lease state | Where the iframe is | What comes next |
+| --- | --- | --- |
+| `created` | Still in YouTube's page; nothing has moved | `attached`, or `released` if it is dropped before the move |
+| `attached` | In the overlay, with a placeholder in the page and its native styles saved | `released` once it is back, or `restoring` when there is no free place to return to |
+| `restoring` | Waiting for a free place in the page | `released` when a place becomes free or the iframe is discarded, as described below |
+| `released` | Returned or discarded | Nothing; the lease is finished |
+
+A managed iframe goes from `created` to `attached`, and is removed on release. It never enters `restoring`.
 
 Borrowed iframe restoration tries, in order:
 

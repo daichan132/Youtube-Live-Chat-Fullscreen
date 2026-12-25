@@ -33,52 +33,61 @@
   <a href="docs/user-guide.md">User guide</a> · <a href="docs/translations/README.ja.md">日本語</a> · <a href="docs/translations/README.zh-TW.md">繁體中文</a>
 </p>
 
-## Pick your view
+<p align="center">
+  <img src="docs/assets/illustrations/together.en.webp" alt="Go fullscreen. Keep the crowd. On the left, one viewer watches a rocket launch with just the video. On the right, the same video has chat on top and a crowd cheering along." width="960" /><br />
+  Read along and reply without leaving fullscreen. In an archive, the original conversation plays back.
+</p>
 
-### Live chat, ready to join
+<p align="center">
+  <img src="docs/assets/illustrations/move.en.webp" alt="Your spot. Your size. Three little viewers carry the chat panel across the video: drag to move. Two others widen it with a rope: pull an edge to resize." width="960" /><br />
+  Take chat right up to the player's edges, or nudge it with buttons.
+</p>
+
+<p align="center">
+  <img src="docs/assets/illustrations/style.en.webp" alt="Dress up your chat. Seven chat panels hang on a clothes rail: Standard, Transparent, Chat Only, Dark, Large Text, Compact and Colorful. Pick a look, then change its colors, font, opacity and blur." width="960" /><br />
+  Start from seven built-in looks and save your own.<br />
+  Changes show over the video as you make them, and you can undo them.
+</p>
+
+<p align="center">
+  <img src="docs/assets/illustrations/filter.en.webp" alt="Keep what you want to see. Switches turn a crowded chat into a tidy one. Usernames, profile pictures and members' messages only are on. The Super Chat bar and polls and pinned messages are off." width="960" /><br />
+  Chat moving too fast? Hide regular viewers' messages and leave the members'.
+</p>
+
+<p align="center">
+  <img src="docs/assets/illustrations/start.en.webp" alt="Ready in 3 steps. 1: Add it to your browser. 2: Go fullscreen. 3: Chat is right there." width="960" /><br />
+  Works on live streams and on archives with playable chat replay. Chat is on from the start.
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd"><img src="https://img.shields.io/badge/Add_to_Chrome-4285F4?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="Install on Chrome" /></a>
+  <a href="https://addons.mozilla.org/firefox/addon/youtube-live-chat-fullscreen/"><img src="https://img.shields.io/badge/Get_for_Firefox-FF7139?style=for-the-badge&amp;logo=firefoxbrowser&amp;logoColor=white" alt="Install on Firefox" /></a>
+</p>
+
+<p align="center">
+  <a href="docs/user-guide.md">See every control →</a> · <a href="docs/troubleshooting.md">Chat not showing up?</a>
+</p>
+
+## On real streams
 
 [![Kazama Iroha's fullscreen live stream with native chat and an unsent draft; viewer identities are blurred](docs/store-assets/chrome-web-store/source/captures/default-chat.png)](docs/store-assets/chrome-web-store/source/captures/default-chat.png)
-
-Read and reply with YouTube's native input. The draft shown above was not sent.
 
 <p>
   <a href="docs/store-assets/chrome-web-store/source/captures/transparent-chat.png"><img src="docs/store-assets/chrome-web-store/source/captures/transparent-chat.png" alt="CohhCarnage archive with fully transparent, messages-only chat and protected viewer identities" width="49%" /></a>
   <a href="docs/store-assets/chrome-web-store/source/captures/custom-style.png"><img src="docs/store-assets/chrome-web-store/source/captures/custom-style.png" alt="DrLupo archive with navy chat, Inter font, background blur and protected viewer identities" width="49%" /></a>
 </p>
 
-**Transparent** — keep the video in view. **Custom** — choose your colors and font.<br />
-Both are messages-only replay examples, without a message input. Open any image for the full-resolution view.
+Live chat with YouTube's own message input, and two archives with a transparent and a custom look. The archives show messages only, without the input. Open any image for the full-resolution view.
 
-<sub>Footage: Kazama Iroha / hololive, CohhCarnage, DrLupo. Viewer identities are blurred or hidden. <a href="docs/store-assets/chrome-web-store/README.md#sources-and-privacy">Sources and privacy</a>.</sub>
-
-## Make it yours
-
-- **Move and resize** — drag chat anywhere on the player, right up to its edges, or nudge it with buttons.
-- **Color, opacity and blur** — adjust the background, text, font, shadow and message spacing.
-- **Less clutter** — hide usernames, profile pictures, the Super Chat bar, or polls and pinned messages. When chat gets busy, try **Show Members' Messages Only**.
-- **Presets** — start from seven built-in styles, then save your own.
-- **Backup** — export your settings to a file and import them in another browser.
-
-Changes appear over the video as you make them, and style changes can be undone. Light, dark and system themes and right-to-left layouts are included. [Explore the controls →](docs/user-guide.md)
-
-## Start in 3 steps
-
-1. **Install** from Chrome Web Store or Firefox Add-ons using the buttons above.
-2. **Go fullscreen** on a YouTube live stream or an archive with playable chat replay.
-3. **Make room for chat.** Hover the panel to move, resize or open its settings.
-
-Chat is enabled by default. The player's chat button toggles it.<br />
-[Need a hand?](docs/troubleshooting.md) · [Presets & backups](docs/user-guide.md)
+<sub>Footage: Kazama Iroha / hololive, CohhCarnage, DrLupo. Viewer identities are blurred or hidden, and the draft was not sent. <a href="docs/store-assets/chrome-web-store/README.md#sources-and-privacy">Sources and privacy</a>.</sub>
 
 ## Requests that became features
 
 These recent additions came from viewers. Each was released within a month of the request.
 
-| What a viewer asked for | What you can do now | Version |
-| --- | --- | --- |
-| [Move chat all the way to the right](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/345) | Place chat flush with any edge of the player | 2.3.22 |
-| [Hide polls and pinned messages](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/332) | Turn off **Show Polls and Pinned Messages** | 2.3.22 |
-| [Leave only the members' chat](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/343) | Turn on **Show Members' Messages Only** | 2.3.23 |
+- [Move chat all the way to the right](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/345) → place it flush with any edge of the player.
+- [Hide polls and pinned messages](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/332) → turn off **Show Polls and Pinned Messages**.
+- [Leave only the members' chat](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/343) → turn on **Show Members' Messages Only**.
 
 What would make it better for you? Write in any language you like.
 
@@ -88,16 +97,9 @@ If you find it useful, a star on this repository or a review on the [Chrome Web 
 
 ## Chat & browser support
 
-The overlay uses YouTube's own chat. Sign-in, posting, badges and Super Chat follow YouTube's rules and the channel's participation settings. Archive chat replays the original conversation. Videos without usable chat keep the normal fullscreen player.
+This extension is for desktop browsers. Google Chrome and Firefox are checked on real YouTube before release. Opera, Edge, Brave and other Chromium browsers run the [Chrome build](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd); Zen, Waterfox and other Firefox-based browsers run the [Firefox build](https://addons.mozilla.org/firefox/addon/youtube-live-chat-fullscreen/). These other browsers are not part of that check.
 
-This extension is for desktop browsers.
-
-| Browser | Install from | Checked on real YouTube before release |
-| --- | --- | --- |
-| Google Chrome | [Chrome Web Store](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd) | Yes |
-| Firefox | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/youtube-live-chat-fullscreen/) | Yes |
-| Opera, Edge, Brave and other Chromium browsers | [Chrome Web Store](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd) | Not included; they run the Chrome build |
-| Zen, Waterfox and other Firefox-based browsers | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/youtube-live-chat-fullscreen/) | Not included; they run the Firefox build |
+The overlay uses YouTube's own chat. Sign-in, posting, badges and Super Chat follow YouTube's rules and the channel's participation settings. Videos without usable chat keep the normal fullscreen player.
 
 ## Privacy & permissions
 
@@ -105,14 +107,10 @@ There is no extension account, analytics SDK or tracking service. Settings stay 
 
 The production manifest requests only `storage`, with content scripts and public extension resources scoped to YouTube. See the [package policy](config/packagePolicy.ts) and [package checks](scripts/verify/check-package-contracts.mjs).
 
-## Explore the engineering
+## Under the hood
 
-Built with WXT, React, TypeScript, Jotai and Tailwind CSS for Chrome and Firefox.
-
-- [Content runtime](docs/architecture/content-runtime.md): follow YouTube navigation and restore the borrowed native chat iframe.
-- [Settings and state](docs/architecture/settings-and-state.md): preview edits while keeping drafts, saved settings and other extension windows in order.
-- [Browser tests](docs/testing/contracts.md): deterministic live, replay and no-chat fixtures, with real-site compatibility checked separately.
+Built with WXT, React, TypeScript, Jotai and Tailwind CSS. Read how it [borrows YouTube's chat and gives it back](docs/architecture/content-runtime.md), [previews settings while you edit them](docs/architecture/settings-and-state.md), and [tests live, replay and no-chat pages](docs/testing/contracts.md).
 
 Start with the [engineering overview](docs/engineering.md) or [choose a contribution](CONTRIBUTING.md#choose-a-starting-point).
 
-<sub>Private vulnerability reports: <a href="SECURITY.md">SECURITY.md</a> · Licensed under <a href="LICENSE">GPL-3.0</a>.</sub>
+<sub>The illustrations are simplified; <a href="docs/assets/illustrations/README.md">about these pictures</a>. Private vulnerability reports: <a href="SECURITY.md">SECURITY.md</a> · Licensed under <a href="LICENSE">GPL-3.0</a>.</sub>

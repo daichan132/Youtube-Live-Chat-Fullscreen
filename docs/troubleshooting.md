@@ -6,9 +6,19 @@ Start with the section that matches what you see. The [user guide](user-guide.md
 
 ## Check the basics
 
-- Use the YouTube player's fullscreen button; theater mode and making the browser window fullscreen are different from player fullscreen.
-- Open the extension's browser toolbar popup and confirm it is enabled.
-- Use a live stream or an archive with playable chat replay. A regular video, disabled chat, or unavailable replay will not produce an overlay.
+If chat does not appear in fullscreen, go through these from the top.
+
+<p align="center">
+  <img src="assets/illustrations/checks.en.webp" alt="Chat not showing up? Five checks from top to bottom, with what to do when the answer is no. The list below has the same checks." width="620" />
+</p>
+
+1. **Is it a live stream, or an archive with chat replay?** A regular video, disabled chat, or unavailable replay will not produce an overlay.
+2. **Did you use the player's own fullscreen button?** It is at the bottom right of the player. Theater mode and making the browser window fullscreen are different from player fullscreen.
+3. **Is there a chat button in the player controls?** If not, leave fullscreen, reload the page once, then enter fullscreen again.
+4. **Is the chat button on?** A line under it means it is on. If it is off, select it, or enable the extension in its browser toolbar popup.
+5. **Outside fullscreen, does YouTube's own chat load?** If not, the chat itself is unavailable, or not ready yet.
+
+If every answer is yes and chat is still missing, please [send a bug report](#send-a-useful-bug-report).
 
 You do not need a separate extension account. Signing in to post live messages follows YouTube's usual rules.
 

@@ -47,7 +47,8 @@ The English [README](../README.md), [user guide](user-guide.md), and [troublesho
 - Update the existing Japanese and Traditional Chinese versions in the same change as the English text. Preserve capabilities, limitations, step order, and the difference between live chat and replay.
 - Match control names to the actual strings in [`shared/i18n/assets/`](../shared/i18n/assets/). If a control still displays English in that locale, keep its displayed name and explain it in the surrounding text.
 - Link to the same topic in the reader's language. Mark links to untranslated guides with their language, and keep the language switcher on the equivalent page.
-- Reuse the selected screenshots and their source credits. Keep images in the shared [asset directory](store-assets/chrome-web-store/README.md), rather than making a copy for each language. The [README demo](assets/readme/README.md) is shared by all three introductions too.
+- Reuse the selected screenshots and their source credits. Keep images in the shared [asset directory](store-assets/chrome-web-store/README.md), rather than making a copy for each language. The [README demo](assets/readme/README.md) and the [guide figures](assets/guide/README.md) are shared by all three languages too.
+- [Illustrations](assets/illustrations/README.md) carry words, so each language has its own file. Change the words for all three languages together and render the pictures again.
 - When adding a documentation language, list the available guides above and update their language links. Label any English fallback for topics that are not yet translated. Review each translation against the reference text and localized UI; locale-generation checks do not assess documentation translations.
 
 Documentation Markdown is not generated from interface strings. Adding or editing a guide does not require regenerating locale bundles. Interface translations follow the [internationalization guide](architecture/i18n.md).

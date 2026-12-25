@@ -11,6 +11,19 @@ The content session has two shadow roots:
 - WXT creates `wxt-react-content` on `<body>` in [`createContentSession.tsx`](../../entrypoints/content/bootstrap/createContentSession.tsx). It hosts the React tree, state, and effects.
 - [`PresentationLease.ts`](../../entrypoints/content/runtime/resources/PresentationLease.ts) creates `shadow-root-live-chat` on the current player. [`Content.tsx`](../../entrypoints/content/Content.tsx) portals the overlay into this root and the on/off switch into YouTube's player controls.
 
+```text
+wxt-react-content, on <body>              React tree, state and effects
+├─ portal: shadow-root-live-chat          on the player
+│  ├─ Settings iframe                     extension origin
+│  └─ OverlayFrame                        position and size
+│     ├─ Resize handles
+│     ├─ Control rail
+│     └─ ChatSurface                      clipping, hover, drag shield
+│        └─ ChatViewport                  background, loading state
+│           └─ Iframe carrier             the runtime moves YouTube's chat in here
+└─ portal: on/off switch                  in YouTube's player controls
+```
+
 Content startup requests `content-scripts/content.css` through the extension's background asset handler and supplies its text to both shadow roots. WXT uses manual CSS injection; `PresentationLease` installs a local `<style>` instead of a resource link. No CSS fetch originates in the page, so its Service Worker and Connection Allowlist cannot reject the extension stylesheet. `PresentationLease` replaces the root when YouTube replaces the player and removes it during cleanup.
 
 The host uses `transform: translateZ(0)` outside Firefox. As a result, fixed descendants such as the settings iframe use the player as their containing block on Chrome and the viewport on Firefox. Check both engines when changing that layout.

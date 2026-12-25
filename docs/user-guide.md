@@ -20,15 +20,25 @@ YouTube still owns the chat. Sign-in and live-message posting follow YouTube's u
 
 ## Put the panel where it fits
 
-Hover the panel to reveal its controls. Drag the dotted move handle to reposition it, and drag an edge or corner to resize it. A narrow panel can leave more room for the action; a wider panel gives longer messages room to wrap.
+Hover the panel to reveal its controls.
 
-Select **Adjust position and size**, the four-way arrow button, to move the panel or change its width and height in small steps. You can also reach the control row with Tab and use these buttons with a keyboard. **Restore previous layout** in the same panel brings back the position and size chat had when you opened it.
+<p align="center">
+  <img src="assets/illustrations/controls.en.webp" alt="Fullscreen chat with its controls labeled. Drag an edge to resize. Under the panel: Open settings, a handle that you drag to move the panel, and Adjust position and size. At the bottom right of the player: the button that turns chat on or off." width="960" />
+</p>
+
+- **Chat button** in the player controls: turn fullscreen chat on or off.
+- **Edges and corners**: drag one to resize the panel. A narrow panel can leave more room for the action; a wider panel gives longer messages room to wrap.
+- **Open settings**: [change the reading style](#choose-a-reading-style).
+- **Move handle**: drag it to reposition the panel.
+- **Adjust position and size**: move the panel or change its width and height in small steps. **Restore previous layout** in the same place brings back the position and size chat had when you opened it.
+
+The row of buttons moves above or beside the panel when there is no room below it. You can also reach it with Tab and use these buttons with a keyboard.
 
 The saved layout is relative to the player, so it can adapt to a different fullscreen size. Automatic placement can also move a panel away from captions or player controls. A manual layout change takes priority over automatic placement.
 
 ## Choose a reading style
 
-Select **Open settings**, the sliders button in the panel's control row, to change the reading style.
+Select **Open settings**, the sliders button in the picture above, to change the reading style.
 
 Appearance and placement changes are saved automatically when you finish an adjustment.
 
@@ -48,6 +58,12 @@ Appearance and placement changes are saved automatically when you finish an adju
 
 For a fully transparent background like the README example, open **Background Color**, move its bottom transparency slider all the way left (0%), and set **Blur** to **0**. For the messages-only layout, turn on **Show When Idle**, then **Chat-Only Mode**. Leave Chat-Only Mode off if you want the message input to stay visible. Reduce blur if the overlay feels sluggish on an older machine.
 
+Chat-Only Mode gives the space back to messages and returns the header and input when you need them:
+
+| Pointer away from chat | Pointer over chat |
+| --- | --- |
+| ![Chat-Only Mode with only the Super Chat bar and messages showing](assets/guide/chat-only-idle.webp) | ![The same chat with its header, message input and control buttons back](assets/guide/chat-only-hover.webp) |
+
 Made a change you don't like? Select **Undo style change** or **Redo style change** at the top of the settings window, or press Ctrl+Z (⌘Z on a Mac). This covers appearance, display options, and presets you applied, but not the panel's position.
 
 The settings controls have accessible labels and support keyboard interaction. Dragging and resizing from the panel edges use a pointer; the placement buttons offer an alternative.
@@ -62,15 +78,17 @@ On a channel without memberships, chat can look nearly empty while this is on. L
 
 Open the **Presets** tab and use **Apply** on the style you want. There are seven built-in styles.
 
-| Preset | Style |
+| Looks like | Preset |
 | --- | --- |
-| Standard | The default look, with the full chat visible |
-| Transparent | A semi-transparent dark background with blur |
-| Chat Only | A light background, without names, profile pictures, or the Super Chat bar |
-| Dark | Light text on a dark, nearly opaque background |
-| Large Text | Large text on a light background, without names, profile pictures, or the Super Chat bar |
-| Compact | Small text and tight spacing, without profile pictures or the Super Chat bar |
-| Colorful | A purple background with bright green text |
+| <img src="assets/guide/preset-standard.webp" alt="Standard preset" width="200" /> | **Standard**<br />The default look, with the full chat visible |
+| <img src="assets/guide/preset-transparent.webp" alt="Transparent preset" width="200" /> | **Transparent**<br />A semi-transparent dark background with blur |
+| <img src="assets/guide/preset-chat-only.webp" alt="Chat Only preset" width="200" /> | **Chat Only**<br />A light background, without names, profile pictures, or the Super Chat bar |
+| <img src="assets/guide/preset-dark.webp" alt="Dark preset" width="200" /> | **Dark**<br />Light text on a dark, nearly opaque background |
+| <img src="assets/guide/preset-large-text.webp" alt="Large Text preset" width="200" /> | **Large Text**<br />Large text on a light background, without names, profile pictures, or the Super Chat bar |
+| <img src="assets/guide/preset-compact.webp" alt="Compact preset" width="200" /> | **Compact**<br />Small text and tight spacing, without profile pictures or the Super Chat bar |
+| <img src="assets/guide/preset-colorful.webp" alt="Colorful preset" width="200" /> | **Colorful**<br />A purple background with bright green text |
+
+<sub>The pictures in this guide use a sample video and made-up messages. [About these figures](assets/guide/README.md).</sub>
 
 Chat Only, Large Text, and Compact also turn on Chat-Only Mode, so the header and message input stay folded until you hover.
 

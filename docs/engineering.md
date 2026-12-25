@@ -16,17 +16,11 @@ For local setup and verification, start with [Contributing](../CONTRIBUTING.md).
 
 ## Content lifecycle
 
-The content runtime observes YouTube, decides whether chat is usable, and applies reversible page changes:
+The content runtime observes YouTube, decides whether chat is usable, and applies reversible page changes. The main one borrows YouTube's own chat for the overlay and returns it to its place:
 
-```mermaid
-flowchart LR
-  Page[YouTube page] --> Adapter[Page observation]
-  Adapter --> Decision[Chat decision]
-  Decision --> Model[Runtime model]
-  Model --> Leases[Reversible page changes]
-  Leases --> Page
-  Leases --> View[React overlay]
-```
+<p align="center">
+  <img src="assets/illustrations/trip.en.webp" alt="Same chat, out and back. On the left, YouTube's page with an empty outline where chat was: its place is kept. On the right, the fullscreen overlay with that chat over the video. One arrow says borrow, the other return." width="840" />
+</p>
 
 Read the implementation in this order:
 
