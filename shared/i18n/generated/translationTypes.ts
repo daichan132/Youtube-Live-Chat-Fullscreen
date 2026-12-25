@@ -106,6 +106,8 @@ export type TranslationKey =
   | 'content.preset.readableTitle'
   | 'content.preset.simpleTitle'
   | 'content.preset.transparentTitle'
+  | 'content.saveError.message'
+  | 'content.saveError.retry'
   | 'content.setting.alwaysOnDisplay'
   | 'content.setting.backgroundColor'
   | 'content.setting.blur'

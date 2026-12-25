@@ -21,20 +21,39 @@ body {
   background: inherit;
 }
 
+/* In the tab Firefox imports backups in, the popup is a card on a page of its own. */
+html[data-ylc-backup-tab] {
+  background: var(--ylc-bg-canvas, transparent);
+}
+
+html[data-ylc-backup-tab] body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  /* The larger bottom keeps room for the import result under the card. */
+  padding: 24px 16px 112px;
+  background: transparent;
+}
+
 .ylc-popup {
   --ylc-action-width-popup: 208px;
 }
 
-.ylc-popup-content {
-  padding: 8px;
-  background: var(--ylc-bg-surface);
+html[data-ylc-backup-tab] .ylc-popup {
+  margin-inline: auto;
 }
 
-.ylc-popup .ylc-btn:not(.ylc-btn-primary) {
+.ylc-popup-content {
+  padding: 8px;
+}
+
+:is(.ylc-popup, .ylc-popup-sheet) .ylc-btn:not(.ylc-btn-primary) {
   background: var(--ylc-control-surface);
 }
 
-.ylc-popup .ylc-btn:not(.ylc-btn-primary):hover {
+:is(.ylc-popup, .ylc-popup-sheet) .ylc-btn:not(.ylc-btn-primary):hover {
   background: var(--ylc-control-surface-hover);
 }
 
@@ -42,8 +61,10 @@ body {
   border-color: var(--ylc-text-secondary);
 }
 
+/* Controls line up in one column, which widens only when a font needs more room for a whole word. */
 .ylc-popup .ylc-row-action:not(.ylc-row-action--auto) {
   width: min(100%, var(--ylc-action-width-popup));
+  min-width: min-content;
 }
 
 .ylc-popup-actions {
@@ -54,30 +75,27 @@ body {
   min-width: 0;
 }
 
+/* Labels wrap between words. The widths of these equal parts give way before a word is split. */
 .ylc-popup-action {
   flex: 1;
-  min-width: 0;
   min-height: 56px;
   flex-direction: column;
   gap: 4px;
-  padding: 8px 6px;
+  padding: 8px 4px;
   font-size: 12px;
   line-height: 1.4;
   white-space: normal;
-  overflow-wrap: anywhere;
   text-align: center;
 }
 
 .ylc-popup .ylc-theme-segment-option {
   box-sizing: border-box;
-  min-width: 0;
   min-height: 56px;
   flex-direction: column;
   gap: 4px;
-  padding: 6px;
+  padding: 6px 3px;
   line-height: 1.4;
   white-space: normal;
-  overflow-wrap: anywhere;
   text-align: center;
 }
 
@@ -90,18 +108,107 @@ body {
   min-height: 44px;
 }
 
-.ylc-popup-dialog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+/* Backup confirmation and result. The dialog is mounted outside .ylc-popup, so the sheet sets its own text. */
+.ylc-popup-sheet {
+  position: fixed;
+  inset-inline: 8px;
+  bottom: 8px;
+  box-sizing: border-box;
+  max-width: 432px;
+  max-height: calc(100dvh - 16px);
+  margin-inline: auto;
+  padding: 16px;
+  overflow-y: auto;
+  border: 1px solid var(--ylc-border);
+  border-radius: var(--ylc-radius-xl);
+  outline: none;
+  background: var(--ylc-bg-surface);
+  box-shadow: var(--ylc-shadow-md);
+  color: var(--ylc-text-primary);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-.ylc-popup-dialog-actions .ylc-btn {
+html[data-ylc-backup-tab] [role="dialog"] .ylc-popup-sheet {
+  inset-block: 0;
+  height: fit-content;
+  margin-block: auto;
+}
+
+.ylc-popup-sheet .ylc-btn {
   min-height: 44px;
   padding-block: 8px;
   white-space: normal;
+}
+
+.ylc-popup-sheet-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ylc-popup-sheet-file {
+  margin: 0 0 4px;
+  font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.ylc-popup-sheet-text {
+  margin: 0;
+  color: var(--ylc-text-secondary);
+}
+
+.ylc-popup-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.ylc-popup-sheet-decision {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.ylc-popup-result {
+  z-index: var(--ylc-z-toast);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+/* Where the window has room for both, the result belongs with the card rather than at the window's far edge. */
+@media (min-height: 700px) {
+  html[data-ylc-backup-tab] .ylc-popup {
+    position: relative;
+    overflow: visible;
+  }
+
+  html[data-ylc-backup-tab] .ylc-popup-result {
+    position: absolute;
+    inset: calc(100% + 12px) 0 auto;
+  }
+}
+
+.ylc-popup-result-icon {
+  flex-shrink: 0;
+  color: var(--ylc-accent-text);
+}
+
+.ylc-popup-result--failed {
+  border-color: var(--ylc-error-border);
+}
+
+.ylc-popup-result--failed .ylc-popup-result-icon {
+  color: var(--ylc-danger-text);
+}
+
+.ylc-popup-result-message {
+  flex: 1;
+  min-width: 0;
 }
 
 @media (max-width: 399px) {
@@ -113,9 +220,15 @@ body {
 
   .ylc-popup .ylc-row:not(label) .ylc-row-action {
     width: calc(100% - 32px);
+    min-width: 0;
     max-width: none;
     margin-inline-start: 32px;
     justify-content: flex-start;
+  }
+
+  .ylc-popup .ylc-theme-segment,
+  .ylc-popup-actions {
+    flex-wrap: wrap;
   }
 }
 

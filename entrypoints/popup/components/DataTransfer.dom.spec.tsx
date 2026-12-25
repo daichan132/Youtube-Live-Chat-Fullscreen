@@ -65,7 +65,7 @@ it('keeps the Firefox backup tab on the existing file confirmation and import pa
   window.history.replaceState(null, '', '?backup')
   try {
     const { input } = await setup()
-    expect(screen.getByRole('button', { name: 'popup.import' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'popup.import' })).toHaveFocus()
     choose(input, backupWithFontSize(28))
     await screen.findByText('popup.importConfirm')
     fireEvent.click(screen.getByRole('button', { name: 'popup.importApply' }))
@@ -278,12 +278,14 @@ it('leaves saved settings intact after a rejected write and allows a fresh impor
   choose(input, backupWithFontSize(28))
   fireEvent.click(await screen.findByRole('button', { name: 'popup.importApply' }))
   await screen.findByText('popup.importWrite')
+  expect(screen.getByRole('region', { name: 'popup.import' })).toHaveClass('ylc-popup-result--failed')
   expect(await chrome.storage.local.get(null)).toEqual(before)
   expect(runtime.exportSettings()).toMatchObject({ globalSetting: exportedBefore.globalSetting, chatSettings: exportedBefore.chatSettings })
 
   choose(input, backupWithFontSize(32))
   fireEvent.click(await screen.findByRole('button', { name: 'popup.importApply' }))
   await screen.findByText('popup.importDone')
+  expect(screen.getByRole('region', { name: 'popup.import' })).not.toHaveClass('ylc-popup-result--failed')
   expect((await chrome.storage.local.get(APPEARANCE_STORAGE_KEY))[APPEARANCE_STORAGE_KEY]).toMatchObject({
     value: { profile: { appearance: { fontSize: 32 } } },
   })

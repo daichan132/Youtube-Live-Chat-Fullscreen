@@ -101,6 +101,10 @@
       "shorter": "Niedriger",
       "taller": "Höher",
       "restore": "Vorherige Anordnung wiederherstellen"
+    },
+    "saveError": {
+      "message": "Die Einstellungen konnten nicht gespeichert werden.",
+      "retry": "Erneut versuchen"
     }
   },
   "popup": {

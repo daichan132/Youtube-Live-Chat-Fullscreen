@@ -101,6 +101,10 @@
       "shorter": "Zemāk",
       "taller": "Augstāk",
       "restore": "Atjaunot iepriekšējo izkārtojumu"
+    },
+    "saveError": {
+      "message": "Neizdevās saglabāt iestatījumus.",
+      "retry": "Mēģināt vēlreiz"
     }
   },
   "popup": {

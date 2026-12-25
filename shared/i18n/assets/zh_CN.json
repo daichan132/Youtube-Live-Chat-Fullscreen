@@ -101,6 +101,10 @@
       "shorter": "减小高度",
       "taller": "增大高度",
       "restore": "恢复调整前的布局"
+    },
+    "saveError": {
+      "message": "无法保存设置。",
+      "retry": "重试"
     }
   },
   "popup": {

@@ -11,7 +11,7 @@ describe('SettingsFrame', () => {
   it('does not mount the extension page while settings are closed', () => {
     const { queryByTitle } = render(<SettingsFrame open={false} onClose={vi.fn()} />)
 
-    expect(queryByTitle('YouTube Live Chat Fullscreen settings')).not.toBeInTheDocument()
+    expect(queryByTitle('content.aria.settingsFrameTitle')).not.toBeInTheDocument()
   })
 
   it('loads the settings extension page only while open', () => {
@@ -19,13 +19,13 @@ describe('SettingsFrame', () => {
 
     const expected = new URL(browser.runtime.getURL('/settings.html'))
     expected.searchParams.set('parentOrigin', 'https://www.youtube.com')
-    expect(getByTitle('YouTube Live Chat Fullscreen settings')).toHaveAttribute('src', expected.href)
+    expect(getByTitle('content.aria.settingsFrameTitle')).toHaveAttribute('src', expected.href)
   })
 
   it('accepts close messages only from its own extension frame', () => {
     const onClose = vi.fn()
     const { getByTitle } = render(<SettingsFrame open onClose={onClose} />)
-    const frame = getByTitle('YouTube Live Chat Fullscreen settings') as HTMLIFrameElement
+    const frame = getByTitle('content.aria.settingsFrameTitle') as HTMLIFrameElement
 
     fireEvent(
       window,

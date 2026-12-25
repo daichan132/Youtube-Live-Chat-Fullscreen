@@ -127,6 +127,7 @@ The package contract rejects:
 - manifest permissions or public resources outside policy;
 - a missing content-script registration for `content-scripts/content.js`;
 - a missing popup or popup registration, or a missing or empty content stylesheet served by the background handler;
+- a toolbar button whose title, taken from the popup page's `<title>`, is not the product name;
 - an empty background or content script, or extension page;
 - runtime or manifest locale inventories that differ from `language_codes.json`, and a missing or invalid `locales/_keys.json`;
 - runtime locale arrays with invalid values or lengths, or any packaged locale asset whose bytes differ from `public/`;

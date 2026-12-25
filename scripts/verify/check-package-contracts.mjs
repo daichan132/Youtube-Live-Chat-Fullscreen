@@ -216,8 +216,10 @@ const verifyTarget = async report => {
       failures.push(`required extension file must not be empty: ${file}`)
     }
   }
-  const popup = manifest.manifest_version === 3 ? manifest.action?.default_popup : manifest.browser_action?.default_popup
-  if (popup !== 'popup.html') failures.push('extension action must register popup.html')
+  const action = manifest.manifest_version === 3 ? manifest.action : manifest.browser_action
+  if (action?.default_popup !== 'popup.html') failures.push('extension action must register popup.html')
+  // WXT takes the toolbar button's tooltip from the popup page's <title>.
+  if (action?.default_title !== 'YouTube Live Chat Fullscreen') failures.push('extension action must be titled with the product name')
   const backgroundRegistered = manifest.manifest_version === 3
     ? manifest.background?.service_worker === 'background.js'
     : JSON.stringify(manifest.background?.scripts) === JSON.stringify(['background.js'])

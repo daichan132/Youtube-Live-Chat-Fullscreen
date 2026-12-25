@@ -101,6 +101,10 @@
       "shorter": "Lavere",
       "taller": "Højere",
       "restore": "Gendan tidligere layout"
+    },
+    "saveError": {
+      "message": "Indstillingerne kunne ikke gemmes.",
+      "retry": "Prøv igen"
     }
   },
   "popup": {

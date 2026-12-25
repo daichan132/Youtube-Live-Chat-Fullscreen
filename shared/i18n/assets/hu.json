@@ -101,6 +101,10 @@
       "shorter": "Alacsonyabb",
       "taller": "Magasabb",
       "restore": "Előző elrendezés visszaállítása"
+    },
+    "saveError": {
+      "message": "A beállítások mentése nem sikerült.",
+      "retry": "Próbáld újra"
     }
   },
   "popup": {

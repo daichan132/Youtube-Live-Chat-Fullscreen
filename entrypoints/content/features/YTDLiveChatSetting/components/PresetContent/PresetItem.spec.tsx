@@ -101,10 +101,11 @@ describe('PresetItem', () => {
     expect(store.get(chatSettingsStateAtom).presets.at(-1)).toMatchObject({ name: 'Stored' })
   })
 
-  it('keeps built-in names read-only but allows confirmed deletion', async () => {
-    const { getByDisplayValue, getByRole, findByText } = renderWithStore(<PresetItem id='standard' reorder={reorder} />, store)
+  it('shows a built-in name as text, not a field, and allows confirmed deletion', async () => {
+    const { getByText, getByRole, queryByRole, findByText } = renderWithStore(<PresetItem id='standard' reorder={reorder} />, store)
 
-    expect((getByDisplayValue('content.preset.defaultTitle') as HTMLInputElement).readOnly).toBe(true)
+    expect(getByText('content.preset.defaultTitle')).toBeVisible()
+    expect(queryByRole('textbox')).not.toBeInTheDocument()
     fireEvent.click(getByRole('button', { name: 'content.aria.deletePreset' }))
     fireEvent.click(await findByText('content.preset.delete', { selector: 'button' }))
     expect(store.get(chatSettingsStateAtom).presets.some(preset => preset.id === 'standard')).toBe(false)

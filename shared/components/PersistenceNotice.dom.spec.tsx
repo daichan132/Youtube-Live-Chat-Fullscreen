@@ -8,6 +8,8 @@ import { EMPTY_MESSAGES } from '@/shared/state/atoms'
 import { commitStylePatchAtom } from '@/shared/state/commands'
 import { PersistenceNotice } from './PersistenceNotice'
 
+const message = 'تعذّر حفظ الإعدادات.'
+const retry = 'إعادة المحاولة'
 let runtime: AppRuntime | undefined
 let repository: SettingsRepository | undefined
 
@@ -29,7 +31,9 @@ it.each([false, true])('keeps a failed save visible until Retry saves the chosen
     [THEME_STORAGE_KEY]: { schemaVersion: 1, writerId: 'previous-context', value: 'dark' },
   })
   repository = createSettingsRepository('notice-editor', null, { waitBeforeRetry: async () => {} })
-  runtime = await createAppRuntime(repository, { loadMessages: async () => EMPTY_MESSAGES })
+  runtime = await createAppRuntime(repository, {
+    loadMessages: async () => ({ ...EMPTY_MESSAGES, 'content.saveError.message': message, 'content.saveError.retry': retry }),
+  })
   const store = runtime.store
   let offline = true
   let retryGate = Promise.resolve()
@@ -50,25 +54,24 @@ it.each([false, true])('keeps a failed save visible until Retry saves the chosen
 
   act(() => store.set(commitStylePatchAtom, { appearance: { fontSize: 27 } }))
   const notice = await screen.findByRole('alert')
-  expect(notice).toHaveTextContent('Settings could not be saved.')
+  expect(notice).toHaveTextContent(message)
   expect(notice).toHaveAttribute('data-ylc-theme', 'dark')
   expect(notice).toHaveAttribute('dir', 'rtl')
-  expect(screen.getByText('Settings could not be saved.').closest('[lang]')).toHaveAttribute('lang', 'en')
-  expect(screen.getByRole('button', { name: 'Retry' })).toHaveAttribute('lang', 'en')
-  fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled())
-  expect(screen.getByRole('alert')).toHaveTextContent('Settings could not be saved.')
+  expect(notice).toHaveAttribute('lang', 'ar')
+  fireEvent.click(screen.getByRole('button', { name: retry }))
+  await waitFor(() => expect(screen.getByRole('button', { name: retry })).toBeEnabled())
+  expect(screen.getByRole('alert')).toHaveTextContent(message)
 
   offline = false
   let release!: () => void
   retryGate = new Promise<void>(resolve => {
     release = resolve
   })
-  fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  fireEvent.click(screen.getByRole('button', { name: retry }))
   try {
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Retry' })).toHaveAttribute('aria-busy', 'true')
-    expect(screen.getByRole('alert')).toHaveTextContent('Settings could not be saved.')
+    expect(screen.getByRole('button', { name: retry })).toBeDisabled()
+    expect(screen.getByRole('button', { name: retry })).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByRole('alert')).toHaveTextContent(message)
   } finally {
     await act(async () => release())
   }

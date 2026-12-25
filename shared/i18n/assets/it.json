@@ -101,6 +101,10 @@
       "shorter": "Più basso",
       "taller": "Più alto",
       "restore": "Ripristina disposizione precedente"
+    },
+    "saveError": {
+      "message": "Impossibile salvare le impostazioni.",
+      "retry": "Riprova"
     }
   },
   "popup": {

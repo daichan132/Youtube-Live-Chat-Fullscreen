@@ -101,6 +101,10 @@
       "shorter": "Nižje",
       "taller": "Višje",
       "restore": "Obnovi prejšnjo postavitev"
+    },
+    "saveError": {
+      "message": "Nastavitev ni bilo mogoče shraniti.",
+      "retry": "Poskusi znova"
     }
   },
   "popup": {

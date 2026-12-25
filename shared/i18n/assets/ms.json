@@ -101,6 +101,10 @@
       "shorter": "Lebih pendek",
       "taller": "Lebih tinggi",
       "restore": "Pulihkan susun atur sebelumnya"
+    },
+    "saveError": {
+      "message": "Tetapan tidak dapat disimpan.",
+      "retry": "Cuba semula"
     }
   },
   "popup": {

@@ -101,6 +101,10 @@
       "shorter": "Niže",
       "taller": "Više",
       "restore": "Vrati prethodni raspored"
+    },
+    "saveError": {
+      "message": "Postavke se nisu mogle spremiti.",
+      "retry": "Pokušaj ponovno"
     }
   },
   "popup": {

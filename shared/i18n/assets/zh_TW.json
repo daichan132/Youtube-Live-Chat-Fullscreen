@@ -101,6 +101,10 @@
       "shorter": "縮小高度",
       "taller": "增加高度",
       "restore": "還原調整前的版面配置"
+    },
+    "saveError": {
+      "message": "無法儲存設定。",
+      "retry": "重試"
     }
   },
   "popup": {

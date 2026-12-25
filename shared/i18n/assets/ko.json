@@ -101,6 +101,10 @@
       "shorter": "높이 줄이기",
       "taller": "높이 늘리기",
       "restore": "조정 전으로 되돌리기"
+    },
+    "saveError": {
+      "message": "설정을 저장하지 못했습니다.",
+      "retry": "다시 시도"
     }
   },
   "popup": {

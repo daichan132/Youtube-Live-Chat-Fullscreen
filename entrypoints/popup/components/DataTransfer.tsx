@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { TbDownload, TbUpload } from '@/shared/components/icons'
+import { TbAlertCircle, TbCheck, TbDownload, TbUpload } from '@/shared/components/icons'
 import { Modal } from '@/shared/components/Modal'
 import { useT } from '@/shared/i18n/react'
 import { useAppRuntime } from '@/shared/runtime/AppProvider'
 import { normalizeSettingsBackup } from '@/shared/settings/backup'
 import { MAX_SETTINGS_BACKUP_BYTES } from '@/shared/settings/persistConfig'
 import { SettingsImportError } from '@/shared/settings/repository'
+import { cn } from '@/shared/utils/cn'
+import { BACKUP_TAB_HREF, isBackupTab } from '../backupTab'
 
 const handleExport = (data: unknown) => {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
@@ -20,16 +22,14 @@ const handleExport = (data: unknown) => {
 export const DataTransfer = () => {
   const t = useT()
   const runtime = useAppRuntime()
-  // Firefox can destroy a toolbar popup while its native file picker is open.
-  // Keep file reading and confirmation in a normal extension tab instead.
-  const importInTab = import.meta.env.FIREFOX && !new URL(window.location.href).searchParams.has('backup')
+  const importInTab = import.meta.env.FIREFOX && !isBackupTab()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const importButtonRef = useRef<HTMLButtonElement>(null)
   const statusRef = useRef<HTMLParagraphElement>(null)
   const titleId = useId()
   const descriptionId = useId()
   const filenameId = useId()
-  const [message, setMessage] = useState<string | null>(null)
+  const [result, setResult] = useState<{ message: string; failed: boolean } | null>(null)
   const [pending, setPending] = useState<{ name: string; data: unknown } | null>(null)
   const [phase, setPhase] = useState<'idle' | 'reading' | 'confirm' | 'applying'>('idle')
   const requestRef = useRef(0)
@@ -41,13 +41,17 @@ export const DataTransfer = () => {
     [],
   )
   useEffect(() => {
-    if (phase === 'idle' && message) importButtonRef.current?.focus({ preventScroll: true })
-  }, [message, phase])
+    // The tab was opened to import a backup, so begin at the button that does it.
+    if (isBackupTab()) importButtonRef.current?.focus({ preventScroll: true })
+  }, [])
+  useEffect(() => {
+    if (phase === 'idle' && result) importButtonRef.current?.focus({ preventScroll: true })
+  }, [result, phase])
   const cancel = () => {
     if (applyingRef.current) return
     requestRef.current += 1
     setPending(null)
-    setMessage(null)
+    setResult(null)
     setPhase('idle')
     if (phase === 'idle') importButtonRef.current?.focus({ preventScroll: true })
   }
@@ -57,7 +61,7 @@ export const DataTransfer = () => {
     if (!file || applyingRef.current) return
     const request = ++requestRef.current
     setPending(null)
-    setMessage(null)
+    setResult(null)
     setPhase('reading')
     try {
       if (file.size > MAX_SETTINGS_BACKUP_BYTES) throw new Error('Backup too large')
@@ -68,7 +72,7 @@ export const DataTransfer = () => {
       setPhase('confirm')
     } catch {
       if (request !== requestRef.current) return
-      setMessage(t('popup.importError'))
+      setResult({ message: t('popup.importError'), failed: true })
       setPhase('idle')
     }
   }
@@ -81,7 +85,7 @@ export const DataTransfer = () => {
     try {
       // Keep raw data until confirmation; runtime normalizes with current settings.
       await runtime.importSettings(pending.data)
-      if (request === requestRef.current) setMessage(t('popup.importDone'))
+      if (request === requestRef.current) setResult({ message: t('popup.importDone'), failed: false })
     } catch (error) {
       if (request !== requestRef.current) return
       const key =
@@ -95,7 +99,7 @@ export const DataTransfer = () => {
               } as const
             )[error.phase]
           : 'popup.importError'
-      setMessage(t(key))
+      setResult({ message: t(key), failed: true })
     } finally {
       applyingRef.current = false
       if (request === requestRef.current) {
@@ -113,7 +117,7 @@ export const DataTransfer = () => {
           <span>{t('popup.export')}</span>
         </button>
         {importInTab ? (
-          <a href='?backup' target='_blank' rel='noopener noreferrer' className='ylc-btn ylc-popup-action'>
+          <a href={BACKUP_TAB_HREF} target='_blank' rel='noopener noreferrer' className='ylc-btn ylc-popup-action'>
             <TbUpload size={18} aria-hidden='true' />
             <span>{t('popup.import')}</span>
           </a>
@@ -138,51 +142,57 @@ export const DataTransfer = () => {
         onRequestClose={cancel}
         shouldReturnFocusAfterClose={false}
         onAfterClose={() => importButtonRef.current?.focus({ preventScroll: true })}
-        overlayStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.15)' }}
-        contentClassName='fixed inset-x-2 bottom-2 mx-auto max-w-[432px] max-h-[calc(100dvh-16px)] overflow-y-auto rounded-lg border border-solid ylc-theme-border ylc-theme-surface p-3 shadow-lg outline-none'
+        overlayStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.35)' }}
+        contentClassName='ylc-popup-sheet'
       >
-        <h2 id={titleId} className='m-0 text-base font-semibold'>
+        <h2 id={titleId} className='ylc-popup-sheet-title'>
           {t('popup.import')}
         </h2>
         {pending ? (
-          <p id={filenameId} className='break-all'>
-            {pending.name}
+          <p id={filenameId} className='ylc-popup-sheet-file'>
+            <bdi>{pending.name}</bdi>
           </p>
         ) : null}
-        <p ref={statusRef} id={descriptionId} role='status' aria-live='polite' tabIndex={-1}>
+        <p ref={statusRef} id={descriptionId} role='status' aria-live='polite' tabIndex={-1} className='ylc-popup-sheet-text'>
           {phase === 'reading' ? t('popup.importReading') : phase === 'confirm' ? t('popup.importConfirm') : t('popup.importApplying')}
         </p>
         {phase !== 'applying' ? (
-          <div className='ylc-popup-dialog-actions'>
+          <div className='ylc-popup-sheet-actions'>
             {pending && phase === 'confirm' ? (
               <button type='button' className='ylc-btn' onClick={() => handleExport(runtime.exportSettings())}>
-                {t('popup.export')}
+                <TbDownload size={18} aria-hidden='true' />
+                <span>{t('popup.export')}</span>
               </button>
             ) : null}
-            <button type='button' className='ylc-btn' onClick={cancel}>
-              {t('popup.importCancel')}
-            </button>
-            {pending && phase === 'confirm' ? (
-              <button type='button' className='ylc-btn ylc-btn-primary' onClick={apply}>
-                {t('popup.importApply')}
+            <div className='ylc-popup-sheet-decision'>
+              <button type='button' className='ylc-btn' onClick={cancel}>
+                {t('popup.importCancel')}
               </button>
-            ) : null}
+              {pending && phase === 'confirm' ? (
+                <button type='button' className='ylc-btn ylc-btn-primary' onClick={apply}>
+                  {t('popup.importApply')}
+                </button>
+              ) : null}
+            </div>
           </div>
         ) : null}
       </Modal>
-      {phase === 'idle' && message ? (
+      {phase === 'idle' && result ? (
         <section
           aria-label={t('popup.import')}
-          className='fixed inset-x-2 bottom-2 mx-auto max-w-[432px] z-50 rounded-lg border border-solid ylc-theme-border ylc-theme-surface p-3 shadow-lg'
+          className={cn('ylc-popup-sheet ylc-popup-result', result.failed && 'ylc-popup-result--failed')}
         >
-          <div role='status' aria-live='polite'>
-            {message}
+          {result.failed ? (
+            <TbAlertCircle size={20} aria-hidden='true' className='ylc-popup-result-icon' />
+          ) : (
+            <TbCheck size={20} aria-hidden='true' className='ylc-popup-result-icon' />
+          )}
+          <div role='status' aria-live='polite' className='ylc-popup-result-message'>
+            {result.message}
           </div>
-          <div className='ylc-popup-dialog-actions'>
-            <button type='button' className='ylc-btn' onClick={cancel}>
-              {t('popup.importClose')}
-            </button>
-          </div>
+          <button type='button' className='ylc-btn' onClick={cancel}>
+            {t('popup.importClose')}
+          </button>
         </section>
       ) : null}
     </>

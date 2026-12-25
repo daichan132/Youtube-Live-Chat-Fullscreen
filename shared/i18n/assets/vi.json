@@ -101,6 +101,10 @@
       "shorter": "Giảm chiều cao",
       "taller": "Tăng chiều cao",
       "restore": "Khôi phục bố cục trước đó"
+    },
+    "saveError": {
+      "message": "Không thể lưu cài đặt.",
+      "retry": "Thử lại"
     }
   },
   "popup": {

@@ -101,6 +101,10 @@
       "shorter": "Moins haut",
       "taller": "Plus haut",
       "restore": "Rétablir la disposition précédente"
+    },
+    "saveError": {
+      "message": "Impossible d'enregistrer les paramètres.",
+      "retry": "Réessayer"
     }
   },
   "popup": {

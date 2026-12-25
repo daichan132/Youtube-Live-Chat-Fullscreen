@@ -101,6 +101,10 @@
       "shorter": "Mai scund",
       "taller": "Mai înalt",
       "restore": "Restabilește aranjamentul anterior"
+    },
+    "saveError": {
+      "message": "Setările nu au putut fi salvate.",
+      "retry": "Reîncearcă"
     }
   },
   "popup": {

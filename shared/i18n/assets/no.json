@@ -101,6 +101,10 @@
       "shorter": "Lavere",
       "taller": "Høyere",
       "restore": "Gjenopprett forrige oppsett"
+    },
+    "saveError": {
+      "message": "Innstillingene kunne ikke lagres.",
+      "retry": "Prøv på nytt"
     }
   },
   "popup": {

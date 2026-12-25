@@ -101,6 +101,10 @@
       "shorter": "Kısalt",
       "taller": "Yükselt",
       "restore": "Önceki düzeni geri yükle"
+    },
+    "saveError": {
+      "message": "Ayarlar kaydedilemedi.",
+      "retry": "Yeniden dene"
     }
   },
   "popup": {

@@ -15,7 +15,7 @@ const profile = { ...DEFAULT_CHAT_PROFILE, appearance: { ...DEFAULT_CHAT_PROFILE
 const setup = () => {
   const store = createTestStore()
   const view = renderWithStore(<SettingsFrame open onClose={vi.fn()} />, store)
-  const frame = view.getByTitle('YouTube Live Chat Fullscreen settings') as HTMLIFrameElement
+  const frame = view.getByTitle('content.aria.settingsFrameTitle') as HTMLIFrameElement
   const send = (data: unknown, source: MessageEventSource | null = frame.contentWindow, origin = extensionOrigin) =>
     fireEvent(window, new MessageEvent('message', { source, origin, data }))
   const preview = (active = true) => send({ type: SETTINGS_FRAME_MESSAGE.stylePreview, profile, active })

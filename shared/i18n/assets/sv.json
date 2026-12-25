@@ -101,6 +101,10 @@
       "shorter": "Lägre",
       "taller": "Högre",
       "restore": "Återställ tidigare layout"
+    },
+    "saveError": {
+      "message": "Det gick inte att spara inställningarna.",
+      "retry": "Försök igen"
     }
   },
   "popup": {

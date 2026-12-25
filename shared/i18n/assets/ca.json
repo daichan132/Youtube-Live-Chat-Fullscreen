@@ -101,6 +101,10 @@
       "shorter": "Més baix",
       "taller": "Més alt",
       "restore": "Restaura la disposició anterior"
+    },
+    "saveError": {
+      "message": "No s'ha pogut desar la configuració.",
+      "retry": "Torna-ho a provar"
     }
   },
   "popup": {

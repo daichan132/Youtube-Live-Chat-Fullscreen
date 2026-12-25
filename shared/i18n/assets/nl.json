@@ -101,6 +101,10 @@
       "shorter": "Lager",
       "taller": "Hoger",
       "restore": "Vorige indeling herstellen"
+    },
+    "saveError": {
+      "message": "De instellingen konden niet worden opgeslagen.",
+      "retry": "Opnieuw proberen"
     }
   },
   "popup": {

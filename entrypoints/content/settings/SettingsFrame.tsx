@@ -2,6 +2,7 @@ import { useStore } from 'jotai'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { browser, type PublicPath } from 'wxt/browser'
 import { CONTENT_UI_LAYER } from '@/shared/constants/zIndex'
+import { useLocaleCode, useT } from '@/shared/i18n/react'
 import { areChatProfilesEqual } from '@/shared/settings/equality'
 import { normalizeChatProfile } from '@/shared/settings/normalizeSettings'
 import { profileAtom, settingsPreviewStateAtom } from '@/shared/state/atoms'
@@ -25,6 +26,8 @@ const getSettingsPageUrl = () => {
 
 export const SettingsFrame = ({ open, onClose, returnFocusTo }: SettingsFrameProps) => {
   const store = useStore()
+  const t = useT()
+  const localeCode = useLocaleCode()
   const frameRef = useRef<HTMLIFrameElement>(null)
   const restoreRef = useRef(false)
   const originRootRef = useRef<Node | null>(null)
@@ -96,7 +99,8 @@ export const SettingsFrame = ({ open, onClose, returnFocusTo }: SettingsFramePro
       ref={frameRef}
       data-ylc-settings-frame
       src={getSettingsPageUrl()}
-      title='YouTube Live Chat Fullscreen settings'
+      title={t('content.aria.settingsFrameTitle')}
+      lang={localeCode.replaceAll('_', '-')}
       onLoad={() => store.set(settingsPreviewStateAtom, null)}
       style={{
         position: 'fixed',

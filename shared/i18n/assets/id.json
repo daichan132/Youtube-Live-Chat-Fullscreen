@@ -101,6 +101,10 @@
       "shorter": "Lebih pendek",
       "taller": "Lebih tinggi",
       "restore": "Pulihkan tata letak sebelumnya"
+    },
+    "saveError": {
+      "message": "Pengaturan tidak dapat disimpan.",
+      "retry": "Coba lagi"
     }
   },
   "popup": {

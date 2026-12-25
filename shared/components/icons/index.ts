@@ -1,6 +1,7 @@
 export { FaChrome, FaFirefox, FaGithub, IoChatboxSharp, RiCloseLine } from './other'
 export {
   TbAdjustmentsHorizontal,
+  TbAlertCircle,
   TbArchive,
   TbArrowBackUp,
   TbArrowForwardUp,

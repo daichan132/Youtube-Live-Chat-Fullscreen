@@ -108,6 +108,25 @@ test.describe('settings design accessibility', () => {
         await expect(control).toHaveCSS('outline-style', 'solid')
         await expect.poll(async () => (await colorsAt(control, 'outlineColor')).ratio).toBeGreaterThanOrEqual(3)
       }
+      // The panel clips its edges, so a tab draws its ring inside the header instead of around itself.
+      const tab = page.getByRole('tab', { name: 'Settings', exact: true })
+      await tab.focus()
+      expect((await colorsAt(tab, 'outlineColor', '::before')).ratio).toBeGreaterThanOrEqual(3)
+      const ring = await tab.evaluate(element => {
+        const header = element.closest('header')?.getBoundingClientRect()
+        const box = element.getBoundingClientRect()
+        const style = getComputedStyle(element, '::before')
+        const width = Number.parseFloat(style.outlineWidth)
+        if (!header) throw new Error('Expected the tab in the settings header')
+        return {
+          line: `${style.outlineStyle} ${width}`,
+          above: box.top + Number.parseFloat(style.top) - width - header.top,
+          below: header.bottom - (box.bottom - Number.parseFloat(style.bottom) + width),
+        }
+      })
+      expect(ring.line).toBe('solid 2')
+      expect(ring.above).toBeGreaterThan(0)
+      expect(ring.below).toBeGreaterThan(0)
       const toggle = page.getByRole('switch').first()
       await toggle.uncheck()
       await expect.poll(async () => (await colorsAt(toggle, 'backgroundColor', '::before')).ratio).toBeGreaterThanOrEqual(3)
@@ -283,9 +302,9 @@ test.describe('settings design accessibility', () => {
     })
   }
 
-  for (const { theme, locale } of [
-    { theme: 'light', locale: 'en' },
-    { theme: 'dark', locale: 'ar' },
+  for (const { theme, locale, text, retryName } of [
+    { theme: 'light', locale: 'en', text: 'Settings could not be saved.', retryName: 'Retry' },
+    { theme: 'dark', locale: 'ar', text: 'تعذّر حفظ الإعدادات.', retryName: 'إعادة المحاولة' },
   ]) {
     test(`keeps save errors readable and recovers the chosen setting in ${theme}`, async ({ page, extension }, testInfo) => {
       await extension.storage.set({
@@ -313,13 +332,13 @@ test.describe('settings design accessibility', () => {
       try {
         await toggle.uncheck()
         const notice = page.getByRole('alert')
-        await expect(notice).toContainText('Settings could not be saved.')
+        const message = notice.locator('.ylc-persistence-notice-message')
+        await expect(message).toHaveText(text)
         await expect(notice).toHaveAttribute('data-ylc-theme', theme)
         await expect(notice).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr')
-        const message = notice.locator('.ylc-persistence-notice-message')
-        await expect(message).toHaveAttribute('lang', 'en')
+        await expect(notice).toHaveAttribute('lang', locale)
         expect((await colorsAt(message, 'color')).ratio).toBeGreaterThanOrEqual(4.5)
-        const retry = notice.getByRole('button', { name: 'Retry', exact: true })
+        const retry = notice.getByRole('button', { name: retryName, exact: true })
         expect((await retry.boundingBox())?.height).toBeGreaterThanOrEqual(44)
         await page.keyboard.press('Shift+Tab')
         await expect(retry).toBeFocused()

@@ -101,6 +101,10 @@
       "shorter": "Niższy",
       "taller": "Wyższy",
       "restore": "Przywróć poprzedni układ"
+    },
+    "saveError": {
+      "message": "Nie udało się zapisać ustawień.",
+      "retry": "Spróbuj ponownie"
     }
   },
   "popup": {

@@ -101,6 +101,10 @@
       "shorter": "Snížit",
       "taller": "Zvýšit",
       "restore": "Obnovit předchozí rozložení"
+    },
+    "saveError": {
+      "message": "Nastavení se nepodařilo uložit.",
+      "retry": "Zkusit znovu"
     }
   },
   "popup": {

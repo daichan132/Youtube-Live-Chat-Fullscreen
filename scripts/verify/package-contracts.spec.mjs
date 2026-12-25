@@ -68,7 +68,7 @@ const createFixture = (
     missingFileTarget,
     missingFile,
     popupTarget,
-    popupPath,
+    popupAction,
     duplicateTarget,
     emptyStyleTarget,
     emptyScriptTarget,
@@ -98,6 +98,11 @@ const createFixture = (
     ['chrome-mv3', 'chrome', 3],
     ['firefox-mv2', 'firefox', 2],
   ]) {
+    const action = {
+      default_title: 'YouTube Live Chat Fullscreen',
+      default_popup: 'popup.html',
+      ...(target === popupTarget ? popupAction : {}),
+    }
     const csp = "script-src 'self'; object-src 'none'; frame-ancestors 'self' https://www.youtube.com"
     const manifest = {
       version,
@@ -106,13 +111,12 @@ const createFixture = (
       permissions: ['storage'],
       content_scripts: [{ matches: ['https://www.youtube.com/*'], js: ['content-scripts/content.js'] }],
       background: manifestVersion === 3 ? { service_worker: 'background.js' } : { scripts: ['background.js'] },
-      ...(manifestVersion === 3 ? { action: { default_popup: 'popup.html' } } : { browser_action: { default_popup: 'popup.html' } }),
+      ...(manifestVersion === 3 ? { action } : { browser_action: action }),
       web_accessible_resources:
         manifestVersion === 3 ? [{ resources: ['settings.html'], matches: ['https://www.youtube.com/*'] }] : ['settings.html'],
       content_security_policy: manifestVersion === 3 ? { extension_pages: csp } : csp,
     }
     if (target === contentScriptsTarget) manifest.content_scripts[0].js = contentScriptsJs
-    if (target === popupTarget) (manifest.action ?? manifest.browser_action).default_popup = popupPath
     if (manifestVersion === 2) {
       manifest.browser_specific_settings = { gecko: { data_collection_permissions: { required: ['none'] } } }
     }
@@ -302,9 +306,17 @@ describe('production package checker', () => {
   })
 
   it.each(['chrome-mv3', 'firefox-mv2'])('rejects an unregistered popup in %s', async target => {
-    const { report, exitCode } = await invokeChecker(undefined, { popupTarget: target, popupPath: 'missing.html' })
+    const { report, exitCode } = await invokeChecker(undefined, { popupTarget: target, popupAction: { default_popup: 'missing.html' } })
     expect(exitCode).toBe(1)
     expect(report.results.find(result => result.target === target).failures).toContain('extension action must register popup.html')
+  })
+
+  it.each(['chrome-mv3', 'firefox-mv2'])('rejects a toolbar button that does not name the product in %s', async target => {
+    const { report, exitCode } = await invokeChecker(undefined, { popupTarget: target, popupAction: { default_title: 'Popup' } })
+    expect(exitCode).toBe(1)
+    expect(report.results.find(result => result.target === target).failures).toContain(
+      'extension action must be titled with the product name',
+    )
   })
 
   it('accepts a different consistently pinned Yarn version', async () => {

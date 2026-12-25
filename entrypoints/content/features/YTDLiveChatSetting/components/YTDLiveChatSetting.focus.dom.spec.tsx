@@ -19,7 +19,6 @@ describe('settings initial focus and keyboard navigation', () => {
     expect(settingsTab).not.toHaveFocus()
     expect(presetTab).not.toHaveFocus()
     expect(settingsTab).toHaveAttribute('tabindex', '0')
-    expect(settingsTab).toHaveClass('ylc-theme-focus-ring-soft')
 
     await user.tab()
     expect(settingsTab).toHaveFocus()

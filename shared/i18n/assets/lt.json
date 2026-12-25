@@ -101,6 +101,10 @@
       "shorter": "Žemiau",
       "taller": "Aukščiau",
       "restore": "Atkurti ankstesnį išdėstymą"
+    },
+    "saveError": {
+      "message": "Nepavyko išsaugoti nustatymų.",
+      "retry": "Bandyti dar kartą"
     }
   },
   "popup": {

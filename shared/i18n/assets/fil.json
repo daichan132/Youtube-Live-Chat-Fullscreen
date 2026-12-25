@@ -101,6 +101,10 @@
       "shorter": "Babaan",
       "taller": "Taasan",
       "restore": "Ibalik ang dating ayos"
+    },
+    "saveError": {
+      "message": "Hindi na-save ang mga setting.",
+      "retry": "Subukan muli"
     }
   },
   "popup": {

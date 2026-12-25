@@ -220,7 +220,7 @@ export const YTDLiveChatSetting = ({ open, onOpenChange }: YTDLiveChatSettingPro
                 aria-selected={menuItem === item.key}
                 aria-controls={`ylc-tabpanel-${item.key}`}
                 tabIndex={menuItem === item.key ? 0 : -1}
-                className={cn('ylc-theme-tab min-w-0 ylc-theme-focus-ring-soft', menuItem === item.key && 'ylc-theme-tab-active')}
+                className={cn('ylc-theme-tab min-w-0', menuItem === item.key && 'ylc-theme-tab-active')}
                 onClick={() => selectTab(item.key)}
                 onKeyDown={handleTabKeyDown}
               >

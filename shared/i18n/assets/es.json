@@ -101,6 +101,10 @@
       "shorter": "Más bajo",
       "taller": "Más alto",
       "restore": "Restaurar disposición anterior"
+    },
+    "saveError": {
+      "message": "No se ha podido guardar la configuración.",
+      "retry": "Reintentar"
     }
   },
   "popup": {

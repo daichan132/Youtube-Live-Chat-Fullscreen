@@ -101,6 +101,10 @@
       "shorter": "Punguza urefu",
       "taller": "Ongeza urefu",
       "restore": "Rejesha mpangilio wa awali"
+    },
+    "saveError": {
+      "message": "Mipangilio haikuweza kuhifadhiwa.",
+      "retry": "Jaribu tena"
     }
   },
   "popup": {

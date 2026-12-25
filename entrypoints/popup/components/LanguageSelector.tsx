@@ -5,10 +5,12 @@ import { useLocaleCode, useT } from '@/shared/i18n/react'
 import { useAppRuntime } from '@/shared/runtime/AppProvider'
 import { LocaleLoadError } from '@/shared/runtime/createAppRuntime'
 
-const languageOptions = Object.entries(localeDisplayNames).map(([code, name]) => ({
-  value: code,
-  label: name,
-}))
+// People look for a name, not a code. One fixed collation keeps every name in
+// the same place whichever language the popup is shown in.
+const { compare } = new Intl.Collator('en')
+const languageOptions = Object.entries(localeDisplayNames)
+  .map(([value, label]) => ({ value, label }))
+  .sort((a, b) => compare(a.label, b.label))
 
 export const LanguageSelector = () => {
   const t = useT()

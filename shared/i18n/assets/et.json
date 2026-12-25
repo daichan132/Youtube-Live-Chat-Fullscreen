@@ -101,6 +101,10 @@
       "shorter": "Madalamaks",
       "taller": "Kõrgemaks",
       "restore": "Taasta eelmine paigutus"
+    },
+    "saveError": {
+      "message": "Seadeid ei õnnestunud salvestada.",
+      "retry": "Proovi uuesti"
     }
   },
   "popup": {

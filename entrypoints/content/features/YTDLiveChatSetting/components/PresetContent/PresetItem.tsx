@@ -66,12 +66,12 @@ export const PresetItem = ({ id, reorder, focusName = false, onNameFocused, poin
   const isCurrent = profile !== undefined && areChatProfilesEqual(profile, currentProfile)
   useLayoutEffect(() => {
     const input = nameInputRef.current
-    if (!focusName || !input || isBuiltIn) return
+    if (!focusName || !input) return
     input.focus({ preventScroll: true })
     input.select()
     input.scrollIntoView?.({ block: 'nearest' })
     onNameFocused?.()
-  }, [focusName, isBuiltIn, onNameFocused])
+  }, [focusName, onNameFocused])
   const isDragging = reorder.activeId === id
 
   useEffect(() => {
@@ -79,10 +79,6 @@ export const PresetItem = ({ id, reorder, focusName = false, onNameFocused, poin
     nameDraftRef.current = displayTitle
     setNameDraft(displayTitle)
   }, [displayTitle])
-
-  const commitName = useCallback(() => {
-    if (!isBuiltIn) updatePresetName({ id, name: nameDraftRef.current })
-  }, [id, isBuiltIn, updatePresetName])
 
   const deleteAndRestoreFocus = useCallback(() => {
     const item = itemRef.current
@@ -120,47 +116,52 @@ export const PresetItem = ({ id, reorder, focusName = false, onNameFocused, poin
       </button>
       <div className='ylc-preset-identity'>
         {profile ? <PresetSample profile={profile} /> : null}
-        <input
-          ref={nameInputRef}
-          type='text'
-          value={isBuiltIn ? displayTitle : nameDraft}
-          onFocus={() => {
-            editingNameRef.current = true
-            nameAtFocusRef.current = displayTitle
-          }}
-          onChange={event => {
-            nameDraftRef.current = event.target.value
-            setNameDraft(event.target.value)
-          }}
-          onBlur={() => {
-            editingNameRef.current = false
-            if (nameDraftRef.current === nameAtFocusRef.current) {
-              // Merely focusing the field must not overwrite an external rename.
-              nameDraftRef.current = displayTitle
-              setNameDraft(displayTitle)
-            } else {
-              commitName()
-            }
-          }}
-          onKeyDown={event => {
-            if (event.nativeEvent.isComposing || isBuiltIn) return
-            if (event.key === 'Enter') {
-              event.preventDefault()
-              event.currentTarget.blur()
-            } else if (event.key === 'Escape') {
-              event.preventDefault()
-              event.stopPropagation()
-              nameDraftRef.current = displayTitle
-              setNameDraft(displayTitle)
-              event.currentTarget.blur()
-            }
-          }}
-          maxLength={MAX_PRESET_NAME_LENGTH}
-          readOnly={isBuiltIn}
-          aria-label={t('content.aria.presetName')}
-          title={displayTitle || t('content.preset.addItemTitle')}
-          className='ylc-preset-name'
-        />
+        {isBuiltIn ? (
+          <span title={displayTitle} className='ylc-preset-name'>
+            {displayTitle}
+          </span>
+        ) : (
+          <input
+            ref={nameInputRef}
+            type='text'
+            value={nameDraft}
+            onFocus={() => {
+              editingNameRef.current = true
+              nameAtFocusRef.current = displayTitle
+            }}
+            onChange={event => {
+              nameDraftRef.current = event.target.value
+              setNameDraft(event.target.value)
+            }}
+            onBlur={() => {
+              editingNameRef.current = false
+              if (nameDraftRef.current === nameAtFocusRef.current) {
+                // Merely focusing the field must not overwrite an external rename.
+                nameDraftRef.current = displayTitle
+                setNameDraft(displayTitle)
+              } else {
+                updatePresetName({ id, name: nameDraftRef.current })
+              }
+            }}
+            onKeyDown={event => {
+              if (event.nativeEvent.isComposing) return
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                event.currentTarget.blur()
+              } else if (event.key === 'Escape') {
+                event.preventDefault()
+                event.stopPropagation()
+                nameDraftRef.current = displayTitle
+                setNameDraft(displayTitle)
+                event.currentTarget.blur()
+              }
+            }}
+            maxLength={MAX_PRESET_NAME_LENGTH}
+            aria-label={t('content.aria.presetName')}
+            title={displayTitle || t('content.preset.addItemTitle')}
+            className='ylc-preset-name'
+          />
+        )}
       </div>
       <div data-ylc-preset-actions className='ylc-preset-actions'>
         <button

@@ -84,7 +84,7 @@ describe('preset name editing inside the settings modal', () => {
     expect(onRequestClose).not.toHaveBeenCalled()
   })
 
-  it('lets Escape close the modal from a read-only built-in preset name', () => {
+  it('lets Escape close the modal from a built-in preset, which has no name field to keep it', () => {
     const store = createStore()
     store.set(chatSettingsStateAtom, DEFAULT_CHAT_SETTINGS)
     const onRequestClose = vi.fn()
@@ -94,7 +94,8 @@ describe('preset name editing inside the settings modal', () => {
       </Modal>,
       store,
     )
-    fireEvent.keyDown(view.getByRole('textbox'), { key: 'Escape' })
+    expect(view.queryByRole('textbox')).not.toBeInTheDocument()
+    fireEvent.keyDown(view.getByRole('button', { name: 'content.aria.applyPreset' }), { key: 'Escape' })
     expect(onRequestClose).toHaveBeenCalledOnce()
   })
 })

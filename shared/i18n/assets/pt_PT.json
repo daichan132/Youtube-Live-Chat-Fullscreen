@@ -101,6 +101,10 @@
       "shorter": "Mais baixo",
       "taller": "Mais alto",
       "restore": "Restaurar disposição anterior"
+    },
+    "saveError": {
+      "message": "Não foi possível guardar as definições.",
+      "retry": "Tentar novamente"
     }
   },
   "popup": {

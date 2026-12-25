@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PersistenceNotice } from '@/shared/components/PersistenceNotice'
+import { localeCodes } from '@/shared/i18n/generated/localeMetadata'
 import type { LocaleCode, LocaleMessages } from '@/shared/i18n/generated/translationTypes'
 import { AppProvider } from '@/shared/runtime/AppProvider'
 import { createAppRuntime } from '@/shared/runtime/createAppRuntime'
@@ -51,6 +52,14 @@ describe('LanguageSelector', () => {
     expect(screen.getByRole('combobox')).toHaveValue('pt_BR')
   })
 
+  it('lists languages by the names people look for', async () => {
+    await setup()
+    const names = screen.getAllByRole('option').map(option => option.textContent)
+    expect(names).toHaveLength(localeCodes.length)
+    expect(names.filter(name => /^[A-ZČ]/.test(name))).toEqual(names.slice(0, names.indexOf('Türkçe') + 1))
+    expect(names.slice(0, 6)).toEqual(['Bahasa Indonesia', 'Bahasa Malaysia', 'Català', 'Čeština', 'Dansk', 'Deutsch'])
+  })
+
   it('keeps an unsaved language selected and lets Retry save it without another selection', async () => {
     await chrome.storage.local.set({
       [LOCALE_STORAGE_KEY]: { schemaVersion: 1, writerId: 'previous-page', value: 'en' },
@@ -58,12 +67,12 @@ describe('LanguageSelector', () => {
     const { repository } = await setup()
     const write = vi.spyOn(chrome.storage.local, 'set').mockRejectedValue(new Error('storage offline'))
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'pt_BR' } })
-    expect(await screen.findByRole('alert')).toHaveTextContent('Settings could not be saved.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('content.saveError.message')
     expect(screen.getByRole('combobox')).toHaveValue('pt_BR')
     expect((await chrome.storage.local.get(LOCALE_STORAGE_KEY))[LOCALE_STORAGE_KEY]).toMatchObject({ value: 'en' })
 
     write.mockRestore()
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    fireEvent.click(screen.getByRole('button', { name: 'content.saveError.retry' }))
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
     await act(() => repository.flush())
     expect(screen.getByRole('combobox')).toHaveValue('pt_BR')

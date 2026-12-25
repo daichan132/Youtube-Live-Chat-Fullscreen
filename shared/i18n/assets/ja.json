@@ -101,6 +101,10 @@
       "shorter": "高さを減らす",
       "taller": "高さを増やす",
       "restore": "調整前に戻す"
+    },
+    "saveError": {
+      "message": "設定を保存できませんでした。",
+      "retry": "再試行"
     }
   },
   "popup": {
@@ -121,11 +125,11 @@
     "importClose": "閉じる",
     "importReading": "読み込み中…",
     "importApplying": "適用中…",
-    "importDone": "取り込みが完了しました。",
-    "importBeforeWrite": "先に行った設定を保存できません。保存を再試行してから取り込んでください。",
+    "importDone": "読み込みが完了しました。",
+    "importBeforeWrite": "先に行った設定を保存できません。保存を再試行してから読み込んでください。",
     "importWrite": "バックアップの保存を完了できませんでした。現在の設定を確認してください。",
     "importReadback": "書き込みは成功しましたが、現在値を確認できませんでした。設定を開き直して確認してください。",
-    "importFollowingWrite": "取り込み後の別の設定変更を保存できませんでした。保存を再試行してください。",
+    "importFollowingWrite": "読み込み後の別の設定変更を保存できませんでした。保存を再試行してください。",
     "recovery": {
       "check": "状態を確認",
       "retry": "チャット表示を再試行",

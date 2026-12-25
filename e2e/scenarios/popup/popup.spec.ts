@@ -6,6 +6,7 @@ import { openDeterministicOverlay } from '@e2e/support/deterministicSurfaces'
 import { YouTubeScenario, type YouTubeScenarioState } from '@e2e/support/youtubeScenario'
 import { importSettingsViaPopup, readStorageEntry } from '@e2e/utils/popupHelpers'
 import { patchOverlayStore } from '@e2e/utils/storageHelper'
+import { localeCodes } from '../../../shared/i18n/generated/localeMetadata'
 import { DEFAULT_CHAT_SETTINGS } from '../../../shared/settings/migrateSettings'
 import type { ChatGeometryV2, ChatProfile, ChatSettings, PresetEntry } from '../../../shared/settings/model'
 import { SETTINGS_EXPORT_VERSION } from '../../../shared/settings/persistConfig'
@@ -113,6 +114,104 @@ test.describe('popup', { tag: '@popup' }, () => {
       if (originalViewport) await page.setViewportSize(originalViewport)
     })
   }
+
+  test('popup labels keep every word whole in every language', async ({ page, extension }, testInfo) => {
+    test.setTimeout(90000)
+    const originalViewport = page.viewportSize()
+    await page.setViewportSize({ width: 450, height: 650 })
+    await page.goto(extension.url('popup.html'))
+    const problems: Record<string, unknown> = {}
+    for (const locale of localeCodes) {
+      const lang = locale.replaceAll('_', '-')
+      await extension.storage.set({ [LOCALE_STORAGE_KEY]: { schemaVersion: 1, writerId: `popup-words-${locale}`, value: locale } })
+      await expect(page.locator('html')).toHaveAttribute('lang', lang)
+      const found = await page.locator('.ylc-popup').evaluate((popup, lang) => {
+        const right = popup.getBoundingClientRect().right
+        const left = popup.getBoundingClientRect().left
+        const texts = [...popup.querySelectorAll('p, span')].flatMap(element =>
+          [...element.childNodes].filter((node): node is Text => node instanceof Text && node.data.trim() !== ''),
+        )
+        const broken: string[] = []
+        for (const text of texts) {
+          for (const { index, segment, isWordLike } of new Intl.Segmenter(lang, { granularity: 'word' }).segment(text.data)) {
+            // Fonts for other scripts vary too much in width between systems to compare.
+            if (!isWordLike || !/^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{M}]+$/u.test(segment)) continue
+            const range = document.createRange()
+            range.setStart(text, index)
+            range.setEnd(text, index + segment.length)
+            const lines = new Set([...range.getClientRects()].filter(({ width }) => width > 0).map(({ top }) => Math.round(top)))
+            if (lines.size > 1) broken.push(segment)
+          }
+        }
+        const outside = [...popup.querySelectorAll('a, button, select, label, p, span')]
+          .filter(element => {
+            const box = element.getBoundingClientRect()
+            return box.width > 0 && (box.left < left - 1 || box.right > right + 1)
+          })
+          .map(element => element.textContent)
+        return broken.length || outside.length ? { broken, outside } : null
+      }, lang)
+      if (found) problems[locale] = found
+      if (locale === 'bg') await testInfo.attach('popup-longest-theme-name', { body: await page.screenshot(), contentType: 'image/png' })
+    }
+    expect(problems).toEqual({})
+
+    // Lines in these languages may otherwise end inside a word.
+    for (const { locale, wordBreak } of [
+      { locale: 'ko', wordBreak: 'keep-all' },
+      { locale: 'ja', wordBreak: 'auto-phrase' },
+    ]) {
+      await extension.storage.set({ [LOCALE_STORAGE_KEY]: { schemaVersion: 1, writerId: `popup-breaks-${locale}`, value: locale } })
+      await expect(page.locator('html')).toHaveAttribute('lang', locale)
+      await expect(page.locator('.ylc-support-message')).toHaveCSS('word-break', wordBreak)
+    }
+    if (originalViewport) await page.setViewportSize(originalViewport)
+  })
+
+  test('controls and dialogs use the interface typeface', async ({ page, extension }) => {
+    const typeface = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate(element => getComputedStyle(element).fontFamily)
+    await page.goto(extension.url('popup.html'))
+    const text = await typeface('.ylc-row-title')
+    expect(text).toContain('Roboto')
+    for (const control of ['.ylc-popup-action', '.ylc-theme-select', '.ylc-support-action']) expect(await typeface(control)).toBe(text)
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'typeface.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          version: SETTINGS_EXPORT_VERSION,
+          globalSetting: { ytdLiveChat: true, themeMode: 'light' },
+          chatSettings: DEFAULT_CHAT_SETTINGS,
+        }),
+      ),
+    })
+    await expect(page.getByRole('dialog')).toBeVisible()
+    for (const part of ['h2', 'p', 'button']) expect(await typeface(`[role="dialog"] ${part}`)).toBe(text)
+
+    await page.goto(extension.url('settings.html'))
+    await page.getByRole('tab', { name: 'Presets', exact: true }).click()
+    for (const control of ['[role="tab"]', '.ylc-preset-name', '.ylc-preset-apply', '[data-ylc-add-preset]']) {
+      expect(await typeface(control)).toBe(text)
+    }
+    await page
+      .getByRole('button', { name: /^Delete / })
+      .first()
+      .click()
+    const confirmation = page.getByRole('dialog', { name: 'Delete', exact: true })
+    await expect(confirmation).toBeVisible()
+    for (const part of ['h3', 'p', 'button']) {
+      expect(
+        await confirmation
+          .locator(part)
+          .first()
+          .evaluate(element => getComputedStyle(element).fontFamily),
+      ).toBe(text)
+    }
+  })
 
   test('popup theme choices support native keyboard selection and keep the saved theme after reopening', async ({ page, extension }) => {
     await page.goto(extension.url('popup.html'))
@@ -382,15 +481,19 @@ test.describe('popup', { tag: '@popup' }, () => {
     await page.getByRole('tab', { name: 'Presets', exact: true }).click()
     await page.getByRole('button', { name: 'Save Current Settings', exact: true }).click()
 
+    // The built-in preset keeps its own name, so only the two saved ones have a field.
     const presetNames = page.getByRole('textbox', { name: 'Preset name', exact: true })
-    await expect(presetNames).toHaveCount(3)
-    const savedName = presetNames.nth(2)
+    await expect(presetNames).toHaveCount(2)
+    const savedName = presetNames.last()
     await expect(savedName).toHaveValue('Untitled')
     await savedName.fill('Reading layout')
     await savedName.press('Tab')
 
     const reorderSaved = page.getByRole('button', { name: 'Reorder Reading layout', exact: true })
-    const displayedPresetNames = () => presetNames.evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value))
+    const displayedPresetNames = () =>
+      page
+        .locator('.ylc-preset-name')
+        .evaluateAll(names => names.map(name => (name instanceof HTMLInputElement ? name.value : name.textContent)))
     // Read in this extension page so checking storage never blurs a held gesture.
     const storedPresetNames = async () =>
       (await readStorageEntry<AppearanceValue>(page, APPEARANCE_STORAGE_KEY))?.value.presets.map(preset =>

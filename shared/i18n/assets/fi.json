@@ -101,6 +101,10 @@
       "shorter": "Madalla",
       "taller": "Korota",
       "restore": "Palauta aiempi asettelu"
+    },
+    "saveError": {
+      "message": "Asetusten tallennus epäonnistui.",
+      "retry": "Yritä uudelleen"
     }
   },
   "popup": {
