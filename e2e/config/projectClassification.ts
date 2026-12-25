@@ -1,13 +1,11 @@
 export const FIXTURE_PROJECT_NAME = 'fixture'
 export const CANARY_PROJECT_NAME = 'canary'
-export const VISUAL_PROJECT_NAME = 'visual'
 export const ACCESSIBILITY_PROJECT_NAME = 'accessibility'
 export const STORE_ASSETS_PROJECT_NAME = 'store-assets'
 export const PRODUCTION_CHROME_PROJECT_NAME = 'production-chrome'
 
 export const DETERMINISTIC_PROJECT_NAMES = [
   FIXTURE_PROJECT_NAME,
-  VISUAL_PROJECT_NAME,
   ACCESSIBILITY_PROJECT_NAME,
   PRODUCTION_CHROME_PROJECT_NAME,
 ] as const
@@ -21,6 +19,7 @@ export const DETERMINISTIC_PROJECT_NAMES = [
 export const FIXTURE_SPECS = [
   'archive/borrowRestore.fixture.spec.ts',
   'archive/replayUnavailable.fixture.spec.ts',
+  'live/backgroundBlur.fixture.spec.ts',
   'live/channelLiveEntry.fixture.spec.ts',
   'live/chatOnlySpacing.fixture.spec.ts',
   'live/placementDesign.fixture.spec.ts',

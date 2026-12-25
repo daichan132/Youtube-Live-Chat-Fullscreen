@@ -11,7 +11,7 @@ Chrome Web Store と Firefox Add-ons に新しいバージョンを提出する�
 
 ## 1. main とバージョンを確認する
 
-公開したい変更を main にまとめ、対象コミットの PR CI（`quality`、`package`、`browser-contracts`）を確認する。CI の `workflow_dispatch` では visual と production package startup smoke も実行できる。候補作成は、同じ種類の決定的な検証を `yarn verify:release:ci` で改めて実行する。実 YouTube の可用性は候補作成の成否から分離する。
+公開したい変更を main にまとめ、対象コミットの CI（`quality`、`browser`）を確認する。候補作成は、同じ種類の決定的な検証に本番 Chrome ZIP の起動確認を加えた `yarn verify:release:ci` を実行する。実 YouTube の可用性は候補作成の成否から分離する。
 
 `package.json` の `version` が WXT の manifest と成果物名の情報源。新しいリリースではバージョンを上げ、既存タグと公開済み release に衝突しないことを先に確認する。
 
@@ -40,7 +40,7 @@ Actions → **Release candidate** → Run workflow で Branch に **main** を�
 1. `yarn verify`：locale・掲載文・書式・型・coverage・contracts
 2. `yarn test:package`：Chrome / Firefox ZIP と package 契約
 3. `yarn verify:firefox-source`：ソース ZIP からの Firefox 再構築と一致確認
-4. testing build と決定的な fixture・visual・accessibility
+4. testing build と決定的な fixture・accessibility
 5. `yarn e2e:production:chrome`：本番 Chrome ZIP を展開し、test bridge なしで起動
 
 実 YouTube canary は候補 CI の必須ゲートに含めない。GitHub の IP に対する bot 判定で、製品の不具合と無関係に候補を作れなくなるため。ZIP の確認や決定的なテストを省略する変更ではない。

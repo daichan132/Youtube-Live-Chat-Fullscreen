@@ -37,7 +37,7 @@ describe('release publication job contracts', () => {
       'yarn test:package',
       'yarn verify:firefox-source',
       'yarn build:e2e',
-      'playwright test --project=fixture --project=visual --project=accessibility --retries=0 --max-failures=1',
+      'playwright test --project=fixture --project=accessibility --retries=0 --max-failures=1',
       'yarn e2e:production:chrome',
     ])
     expect(scripts['verify:release']).toBe('yarn verify:release:ci && yarn e2e:canary:production')

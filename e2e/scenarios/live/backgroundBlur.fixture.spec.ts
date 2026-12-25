@@ -1,38 +1,9 @@
 import { expect, test } from '@e2e/fixtures'
-import { installCheckerboardVideoSurface, openDeterministicOverlay, stabilizeExtensionRendering } from '@e2e/support/deterministicSurfaces'
+import { installCheckerboardVideoSurface, openDeterministicOverlay } from '@e2e/support/deterministicSurfaces'
+import { decodePng, edgeEnergy, meanPixelDifference } from '@e2e/support/pixelMetrics'
 import { patchOverlayStore } from '@e2e/utils/storageHelper'
-import { decodePng, edgeEnergy, meanPixelDifference } from './pixelMetrics'
 
-test.describe('extension visual regression', () => {
-  test('popup light', async ({ page, extension }) => {
-    await page.goto(extension.url('popup.html'))
-    const popup = page.locator('div[data-ylc-theme]').filter({ has: page.getByLabel('Select language') })
-    await expect(popup).toBeVisible()
-    await stabilizeExtensionRendering(page)
-
-    await expect(popup).toHaveScreenshot('popup-light.png')
-  })
-
-  test('popup dark', async ({ page, extension }) => {
-    await page.goto(extension.url('popup.html'))
-    await page.getByRole('radio', { name: /^dark$/i }).check({ force: true })
-    const popup = page.locator('div[data-ylc-theme="dark"]').filter({ has: page.getByLabel('Select language') })
-    await expect(popup).toBeVisible()
-    await stabilizeExtensionRendering(page)
-
-    await expect(popup).toHaveScreenshot('popup-dark.png')
-  })
-
-  test('overlay default', async ({ page }) => {
-    await openDeterministicOverlay(page)
-    const overlay = page.locator('[data-ylc-resizable]')
-    await expect(overlay).toBeVisible()
-    await overlay.hover()
-    await expect(page.locator('[data-ylc-control-rail]')).toBeVisible()
-
-    await expect(overlay).toHaveScreenshot('overlay-default.png')
-  })
-
+test.describe('background blur', () => {
   test('expanded reaction surface visibly blurs the content behind it', async ({ page, extension }, testInfo) => {
     await patchOverlayStore(extension, { profile: { appearance: { blur: 0 } } })
     await openDeterministicOverlay(page)

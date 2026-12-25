@@ -5,8 +5,8 @@ repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 project=${1:-fixture}
 if (($# > 0)); then shift; fi
 case "$project" in
-  fixture|accessibility|visual|production-chrome) ;;
-  *) echo "Usage: $0 [fixture|accessibility|visual|production-chrome] [Playwright options...]" >&2; exit 2 ;;
+  fixture|accessibility|production-chrome) ;;
+  *) echo "Usage: $0 [fixture|accessibility|production-chrome] [Playwright options...]" >&2; exit 2 ;;
 esac
 
 playwright_version=$(cd "$repo_root" && node -p "require('./package.json').devDependencies['@playwright/test']")

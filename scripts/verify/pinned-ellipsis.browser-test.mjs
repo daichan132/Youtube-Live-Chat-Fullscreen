@@ -4,7 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
 import { build } from 'vite'
-import { decodePng } from '../../e2e/visual/pixelMetrics.ts'
+import { decodePng } from '../../e2e/support/pixelMetrics.ts'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const styleDirectory = path.join(root, 'entrypoints/content/features/YTDLiveChatIframe/styles')

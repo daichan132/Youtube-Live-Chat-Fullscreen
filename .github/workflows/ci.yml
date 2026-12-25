@@ -7,10 +7,9 @@ on:
   pull_request:
     branches:
       - main
-  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -31,53 +30,14 @@ jobs:
         run: yarn install --immutable
       - name: Verify source and tests
         run: yarn verify
-
-  package:
-    needs: quality
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: mise.toml
-          check-latest: true
-          cache: "yarn"
-      - name: Install dependencies
-        run: yarn install --immutable
       - name: Package and verify production extensions
-        run: |
-          yarn zip
-          yarn zip:firefox
-          yarn verify:package-contracts
-      # Keep this before build:e2e: a later WXT mode build may refresh .output
-      # before the production artifact has been captured.
-      - name: Upload production Chrome ZIP for startup smoke
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: production-chrome-${{ github.sha }}
-          path: .output/youtube-live-chat-fullscreen-*-chrome.zip
-          include-hidden-files: true
-          if-no-files-found: error
-      - name: Build testing extension
-        run: yarn build:e2e
-      - name: Upload testing extension
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: testing-extension-${{ github.sha }}
-          path: .output/chrome-mv3-testing
-          include-hidden-files: true
-          if-no-files-found: error
+        run: yarn test:package
 
-  browser-shards:
-    needs: package
+  browser:
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2]
-    # Visual baselines are generated for Playwright 1.64.1 Chromium on this
-    # fixed GitHub-hosted image. Avoid ubuntu-latest image drift.
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -89,64 +49,19 @@ jobs:
           cache: "yarn"
       - name: Install dependencies
         run: yarn install --immutable
-      - name: Download testing extension
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: testing-extension-${{ github.sha }}
-          path: .output/chrome-mv3-testing
       - name: Install Playwright Chromium
         run: yarn playwright install --with-deps chromium
-      - name: Run deterministic fixture contracts
-        run: xvfb-run --auto-servernum yarn playwright test --project=fixture --shard=${{ matrix.shard }}/2 --retries=0
-      - name: Run accessibility contracts
-        if: matrix.shard == 1
-        run: xvfb-run --auto-servernum yarn playwright test --project=accessibility --retries=0
-      - name: Run visual contracts
-        if: github.event_name == 'workflow_dispatch' && matrix.shard == 1
-        # Collect every mismatch image while retaining a failing exit status.
-        run: xvfb-run --auto-servernum yarn playwright test --project=visual --retries=0
+      - name: Build testing extension
+        run: yarn build:e2e
+      - name: Run browser tests
+        run: xvfb-run --auto-servernum yarn playwright test --project=fixture --project=accessibility --shard=${{ matrix.shard }}/2 --retries=0
       - name: Upload browser diagnostics
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: browser-contracts-${{ github.sha }}-${{ matrix.shard }}
+          name: browser-${{ matrix.shard }}
           path: |
             playwright-report
             test-results
           if-no-files-found: ignore
           retention-days: 14
-
-  # Keep the existing check name and fail if any shard fails, is cancelled, or is skipped.
-  browser-contracts:
-    if: always()
-    needs: browser-shards
-    runs-on: ubuntu-26.04
-    steps:
-      - name: Require all browser shards
-        env:
-          SHARD_RESULT: ${{ needs['browser-shards'].result }}
-        run: test "$SHARD_RESULT" = success
-
-  production-package-smoke:
-    if: github.event_name == 'workflow_dispatch'
-    needs: package
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: mise.toml
-          check-latest: true
-          cache: "yarn"
-      - name: Install dependencies
-        run: yarn install --immutable
-      - name: Download exact production Chrome ZIP
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: production-chrome-${{ github.sha }}
-          path: .output
-      - name: Install Playwright Chromium
-        run: yarn playwright install --with-deps chromium
-      - name: Boot exact production Chrome ZIP
-        run: xvfb-run --auto-servernum yarn e2e:production:chrome

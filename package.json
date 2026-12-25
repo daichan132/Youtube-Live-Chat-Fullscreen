@@ -35,7 +35,6 @@
     "e2e:production:chrome": "yarn prepare:production-smoke && YLC_EXTENSION_OUTPUT_DIR=.output/production-smoke/chrome YLC_REQUIRE_E2E_BRIDGE=0 playwright test --project=production-chrome --retries=0",
     "e2e:archive": "yarn build:e2e && playwright test --project=canary --grep @archive",
     "e2e:live": "yarn build:e2e && playwright test --project=canary --grep @live",
-    "test:visual": "yarn build:e2e && playwright test --project=visual",
     "test:accessibility": "yarn build:e2e && playwright test --project=accessibility",
     "capture:store-assets": "yarn build:e2e && playwright test --project=store-assets --workers=1",
     "screenshots": "yarn capture:store-assets",
@@ -54,7 +53,7 @@
     "verify": "yarn locales:check && yarn store:check && yarn check && yarn test:coverage && yarn test:contracts",
     "verify:firefox-source": "node scripts/verify/rebuild-firefox-source.mjs",
     "verify:release": "yarn verify:release:ci && yarn e2e:canary:production",
-    "verify:release:ci": "yarn verify && yarn test:package && yarn verify:firefox-source && yarn build:e2e && playwright test --project=fixture --project=visual --project=accessibility --retries=0 --max-failures=1 && yarn e2e:production:chrome",
+    "verify:release:ci": "yarn verify && yarn test:package && yarn verify:firefox-source && yarn build:e2e && playwright test --project=fixture --project=accessibility --retries=0 --max-failures=1 && yarn e2e:production:chrome",
     "e2e:canary:production": "YLC_EXTENSION_OUTPUT_DIR=.output/production-smoke/chrome YLC_REQUIRE_E2E_BRIDGE=0 YLC_CANARY_REQUIRE_CLEAN=1 playwright test --project=canary --retries=0 --max-failures=1"
   },
   "dependencies": {

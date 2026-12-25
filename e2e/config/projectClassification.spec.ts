@@ -86,7 +86,7 @@ describe('Playwright project classification', () => {
   }, 20_000)
 
   it('blocks external network for deterministic projects but allows the YouTube canary', () => {
-    for (const project of ['fixture', 'visual', 'accessibility', 'production-chrome']) {
+    for (const project of ['fixture', 'accessibility', 'production-chrome']) {
       expect(isDeterministicProject(project), project).toBe(true)
     }
     expect(isDeterministicProject('canary')).toBe(false)

@@ -67,7 +67,6 @@ CI and release workflows ask `actions/setup-node` for the latest release in the 
 Every testing-mode browser command builds `.output/chrome-mv3-testing` first.
 
 - `yarn e2e` / `yarn e2e:fixture`: synthetic YouTube and popup fixtures; external network is not required.
-- `yarn test:visual`: deterministic visual regression.
 - `yarn test:accessibility`: deterministic axe checks.
 - `yarn e2e:production:chrome`: extract and boot the exact production Chrome ZIP without a testing bridge.
 - `yarn e2e:canary`: real YouTube compatibility checks.
@@ -76,11 +75,11 @@ Every testing-mode browser command builds `.output/chrome-mv3-testing` first.
 
 Install the Playwright browser explicitly with `yarn playwright install --with-deps chromium`.
 
-To run the same Linux browser stack locally with Docker, use `bash scripts/verify/browser-docker.sh fixture`. The script uses the exact Playwright image version from `package.json`, verifies the Node major from `mise.toml`, copies the current checkout into an isolated container, installs the locked dependencies, and builds the testing extension. Pass Playwright options after the project, for example `bash scripts/verify/browser-docker.sh fixture --shard=1/2`. `accessibility`, `visual` and `production-chrome` are also supported. Reports and test results go to `.cache/browser-docker/`; set `YLC_DOCKER_RESULTS_DIR` to use a separate directory for each concurrent invocation. Dependencies are cached in the Docker volume `ylc-browser-yarn-cache`, which can be removed with `docker volume rm ylc-browser-yarn-cache` when no run is using it. This command needs Docker and network access for uncached dependencies; it does not alter the host's `node_modules` or build output.
+To run the same Linux browser stack locally with Docker, use `bash scripts/verify/browser-docker.sh fixture`. The script uses the exact Playwright image version from `package.json`, verifies the Node major from `mise.toml`, copies the current checkout into an isolated container, installs the locked dependencies, and builds the testing extension. Pass Playwright options after the project, for example `bash scripts/verify/browser-docker.sh fixture --shard=1/2`. `accessibility` and `production-chrome` are also supported. Reports and test results go to `.cache/browser-docker/`; set `YLC_DOCKER_RESULTS_DIR` to use a separate directory for each concurrent invocation. Dependencies are cached in the Docker volume `ylc-browser-yarn-cache`, which can be removed with `docker volume rm ylc-browser-yarn-cache` when no run is using it. This command needs Docker and network access for uncached dependencies; it does not alter the host's `node_modules` or build output.
 
 The `production-chrome` option builds the production ZIP, installs `unzip` in the disposable container if needed, and tests the extracted ZIP without the testing bridge. It also needs access to the container image's Ubuntu package repository.
 
-The Docker host architecture and fonts may differ from the pinned GitHub runner. A local visual mismatch is diagnostic evidence, not permission to replace Linux baselines from a different environment.
+The Docker host architecture and fonts may differ from the GitHub runner.
 
 ## Where a Vitest test belongs
 
@@ -159,14 +158,12 @@ Verification helpers transfer a newly created background tab to the caller only 
 
 ## CI ownership
 
-- `quality` runs `yarn verify`.
-- `package`, after quality, builds Chrome and Firefox production ZIPs and verifies package contracts.
-- `package` also builds and uploads the testing extension consumed by the next job. The production Chrome ZIP artifact is uploaded only for `workflow_dispatch`, where the packaged startup smoke consumes it.
-- `browser-shards` runs the complete fixture project in two isolated runners on pull requests and pushes to `main`; shard 1 also runs accessibility. Manual runs add the visual project against the same testing artifact. The `browser-contracts` check succeeds only when both shards succeed, and each shard uploads separately named diagnostics.
-- `production-package-smoke` is manual and boots the exact production Chrome ZIP.
+Pull requests and pushes to `main` run the same two jobs side by side. Neither waits for the other or passes files to it.
 
-The testing build is therefore always consumed, while visual regression and exact-artifact startup remain explicit manual gates.
-Direct pushes to `main` run the same quality, package and browser gates as pull requests. A merged pull request therefore runs these gates both before and after the merge. CI concurrency groups include the event type, so a push cannot cancel a manual visual or production smoke run. Release-candidate and store-publication workflows remain manual.
+- `quality` runs `yarn verify`, then `yarn test:package` for the production Chrome and Firefox packages.
+- `browser` builds the testing extension and runs the fixture and accessibility projects, split over two runners. A failed runner uploads its report and traces.
+
+Starting the exact production Chrome ZIP belongs to the release candidate, which runs `yarn verify:release:ci`. Release-candidate and store-publication workflows remain manual.
 
 If GitHub shows a job as running after every step, including `Complete job`, has succeeded, inspect the job record as well as the step results: `gh api repos/{owner}/{repo}/actions/jobs/JOB_ID --jq '{status, conclusion, started_at, completed_at, steps}'`. Keep the run and job IDs, timestamps and runner identity for diagnosis; successful steps are not a completed successful job. Similar GitHub-hosted runner status inconsistencies have been [reported upstream](https://github.com/orgs/community/discussions/209225). A new run provides separate evidence and does not change the unresolved result of the old run.
 
@@ -190,8 +187,8 @@ The reporter records executed, skipped, failed, and compatibility fingerprint da
 
 The manually triggered [standalone canary](../../.github/workflows/canary.yml) and local strict canary retain non-success results for skipped or unavailable sources. The standalone workflow uses a production ZIP without the test bridge and zero retries. External YouTube availability does not block candidate packaging. Publication instead requires an explicit Chrome/Firefox review attestation, an HTTPS QA record link, and a reviewed artifact ID matching the validated candidate attempt. The link contents are not automatically verified; this is a maintainer attestation, not proof that browser QA happened. Human real-browser evidence remains part of release operation; see the [maintainer runbook](../maintainers/release-runbook.md).
 
-## Visual baselines
+## Checking appearance
 
-Visual baselines are evaluated on the pinned Ubuntu runner with Playwright Chromium. Do not regenerate Linux baselines from macOS. Compositor-sensitive effects such as blur also use behavioral/pixel metrics rather than relying only on a screenshot match.
+No test compares the interface with stored pictures. They had to be retaken on Linux after every intended design change, while layout, contrast and behavior already have their own assertions. Look at a visible change yourself and put before/after pictures in the pull request.
 
-The blur visual contract compares background edge energy and unchanged pixels outside the overlay. Foreground text must retain its bounds and edge contrast within 5%; identical glyph RGB values are not required because backdrop compositing changes Linux text antialiasing. Both screenshots are attached for inspection. An absent or blurred readability probe must fail.
+Effects that styles alone cannot prove are measured within one run, so they need no stored picture. The [blur fixture](../../e2e/scenarios/live/backgroundBlur.fixture.spec.ts) compares background edge energy with blur off and on, and requires unchanged pixels outside the overlay. Foreground text must retain its bounds and edge contrast within 5%; identical glyph RGB values are not required because backdrop compositing changes Linux text antialiasing. Both screenshots are attached for inspection. An absent or blurred readability probe must fail.

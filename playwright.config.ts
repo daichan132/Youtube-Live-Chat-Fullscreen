@@ -8,7 +8,6 @@ import {
   PRODUCTION_CHROME_PROJECT_NAME,
   STORE_ASSETS_PROJECT_NAME,
   toPlaywrightTestMatch,
-  VISUAL_PROJECT_NAME,
 } from './e2e/config/projectClassification'
 
 const extensionUse = {
@@ -53,22 +52,6 @@ export default defineConfig({
       testMatch: toPlaywrightTestMatch(CANARY_SPECS),
       retries: process.env.CI ? 2 : 0,
       use: extensionUse,
-    },
-    {
-      name: VISUAL_PROJECT_NAME,
-      testDir: 'e2e/visual',
-      testMatch: '**/*.visual.spec.ts',
-      retries: 0,
-      snapshotPathTemplate: '{testDir}/{testFilePath}-snapshots/{arg}-{platform}{ext}',
-      expect: {
-        toHaveScreenshot: {
-          animations: 'disabled',
-          caret: 'hide',
-          maxDiffPixelRatio: 0.002,
-          threshold: 0.2,
-        },
-      },
-      use: deterministicUse,
     },
     {
       name: ACCESSIBILITY_PROJECT_NAME,

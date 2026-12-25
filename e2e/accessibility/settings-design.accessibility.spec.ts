@@ -1,10 +1,10 @@
 import { expect, test } from '@e2e/fixtures'
+import { decodePng, lowestContrast } from '@e2e/support/pixelMetrics'
 import { patchOverlayStore } from '@e2e/utils/storageHelper'
 import type { Locator, Page } from '@playwright/test'
 import { APPEARANCE_NUMBER_LIMITS } from '../../shared/settings/appearanceLimits'
 import { DEFAULT_CHAT_PROFILE } from '../../shared/settings/defaults'
 import { ENABLED_STORAGE_KEY, LOCALE_STORAGE_KEY, THEME_STORAGE_KEY } from '../../shared/settings/storageKeys'
-import { decodePng, lowestContrast } from '../visual/pixelMetrics'
 
 // Sample painted CSS colors rather than duplicating theme token values. The
 // targets below use flat surfaces; alpha backgrounds are composed with ancestors.
