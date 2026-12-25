@@ -6,10 +6,13 @@ export type Color = [red: number, green: number, blue: number, alpha: number]
 
 type ColorProperty = 'color' | 'background-color' | 'outline-color' | 'border-right-color'
 
-/** A color of an element or of its ::before or ::after, followed by the backgrounds that lie behind it. */
+/**
+ * A color of an element or of its ::before or ::after, followed by the backgrounds that lie behind it.
+ * It waits until they have stopped changing: even a transition of 0.01 ms shows the old color until the next frame.
+ */
 const readColors = (target: Locator, property: ColorProperty, pseudo?: '::before' | '::after') =>
   target.evaluate(
-    (element, { property, pseudo }) => {
+    async (element, { property, pseudo }) => {
       const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
       if (!canvas) throw new Error('No canvas to read colors with')
       const read = (value: string): [number, number, number, number] => {
@@ -22,9 +25,13 @@ const readColors = (target: Locator, property: ColorProperty, pseudo?: '::before
         const [red = 0, green = 0, blue = 0, alpha = 0] = canvas.getImageData(0, 0, 1, 1).data
         return [red, green, blue, alpha / 255]
       }
-      const backgrounds = []
-      for (let layer: Element | null = element; layer; layer = layer.parentElement)
-        backgrounds.push(read(getComputedStyle(layer).backgroundColor))
+      const layers: Element[] = []
+      for (let layer: Element | null = element; layer; layer = layer.parentElement) layers.push(layer)
+      const transitions = layers
+        .flatMap(layer => layer.getAnimations({ subtree: layer === element }))
+        .filter(animation => animation instanceof CSSTransition)
+      await Promise.allSettled(transitions.map(transition => transition.finished))
+      const backgrounds = layers.map(layer => read(getComputedStyle(layer).backgroundColor))
       return { own: read(getComputedStyle(element, pseudo).getPropertyValue(property)), backgrounds }
     },
     { property, pseudo },
