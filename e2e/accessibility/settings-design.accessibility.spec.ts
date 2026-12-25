@@ -1,6 +1,10 @@
 import { expect, test } from '@e2e/fixtures'
+import { patchOverlayStore } from '@e2e/utils/storageHelper'
 import type { Locator, Page } from '@playwright/test'
+import { APPEARANCE_NUMBER_LIMITS } from '../../shared/settings/appearanceLimits'
+import { DEFAULT_CHAT_PROFILE } from '../../shared/settings/defaults'
 import { ENABLED_STORAGE_KEY, LOCALE_STORAGE_KEY, THEME_STORAGE_KEY } from '../../shared/settings/storageKeys'
+import { decodePng, lowestContrast } from '../visual/pixelMetrics'
 
 // Sample painted CSS colors rather than duplicating theme token values. The
 // targets below use flat surfaces; alpha backgrounds are composed with ancestors.
@@ -478,4 +482,46 @@ for (const theme of ['light', 'dark']) {
       await page.screenshot({ path: testInfo.outputPath(`current-preset-${theme}-${forced}.png`) })
     })
   }
+}
+
+for (const locale of ['en', 'ar']) {
+  test(`keeps dark and light messages visible in the sample of a transparent custom preset in ${locale}`, async ({
+    page,
+    extension,
+  }, testInfo) => {
+    await extension.storage.set({ [LOCALE_STORAGE_KEY]: { schemaVersion: 1, writerId: 'transparent-sample', value: locale } })
+    // The largest text reaches furthest towards the dark corner of the picture.
+    const appearance = {
+      ...DEFAULT_CHAT_PROFILE.appearance,
+      backgroundColor: { r: 255, g: 255, b: 255, a: 0 },
+      fontSize: APPEARANCE_NUMBER_LIMITS.fontSize.max,
+    }
+    await patchOverlayStore(extension, {
+      presets: [{ id: 'transparent-sample', kind: 'custom', name: 'My style', profile: { ...DEFAULT_CHAT_PROFILE, appearance } }],
+    })
+    await page.setViewportSize({ width: 640, height: 640 })
+    await page.goto(extension.url('settings.html'))
+    await page.getByRole('tab').nth(1).click()
+    const sample = page.locator('[data-ylc-preset-item="transparent-sample"] [data-ylc-preset-sample]')
+    await expect(sample).toBeVisible()
+    await sample.screenshot({ path: testInfo.outputPath(`transparent-sample-${locale}.png`) })
+    const marks = await sample.evaluate(element => {
+      const origin = element.getBoundingClientRect()
+      return Array.from(element.querySelectorAll('circle, rect'), mark => {
+        const box = mark.getBoundingClientRect()
+        return { left: box.left - origin.left, top: box.top - origin.top, right: box.right - origin.left, bottom: box.bottom - origin.top }
+      })
+    })
+    expect(marks).toHaveLength(9)
+    // Judge what lies behind the messages. They are so small that their own pixels are mostly blurred edges.
+    await sample.locator('svg').evaluate(element => element.setAttribute('visibility', 'hidden'))
+    const picture = decodePng(await sample.screenshot({ animations: 'disabled' }))
+    for (const mark of marks) {
+      const x = Math.floor(mark.left)
+      const y = Math.floor(mark.top)
+      const area = { x, y, width: Math.ceil(mark.right) - x, height: Math.ceil(mark.bottom) - y }
+      expect(lowestContrast(picture, area, { r: 0, g: 0, b: 0 })).toBeGreaterThanOrEqual(4)
+      expect(lowestContrast(picture, area, { r: 255, g: 255, b: 255 })).toBeGreaterThanOrEqual(4)
+    }
+  })
 }

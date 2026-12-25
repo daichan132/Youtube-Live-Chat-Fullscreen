@@ -10,8 +10,9 @@
   --ylc-radius-md: 8px;
   --ylc-radius-lg: 10px;
   --ylc-radius-xl: 14px;
-  /* The video behind the preset samples, in the colors of the popup's picture of a player. */
-  --ylc-scene: linear-gradient(118deg, #112366 38%, #4771c8 38% 66%, #15297a 66%);
+  /* The video behind the preset samples, in the colors of the popup's picture of a player. Every message lies on the
+     royal blue, because black (4.4:1) and white text (4.7:1) both stand out from it. Navy would swallow dark text. */
+  --ylc-scene: linear-gradient(118deg, #112366 30%, #4771c8 30%);
   /* Local component layers; top-level fullscreen surfaces live in shared/constants/zIndex.ts. */
   --ylc-z-raised: 10;
   --ylc-z-popover: 20;

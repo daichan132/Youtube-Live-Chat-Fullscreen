@@ -102,6 +102,33 @@ const lumaAt = (image: PixelImage, x: number, y: number) => {
   )
 }
 
+const linearChannel = (value: number) => {
+  const channel = value / 255
+  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+}
+
+const relativeLuminance = (r: number, g: number, b: number) =>
+  linearChannel(r) * 0.2126 + linearChannel(g) * 0.7152 + linearChannel(b) * 0.0722
+
+/** The lowest WCAG contrast that a flat color reaches against the pixels of an area. */
+export const lowestContrast = (image: PixelImage, rect: PixelRect, color: { r: number; g: number; b: number }) => {
+  assertRect(image, rect)
+  const own = relativeLuminance(color.r, color.g, color.b)
+  let lowest = Number.POSITIVE_INFINITY
+  for (let y = rect.y; y < rect.y + rect.height; y += 1) {
+    for (let x = rect.x; x < rect.x + rect.width; x += 1) {
+      const offset = (y * image.width + x) * image.channels
+      const pixel = relativeLuminance(
+        byteAt(image.pixels, offset, 'Pixel image'),
+        byteAt(image.pixels, offset + 1, 'Pixel image'),
+        byteAt(image.pixels, offset + 2, 'Pixel image'),
+      )
+      lowest = Math.min(lowest, (Math.max(own, pixel) + 0.05) / (Math.min(own, pixel) + 0.05))
+    }
+  }
+  return lowest
+}
+
 export const edgeEnergy = (image: PixelImage, rect: PixelRect) => {
   assertRect(image, rect)
   let energy = 0
