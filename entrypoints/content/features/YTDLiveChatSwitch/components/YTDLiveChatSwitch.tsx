@@ -38,6 +38,11 @@ const ACTIVE_INDICATOR_STYLE: CSSProperties = {
   pointerEvents: 'none',
 }
 
+const TOOLTIP_AREA_STYLE: CSSProperties = {
+  position: 'absolute',
+  inset: 0,
+}
+
 export const YTDLiveChatSwitch = () => {
   const t = useT()
   const ytdLiveChat = useAtomValue(ytdLiveChatEnabledAtom)
@@ -46,18 +51,21 @@ export const YTDLiveChatSwitch = () => {
     setYTDLiveChat(!ytdLiveChat)
   }, [setYTDLiveChat, ytdLiveChat])
   const isActive = ytdLiveChat
+  const label = t('content.aria.toggleLiveChat')
 
   return (
     <button
       type='button'
       className='ytp-button'
       style={SWITCH_BUTTON_BASE_STYLE}
-      aria-label={t('content.aria.toggleLiveChat')}
+      aria-label={label}
       aria-pressed={isActive}
       onClick={handleClick}
     >
       <IoChatboxSharp size={'50%'} style={ICON_BASE_STYLE} />
       {isActive ? <span aria-hidden='true' style={ACTIVE_INDICATOR_STYLE} /> : null}
+      {/* A title on the button itself would be announced again as its description. */}
+      <span aria-hidden='true' title={label} style={TOOLTIP_AREA_STYLE} />
     </button>
   )
 }

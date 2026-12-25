@@ -2,6 +2,7 @@ import { useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useState } from 'react'
 import { formatMessage } from '@/shared/i18n/format'
 import { useT } from '@/shared/i18n/react'
+import { resolvePresetProfile } from '@/shared/settings/migrateSettings'
 import { presetsAtom, reorderPresetsAtom } from '@/shared/state'
 import { AddPresetItem } from './PresetContent/AddPresetItem'
 import { PresetDragPreview } from './PresetContent/PresetDragPreview'
@@ -50,6 +51,7 @@ export const PresetContent = () => {
         <PresetDragPreview
           preview={reorder.pointerPreview}
           name={getPresetDisplayTitle(draggedPreset, t) || t('content.preset.addItemTitle')}
+          profile={draggedPreset && resolvePresetProfile(draggedPreset)}
         />
       ) : null}
     </div>

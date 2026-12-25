@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { TbAdjustmentsHorizontal, TbArrowsHorizontal, TbGripVertical } from '@/shared/components/icons'
+import { TbAdjustmentsHorizontal, TbArrowsMove, TbGripVertical } from '@/shared/components/icons'
 import { CHAT_PANEL_LAYER } from '@/shared/constants/zIndex'
 import { useLocaleCode, useLocaleDirection, useT } from '@/shared/i18n/react'
 import { effectiveProfileAtom } from '@/shared/state'
@@ -384,7 +384,7 @@ export const OverlayControlRail = ({
         aria-expanded={placementOpen}
         onClick={() => setPlacementOpen(value => !value)}
       >
-        <TbArrowsHorizontal size={22} strokeWidth={ICON_STROKE_WIDTH} />
+        <TbArrowsMove size={22} strokeWidth={ICON_STROKE_WIDTH} />
       </button>
       {tooltipVisible ? (
         <div

@@ -83,7 +83,8 @@ test.describe('localized settings header and independent tab scrolling', { tag: 
         await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
         await page.keyboard.press('ArrowLeft')
         await expect(tabs.nth(0)).toBeFocused()
-        const fontSize = settingsFrame.getByRole('slider').first()
+        // Blur, beside the background color, precedes the text size slider.
+        const fontSize = settingsFrame.getByRole('slider').nth(1)
         await setRangeWithKeyboard(fontSize, 18)
         await expect(undo).toBeEnabled()
         await tabs.nth(0).click()
@@ -100,6 +101,89 @@ test.describe('localized settings header and independent tab scrolling', { tag: 
       })
     }
   }
+
+  for (const locale of ['de', 'no']) {
+    test(`keeps long ${locale} tab names clear of the actions on their shared row`, async ({ page, extension }) => {
+      await extension.storage.set({ [LOCALE_STORAGE_KEY]: { schemaVersion: 1, writerId: 'detail-settings', value: locale } })
+      for (const width of [430, 464, 640]) {
+        await page.setViewportSize({ width, height: 620 })
+        await page.goto(extension.url('settings.html'))
+        await expect(page.getByRole('tab')).toHaveCount(2)
+        const { tabName, undo } = await page.locator('.ylc-theme-setting-header').evaluate(header => {
+          const name = document.createRange()
+          name.selectNodeContents(Array.from(header.querySelectorAll('.ylc-setting-tab-label')).at(-1) as Element)
+          const button = header.querySelector('.ylc-setting-history-button') as Element
+          return { tabName: name.getBoundingClientRect().toJSON(), undo: button.getBoundingClientRect().toJSON() } as {
+            tabName: DOMRect
+            undo: DOMRect
+          }
+        })
+        expect(undo.top, `one row at ${width}px`).toBeLessThan(tabName.bottom)
+        expect(undo.left, `clear at ${width}px`).toBeGreaterThanOrEqual(tabName.right)
+      }
+    })
+  }
+
+  test('names icon-only header actions on real hover and keyboard focus', async ({ page, extension }, testInfo) => {
+    await extension.storage.set({ [LOCALE_STORAGE_KEY]: { schemaVersion: 1, writerId: 'detail-settings', value: 'en' } })
+    await page.setViewportSize({ width: 640, height: 620 })
+    await page.goto(extension.url('settings.html'))
+    const help = (button: Locator) =>
+      button.evaluate(element => {
+        const style = getComputedStyle(element.parentElement as HTMLElement, '::after')
+        return { shown: style.opacity === '1', text: style.content }
+      })
+    const undo = page.getByRole('button', { name: 'Undo style change', exact: true })
+    const close = page.getByRole('button', { name: 'Close', exact: true })
+    await expect(undo).toBeDisabled()
+    expect((await help(undo)).shown).toBe(false)
+
+    // A disabled action still explains itself to a real pointer.
+    const bounds = await undo.boundingBox()
+    if (!bounds) throw new Error('Expected a visible Undo action')
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+    await expect.poll(() => help(undo)).toMatchObject({ shown: true, text: expect.stringContaining('Undo style change') })
+    await testInfo.attach('header-help-hover', { body: await page.screenshot(), contentType: 'image/png' })
+    await page.mouse.move(2, 2)
+    await expect.poll(async () => (await help(undo)).shown).toBe(false)
+
+    await page.getByRole('tab', { name: 'Settings', exact: true }).click()
+    await page.mouse.move(2, 2)
+    await page.keyboard.press('Tab')
+    await expect(close).toBeFocused()
+    await expect.poll(() => help(close)).toMatchObject({ shown: true, text: expect.stringContaining('Close') })
+    await testInfo.attach('header-help-focus', { body: await page.screenshot(), contentType: 'image/png' })
+    expect(await page.locator('.ylc-setting-panel').evaluate(panel => panel.scrollWidth - panel.clientWidth)).toBeLessThanOrEqual(1)
+
+    // Focus left behind by a click must not keep help over the controls below.
+    await page.getByRole('switch', { name: 'Show Usernames', exact: true }).click()
+    await undo.click()
+    await page.mouse.move(2, 2)
+    await expect.poll(async () => (await help(undo)).shown).toBe(false)
+  })
+
+  test('shades only the edges that still hide settings', async ({ page, extension }, testInfo) => {
+    await page.setViewportSize({ width: 640, height: 620 })
+    await page.goto(extension.url('settings.html'))
+    const body = page.getByRole('tabpanel')
+    const shaded = () =>
+      body.evaluate(element => ({
+        top: getComputedStyle(element, '::before').opacity === '1',
+        bottom: getComputedStyle(element, '::after').opacity === '1',
+      }))
+    await expect.poll(shaded).toEqual({ top: false, bottom: true })
+    await testInfo.attach('settings-more-below', { body: await page.screenshot(), contentType: 'image/png' })
+    await body.hover()
+    await page.mouse.wheel(0, 200)
+    await expect.poll(shaded).toEqual({ top: true, bottom: true })
+    await page.mouse.wheel(0, 5000)
+    await expect.poll(shaded).toEqual({ top: true, bottom: false })
+
+    // Nothing is hidden once the whole list fits.
+    await page.setViewportSize({ width: 640, height: 1000 })
+    await page.getByRole('tab', { name: 'Presets', exact: true }).click()
+    await expect.poll(shaded).toEqual({ top: false, bottom: false })
+  })
 
   test('restores separate Settings and Presets positions after real wheel scrolling', async ({ page, extension }, testInfo) => {
     await page.setViewportSize({ width: 400, height: 300 })

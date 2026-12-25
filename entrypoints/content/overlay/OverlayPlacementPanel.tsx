@@ -42,10 +42,13 @@ export const OverlayPlacementPanel = ({
   return (
     <>
       <div className='ylc-placement-heading'>
-        <span>{t('content.placement.open')}</span>
+        <span className='ylc-placement-title'>{t('content.placement.open')}</span>
         <span className='ylc-placement-step' dir='ltr'>
           {STEP} px
         </span>
+        <button type='button' className='ylc-placement-close ylc-theme-focus-ring' aria-label={t('popup.importClose')} onClick={onClose}>
+          <RiCloseLine size={20} />
+        </button>
       </div>
       <div className='ylc-placement-directions' dir='ltr'>
         {moveActions.map(({ name, x, y, rotation }) => (
@@ -92,10 +95,6 @@ export const OverlayPlacementPanel = ({
           {t('content.placement.restore')}
         </button>
       ) : null}
-      <button type='button' className='ylc-placement-close ylc-theme-focus-ring' onClick={onClose}>
-        <RiCloseLine className='ylc-placement-icon' size={16} />
-        {t('popup.importClose')}
-      </button>
     </>
   )
 }

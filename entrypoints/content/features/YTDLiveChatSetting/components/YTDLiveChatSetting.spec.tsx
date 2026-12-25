@@ -89,6 +89,15 @@ describe('YTDLiveChatSetting history controls', () => {
     expect(getByRole('status')).toHaveTextContent(/^content\.setting\.header\.undone$/)
   })
 
+  it.each(['content.setting.header.undo', 'content.setting.header.redo', 'content.aria.close'])(
+    'repeats the accessible name of %s as visual help, even while it is disabled',
+    name => {
+      const { getByRole } = renderWithStore(<YTDLiveChatSetting open onOpenChange={vi.fn()} />, store)
+
+      expect(getByRole('button', { name }).parentElement).toHaveAttribute('data-tooltip', name)
+    },
+  )
+
   it('updates the live region again for consecutive undo announcements', () => {
     const originalBlur = store.get(chatSettingsStateAtom).profile.appearance.blur
     const { getByRole } = renderWithStore(<YTDLiveChatSetting open onOpenChange={vi.fn()} />, store)

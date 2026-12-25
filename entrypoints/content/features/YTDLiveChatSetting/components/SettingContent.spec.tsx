@@ -44,6 +44,17 @@ describe('SettingContent', () => {
     })
   })
 
+  it('keeps blur beside the background it softens and marks chat-only mode as dependent on idle display', () => {
+    const { getByRole, getByText } = renderWithStore(<SettingContent />, store)
+    const row = (element: HTMLElement) => element.closest('.ylc-row')
+
+    expect(row(getByText('content.setting.backgroundColor', { selector: '.ylc-row-title' }))?.nextElementSibling).toBe(
+      row(getByRole('slider', { name: 'content.setting.blur' })),
+    )
+    expect(row(getByRole('switch', { name: 'content.setting.alwaysOnDisplay' }))).not.toHaveClass('ylc-row--dependent')
+    expect(row(getByRole('switch', { name: 'content.setting.chatOnlyDisplay' }))).toHaveClass('ylc-row--dependent')
+  })
+
   it('keeps color pickers and sliders in sync with nested profile updates', () => {
     const { getByRole, getByText } = renderWithStore(<SettingContent />, store)
     const profile = store.get(chatSettingsStateAtom).profile

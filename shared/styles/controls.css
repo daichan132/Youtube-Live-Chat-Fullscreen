@@ -67,6 +67,8 @@
 [data-ylc-theme] {
   --ylc-control-surface: var(--ylc-bg-surface-muted);
   --ylc-control-surface-hover: color-mix(in srgb, var(--ylc-bg-surface-muted) 94%, var(--ylc-text-primary));
+  /* Keep the thumb above 3:1 so it shows how far a list has scrolled. */
+  --ylc-scrollbar-thumb: color-mix(in srgb, var(--ylc-text-muted) 80%, var(--ylc-bg-surface));
 }
 
 [data-ylc-theme="light"] {
@@ -91,6 +93,7 @@
   --ylc-focus-ring: #245fd6;
   --ylc-shadow-sm: 0 1px 2px rgba(15, 20, 25, 0.06), 0 0 0 1px var(--ylc-border);
   --ylc-shadow-md: 0 10px 30px rgba(15, 20, 25, 0.13), 0 0 0 1px var(--ylc-border);
+  --ylc-scroll-shadow: rgba(15, 20, 25, 0.16);
   --ylc-setting-panel-glass-bg: rgba(255, 255, 255, 0.96);
   --ylc-switch-track-off-bg: #dde2e9;
   --ylc-switch-track-on-bg: var(--ylc-accent);
@@ -136,6 +139,7 @@
   --ylc-focus-ring: #9dbdff;
   --ylc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--ylc-border);
   --ylc-shadow-md: 0 14px 36px rgba(0, 0, 0, 0.62), 0 0 0 1px var(--ylc-border);
+  --ylc-scroll-shadow: rgba(0, 0, 0, 0.55);
   --ylc-setting-panel-glass-bg: rgba(33, 33, 36, 0.96);
   --ylc-switch-track-off-bg: #45464b;
   --ylc-switch-track-on-bg: var(--ylc-accent);
@@ -667,9 +671,9 @@
   max-width: 220px;
   padding: 6px 10px;
   border-radius: var(--ylc-radius-md);
-  background: var(--ylc-bg-surface-elevated);
-  border: var(--ylc-border-width) solid var(--ylc-border);
-  color: var(--ylc-text-primary);
+  background: var(--ylc-tooltip-bg);
+  border: var(--ylc-border-width) solid var(--ylc-border-strong);
+  color: var(--ylc-tooltip-fg);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.35;
@@ -681,9 +685,32 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
-.ylc-theme-tooltip[data-tooltip]:hover::after,
-.ylc-theme-tooltip[data-tooltip]:focus-within::after {
+/* The control owns the accessible name; do not announce the visual copy as well. */
+@supports (content: "x" / "y") {
+  .ylc-theme-tooltip[data-tooltip]::after {
+    content: attr(data-tooltip) / "";
+  }
+}
+
+.ylc-theme-tooltip--below[data-tooltip]::after {
+  top: calc(100% + 6px);
+  bottom: auto;
+  max-width: 180px;
+}
+
+/* Match the control rail: help waits for a deliberate hover. A tap has no pointer
+   to move away, so touch never opens help that would then stay on screen. */
+@media (hover: hover) {
+  .ylc-theme-tooltip[data-tooltip]:hover::after {
+    opacity: 1;
+    transition-delay: 200ms;
+  }
+}
+
+/* Keyboard focus shows help at once; focus left behind by a click does not. */
+.ylc-theme-tooltip[data-tooltip]:has(:focus-visible)::after {
   opacity: 1;
+  transition-delay: 0s;
 }
 
 .ylc-theme-icon-button {
@@ -728,6 +755,13 @@
   padding-inline-end: 8px;
   background-color: transparent;
   border-bottom: var(--ylc-border-width) solid var(--ylc-divider);
+}
+
+/* Long tab names need the decorative icons' room to stay clear of the header actions. */
+@container (max-width: 440px) {
+  .ylc-theme-setting-header .ylc-theme-tab > svg {
+    display: none;
+  }
 }
 
 @container (max-width: 400px) {
@@ -1074,7 +1108,6 @@
 }
 
 .ylc-font-combobox-search:focus-visible {
-  border-color: var(--ylc-focus-ring);
   outline: 2px solid var(--ylc-focus-ring);
   outline-offset: 1px;
 }
@@ -1083,8 +1116,10 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 220px;
+  /* Stop partway through the seventh font so the list never looks complete. */
+  max-height: 228px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -1103,7 +1138,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition:
     background-color 140ms ease,
@@ -1118,6 +1153,12 @@
 .ylc-font-combobox-option-selected {
   background: color-mix(in srgb, var(--ylc-accent) 16%, var(--ylc-hover-surface) 84%);
   color: var(--ylc-text-primary);
+}
+
+/* Highlighting the selected font deepens its tint instead of replacing it. */
+.ylc-font-combobox-option-selected:hover,
+.ylc-font-combobox-option-selected.ylc-font-combobox-option-active {
+  background: color-mix(in srgb, var(--ylc-accent) 24%, var(--ylc-hover-surface) 76%);
 }
 
 .ylc-font-combobox-option-label {
@@ -1369,26 +1410,102 @@
 
 /* ── Scrollbar ── */
 
-.ylc-setting-panel [role="tabpanel"] {
+.ylc-setting-panel [role="tabpanel"],
+.ylc-font-combobox-options {
   scrollbar-width: thin;
-  scrollbar-color: var(--ylc-border) transparent;
+  scrollbar-color: var(--ylc-scrollbar-thumb) transparent;
 }
 
-.ylc-setting-panel [role="tabpanel"]::-webkit-scrollbar {
+/* Engines without the standard properties above. */
+.ylc-setting-panel [role="tabpanel"]::-webkit-scrollbar,
+.ylc-font-combobox-options::-webkit-scrollbar {
   width: 6px;
 }
 
-.ylc-setting-panel [role="tabpanel"]::-webkit-scrollbar-track {
+.ylc-setting-panel [role="tabpanel"]::-webkit-scrollbar-track,
+.ylc-font-combobox-options::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.ylc-setting-panel [role="tabpanel"]::-webkit-scrollbar-thumb {
-  background: var(--ylc-border);
+.ylc-setting-panel [role="tabpanel"]::-webkit-scrollbar-thumb,
+.ylc-font-combobox-options::-webkit-scrollbar-thumb {
+  background: var(--ylc-scrollbar-thumb);
   border-radius: 3px;
 }
 
-.ylc-setting-panel [role="tabpanel"]::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--ylc-border) 80%, var(--ylc-text-secondary) 20%);
+.ylc-setting-panel [role="tabpanel"]::-webkit-scrollbar-thumb:hover,
+.ylc-font-combobox-options::-webkit-scrollbar-thumb:hover {
+  background: var(--ylc-text-secondary);
+}
+
+/* ── Scroll hints ── */
+
+/* The settings body can end exactly between two rows while its scrollbar is
+   hidden at rest. Tuck it under the header or footer while more content waits
+   past that edge; engines without the queries below keep the scrollbar only. */
+.ylc-setting-panel [role="tabpanel"] {
+  container-type: scroll-state;
+}
+
+.ylc-setting-panel [role="tabpanel"]::before,
+.ylc-setting-panel [role="tabpanel"]::after {
+  content: "";
+  display: block;
+  position: sticky;
+  z-index: var(--ylc-z-raised);
+  height: 10px;
+  /* Sticky offsets start inside the body's 8px padding, so reach across it on every side. */
+  margin-inline: -8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.ylc-setting-panel [role="tabpanel"]::before {
+  top: -8px;
+  margin-bottom: -10px;
+  background: radial-gradient(farthest-side at 50% 0, var(--ylc-scroll-shadow), transparent);
+}
+
+.ylc-setting-panel [role="tabpanel"]::after {
+  bottom: -8px;
+  margin-top: -10px;
+  background: radial-gradient(farthest-side at 50% 100%, var(--ylc-scroll-shadow), transparent);
+}
+
+@container scroll-state(scrollable: block-start) {
+  .ylc-setting-panel [role="tabpanel"]::before {
+    opacity: 1;
+  }
+}
+
+@container scroll-state(scrollable: block-end) {
+  .ylc-setting-panel [role="tabpanel"]::after {
+    opacity: 1;
+  }
+}
+
+@supports (animation-timeline: scroll()) and (not (container-type: scroll-state)) {
+  .ylc-setting-panel [role="tabpanel"]::before,
+  .ylc-setting-panel [role="tabpanel"]::after {
+    animation: ylc-scroll-hint linear both;
+    animation-timeline: scroll();
+  }
+
+  .ylc-setting-panel [role="tabpanel"]::before {
+    animation-range: 0 32px;
+  }
+
+  .ylc-setting-panel [role="tabpanel"]::after {
+    animation-direction: reverse;
+    animation-range: calc(100% - 32px) 100%;
+  }
+}
+
+@keyframes ylc-scroll-hint {
+  to {
+    opacity: 1;
+  }
 }
 
 @media (prefers-contrast: more) {
@@ -1493,12 +1610,11 @@
   display: block;
   box-sizing: border-box;
   width: 100%;
-  padding: 16px 12px 6px;
-  font-size: 11px;
+  padding: 14px 12px 4px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--ylc-text-muted);
+  line-height: 1.5;
+  color: var(--ylc-text-secondary);
 }
 
 /* Row (shared by popup + settings) */
@@ -1511,6 +1627,11 @@
   padding: 8px 12px;
   border-radius: var(--ylc-radius-md);
   box-sizing: border-box;
+}
+
+/* Line a dependent setting's icon up with the title of the setting that reveals it. */
+.ylc-row--dependent {
+  margin-inline-start: 32px;
 }
 
 label.ylc-row {
@@ -1613,6 +1734,40 @@ label.ylc-row:has(:focus-visible) {
   outline-offset: 2px;
 }
 
+.ylc-preset-identity {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* A miniature chat over a stand-in for the video, so a translucent preset looks translucent. */
+.ylc-preset-sample {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: var(--ylc-radius-sm);
+  background: linear-gradient(135deg, #4d7ea8, #7fa6a0 45%, #d8a36b);
+}
+
+.ylc-preset-sample-chat {
+  position: absolute;
+  inset: 0;
+}
+
+[dir="rtl"] .ylc-preset-sample-chat {
+  transform: scaleX(-1);
+}
+
+/* The panel is 24px narrower than its viewport. Below a 400px panel the name needs the width more. */
+@media (max-width: 424px) {
+  .ylc-preset-sample {
+    display: none;
+  }
+}
+
 .ylc-preset-name {
   box-sizing: border-box;
   width: 100%;
@@ -1624,11 +1779,18 @@ label.ylc-row:has(:focus-visible) {
   color: var(--ylc-text-primary);
   font-size: 14px;
   font-weight: 500;
+  text-overflow: ellipsis;
   border-radius: var(--ylc-radius-sm);
 }
 
 .ylc-preset-name:hover {
   background: var(--ylc-hover-surface);
+}
+
+/* Built-in names cannot be edited, so they must not react like a text field. */
+.ylc-preset-name:read-only {
+  background: transparent;
+  cursor: default;
 }
 
 .ylc-preset-name:focus-visible {
@@ -1876,12 +2038,17 @@ label.ylc-row:has(:focus-visible) {
 .ylc-placement-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 6px;
+  margin-bottom: 8px;
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.4;
+}
+
+.ylc-placement-title {
+  flex: 1;
+  min-width: 0;
+  text-wrap: balance;
 }
 
 .ylc-placement-step {
@@ -1890,7 +2057,7 @@ label.ylc-row:has(:focus-visible) {
   border-radius: 5px;
   background: var(--ylc-bg-surface-muted);
   color: var(--ylc-text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -1920,52 +2087,66 @@ label.ylc-row:has(:focus-visible) {
   border-top: 1px solid var(--ylc-border);
 }
 
-.ylc-placement-action,
-.ylc-placement-close {
+.ylc-placement-action {
   appearance: none;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
   min-width: 0;
   min-height: 44px;
-  padding: 6px 4px;
+  /* The three direction columns leave a two-word label barely enough room for one line. */
+  padding: 6px 1px;
   border: 1px solid var(--ylc-border);
   border-radius: 8px;
   background: var(--ylc-bg-surface);
   color: inherit;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.3;
   text-align: center;
   overflow-wrap: anywhere;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
   transition:
     background-color 120ms ease,
     border-color 120ms ease;
-}
-
-.ylc-placement-action {
-  flex-direction: column;
-  touch-action: manipulation;
-  user-select: none;
 }
 
 .ylc-placement-icon {
   flex-shrink: 0;
 }
 
+/* The negative margin lines the glyph, not its hit area, up with the buttons below. */
 .ylc-placement-close {
-  width: 100%;
-  min-height: 32px;
-  margin-top: 10px;
-  border-color: transparent;
+  appearance: none;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-block: -4px;
+  margin-inline-end: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
   background: transparent;
   color: var(--ylc-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
-.ylc-placement-action:hover:not(:disabled),
 .ylc-placement-close:hover {
+  background: var(--ylc-hover-surface);
+  color: var(--ylc-text-primary);
+}
+
+.ylc-placement-action:hover:not(:disabled) {
   background: var(--ylc-accent-soft);
   border-color: var(--ylc-accent);
 }
@@ -1989,7 +2170,7 @@ label.ylc-row:has(:focus-visible) {
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   cursor: pointer;
 }
@@ -2065,7 +2246,7 @@ label.ylc-row:has(:focus-visible) {
   position: fixed;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   padding: 6px 12px;
   box-sizing: border-box;
   border: 1px solid var(--ylc-accent);
@@ -2077,7 +2258,8 @@ label.ylc-row:has(:focus-visible) {
   overflow: hidden;
 }
 
-.ylc-preset-drag-preview > span {
+.ylc-preset-drag-name {
+  padding-inline-start: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2115,6 +2297,11 @@ label.ylc-row:has(:focus-visible) {
     min-width: 44px;
     min-height: 44px;
   }
+
+  /* The larger grip needs its own column, or it would sit under the sample and name. */
+  .ylc-preset {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
 }
 
 @media (forced-colors: active) {
@@ -2128,8 +2315,9 @@ label.ylc-row:has(:focus-visible) {
     background: Canvas;
   }
 
-  /* A swatch must show the saved color and alpha, including its checkerboard. */
-  .ylc-color-swatch {
+  /* Swatches and preset samples must show the saved colors and alpha, including what lies behind them. */
+  .ylc-color-swatch,
+  .ylc-preset-sample {
     forced-color-adjust: none;
   }
 

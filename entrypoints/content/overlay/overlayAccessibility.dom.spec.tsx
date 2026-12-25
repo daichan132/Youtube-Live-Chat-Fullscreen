@@ -55,8 +55,32 @@ it('closes placement on focus departure without returning focus to the trigger',
     </>,
   )
   await user.click(screen.getByRole('button', { name: 'content.placement.open' }))
-  act(() => screen.getByRole('button', { name: 'popup.importClose' }).focus())
+  act(() => screen.getByRole('button', { name: 'content.placement.taller' }).focus())
   await user.tab()
   expect(screen.getByRole('button', { name: 'Continue watching' })).toHaveFocus()
   expect(screen.queryByRole('group')).not.toBeInTheDocument()
+})
+
+it('offers the placement close action first and returns focus to the trigger', async () => {
+  const user = userEvent.setup()
+  render(
+    <OverlayControlRail
+      isDragging={false}
+      isReady
+      isVisible
+      placement={{}}
+      onSettingsClick={vi.fn()}
+      onPointerDown={vi.fn()}
+      onKeyDown={vi.fn()}
+      onEnterControls={vi.fn()}
+      onLeaveControls={vi.fn()}
+    />,
+  )
+  const trigger = screen.getByRole('button', { name: 'content.placement.open' })
+  await user.click(trigger)
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'popup.importClose' })).toHaveFocus()
+  await user.keyboard('{Enter}')
+  expect(screen.queryByRole('group')).not.toBeInTheDocument()
+  expect(trigger).toHaveFocus()
 })

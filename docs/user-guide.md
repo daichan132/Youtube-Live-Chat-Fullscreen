@@ -22,7 +22,7 @@ YouTube still owns the chat. Sign-in and live-message posting follow YouTube's u
 
 Hover the panel to reveal its controls. Drag the dotted move handle to reposition it, and drag an edge or corner to resize it. A narrow panel can leave more room for the action; a wider panel gives longer messages room to wrap.
 
-Select **Adjust position and size**, the horizontal-arrows button, to move the panel or change its width and height in small steps. You can also reach the control row with Tab and use these buttons with a keyboard.
+Select **Adjust position and size**, the four-way arrow button, to move the panel or change its width and height in small steps. You can also reach the control row with Tab and use these buttons with a keyboard.
 
 The saved layout is relative to the player, so it can adapt to a different fullscreen size. Automatic placement can also move a panel away from captions or player controls. A manual layout change takes priority over automatic placement.
 

@@ -120,11 +120,24 @@ export const TbArrowsHorizontal = (props: IconProps) => (
   </Tabler>
 )
 
-export const TbSpacingHorizontal = (props: IconProps) => (
+export const TbArrowsMove = (props: IconProps) => (
   <Tabler {...props}>
-    <path d='M20 20h-2a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h2' />
-    <path d='M4 20h2a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2' />
-    <path d='M12 8v8' />
+    <path d='M18 9l3 3l-3 3' />
+    <path d='M15 12h6' />
+    <path d='M6 9l-3 3l3 3' />
+    <path d='M3 12h6' />
+    <path d='M9 18l3 3l3 -3' />
+    <path d='M12 15v6' />
+    <path d='M15 6l-3 -3l-3 3' />
+    <path d='M12 3v6' />
+  </Tabler>
+)
+
+export const TbSpacingVertical = (props: IconProps) => (
+  <Tabler {...props}>
+    <path d='M4 20v-2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v2' />
+    <path d='M4 4v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2' />
+    <path d='M16 12h-8' />
   </Tabler>
 )
 
@@ -136,6 +149,15 @@ export const TbTextSize = (props: IconProps) => (
     <path d='M15 13v-1h6v1' />
     <path d='M18 12v7' />
     <path d='M17 19h2' />
+  </Tabler>
+)
+
+/** Drawn for this extension: Tabler's shadow glyph is almost identical to its blur glyph. */
+export const TbTextShadow = (props: IconProps) => (
+  <Tabler {...props}>
+    <path d='M20 8h-6v12' opacity='.45' />
+    <path d='M4 4h12' />
+    <path d='M10 4v12' />
   </Tabler>
 )
 

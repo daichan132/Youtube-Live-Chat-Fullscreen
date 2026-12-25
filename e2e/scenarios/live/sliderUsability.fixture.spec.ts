@@ -109,7 +109,8 @@ test.describe('appearance slider usability', { tag: '@fixture' }, () => {
     test(`shows the value only during keyboard adjustment and follows both ends in ${locale}`, async ({ page, extension }, testInfo) => {
       await extension.storage.set({ [LOCALE_STORAGE_KEY]: { schemaVersion: 1, writerId: 'slider-feedback', value: locale } })
       await page.reload()
-      const range = page.locator('.ylc-range').first()
+      // Blur, beside the background color, precedes the text size slider.
+      const range = page.locator('.ylc-range').nth(1)
       const feedback = page.locator('.ylc-range-feedback')
       await range.hover()
       await range.focus()

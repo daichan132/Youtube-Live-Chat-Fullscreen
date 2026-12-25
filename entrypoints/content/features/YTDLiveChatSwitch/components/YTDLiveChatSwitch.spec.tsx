@@ -38,6 +38,19 @@ describe('YTDLiveChatSwitch', () => {
     expect(button).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('explains the icon-only button to pointer users with its accessible name', () => {
+    const { getByRole, getByTitle } = renderWithStore(<YTDLiveChatSwitch />, store)
+    const button = getByRole('button', { name: 'content.aria.toggleLiveChat' })
+    const help = getByTitle('content.aria.toggleLiveChat')
+
+    // The button would expose its own title a second time, as a description.
+    expect(button).not.toHaveAttribute('title')
+    expect(button).toContainElement(help)
+    expect(help).toHaveAttribute('aria-hidden', 'true')
+    fireEvent.click(help)
+    expect(store.get(globalSettingsStateAtom).ytdLiveChat).toBe(true)
+  })
+
   it('supports native Space and Enter keyboard activation', async () => {
     const user = userEvent.setup()
     const { getByRole } = renderWithStore(<YTDLiveChatSwitch />, store)

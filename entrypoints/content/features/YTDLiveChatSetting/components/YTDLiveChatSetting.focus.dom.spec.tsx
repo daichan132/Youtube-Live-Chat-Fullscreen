@@ -36,9 +36,12 @@ describe('settings initial focus and keyboard navigation', () => {
     expect(settingsTab).toHaveAttribute('aria-selected', 'true')
     await user.tab()
     expect(view.getByRole('button', { name: 'content.aria.close' })).toHaveFocus()
+    const [backgroundColor, ...textColors] = view.getAllByRole('button').filter(button => button.classList.contains('ylc-color-trigger'))
     for (const control of [
       ...view.getAllByRole('switch').slice(0, 2),
-      ...view.getAllByRole('button').filter(button => button.classList.contains('ylc-color-trigger')),
+      backgroundColor,
+      view.getByRole('slider', { name: 'content.setting.blur' }),
+      ...textColors,
       view.getByRole('button', { name: /content\.setting\.fontFamily/ }),
       view.getByRole('slider', { name: 'content.setting.fontSize' }),
       view.getByRole('slider', { name: 'content.setting.textShadow' }),

@@ -202,7 +202,7 @@ for (const variant of [
     })
     await page.locator('[data-ylc-placement-button]').click()
     const panel = page.locator('[data-ylc-placement-panel]')
-    await expect(panel).toHaveAttribute('aria-label', '配置調整')
+    await expect(panel).toHaveAttribute('aria-label', '位置とサイズを調整')
     await expect(async () => {
       const snapshot = await panel.evaluate(el => ({
         y: el.getBoundingClientRect().y,

@@ -90,9 +90,10 @@ test.describe('color picker focus usability', { tag: '@fixture' }, () => {
     }
 
     await page.keyboard.press('Tab')
-    await expect(text).toBeFocused()
+    await expect(page.getByRole('slider', { name: 'Blur', exact: true })).toBeFocused()
     await expect(picker).toHaveCount(0)
     await expect(background).toHaveAttribute('aria-expanded', 'false')
+    await tabTo(page, text)
     await page.keyboard.press('Enter')
     await expect(picker).toHaveCount(1)
     await expect(text).toHaveAttribute('aria-expanded', 'true')
@@ -138,7 +139,6 @@ test.describe('color picker focus usability', { tag: '@fixture' }, () => {
 
   test('finishes a held color gesture once on focus exit and keeps Escape local to the reopened picker', async ({ page, extension }) => {
     const background = page.getByRole('button', { name: 'Background Color' })
-    const text = page.getByRole('button', { name: 'Text Color' })
     const picker = page.getByRole('dialog', { name: 'Color picker', exact: true })
     await background.click()
     await tabTo(page, picker.getByRole('slider', { name: 'Alpha', exact: true }))
@@ -149,7 +149,7 @@ test.describe('color picker focus usability', { tag: '@fixture' }, () => {
       await expect(picker.getByRole('slider', { name: 'Alpha', exact: true })).toHaveAttribute('aria-valuenow', '45')
       expect((await readBackground(extension)).a).toBe(0.4)
       await page.keyboard.press('Tab')
-      await expect(text).toBeFocused()
+      await expect(page.getByRole('slider', { name: 'Blur', exact: true })).toBeFocused()
       await expect(picker).toHaveCount(0)
       await page.keyboard.up('ArrowRight')
       held = false

@@ -1,5 +1,5 @@
 import { useAtomValue } from 'jotai'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   FaChrome,
   FaFirefox,
@@ -30,6 +30,13 @@ type YTDLiveChatSettingProps = {
 }
 
 type SettingTab = 'setting' | 'preset'
+
+/** Names an icon-only action below the header, where the panel's clipped top edge cannot cut the text off. */
+const HeaderActionTooltip = ({ label, children }: { label: string; children: ReactNode }) => (
+  <span className='ylc-theme-tooltip ylc-theme-tooltip--below' data-tooltip={label}>
+    {children}
+  </span>
+)
 
 export const YTDLiveChatSetting = ({ open, onOpenChange }: YTDLiveChatSettingProps) => {
   const themeMode = useAtomValue(themeModeAtom)
@@ -223,35 +230,41 @@ export const YTDLiveChatSetting = ({ open, onOpenChange }: YTDLiveChatSettingPro
             ))}
           </div>
           <div className='ylc-setting-header-actions self-center inline-flex shrink-0 items-center gap-0.5'>
-            <button
-              type='button'
-              aria-label={t('content.setting.header.undo')}
-              aria-keyshortcuts='Meta+Z Control+Z'
-              disabled={!canUndo}
-              className='ylc-setting-history-button inline-flex items-center justify-center w-[36px] h-[36px] p-[8px] cursor-pointer rounded-md border-none bg-transparent transition-colors duration-160 ylc-theme-focus-ring-soft ylc-theme-text-secondary hover:text-[var(--ylc-text-primary)] disabled:opacity-35 disabled:cursor-not-allowed'
-              onClick={handleUndo}
-            >
-              <TbArrowBackUp size={20} />
-            </button>
-            <button
-              type='button'
-              aria-label={t('content.setting.header.redo')}
-              aria-keyshortcuts='Meta+Shift+Z Control+Shift+Z Control+Y'
-              disabled={!canRedo}
-              className='ylc-setting-history-button inline-flex items-center justify-center w-[36px] h-[36px] p-[8px] cursor-pointer rounded-md border-none bg-transparent transition-colors duration-160 ylc-theme-focus-ring-soft ylc-theme-text-secondary hover:text-[var(--ylc-text-primary)] disabled:opacity-35 disabled:cursor-not-allowed'
-              onClick={handleRedo}
-            >
-              <TbArrowForwardUp size={20} />
-            </button>
-            <button
-              type='button'
-              data-ylc-setting-close-button
-              aria-label={t('content.aria.close')}
-              className='ylc-setting-close-button inline-flex items-center justify-center w-[40px] h-[40px] p-[8px] cursor-pointer rounded-md border-none bg-transparent transition-colors duration-160 ylc-theme-focus-ring-soft ylc-theme-text-secondary hover:text-[var(--ylc-text-primary)]'
-              onClick={handleClose}
-            >
-              <RiCloseLine size={24} />
-            </button>
+            <HeaderActionTooltip label={t('content.setting.header.undo')}>
+              <button
+                type='button'
+                aria-label={t('content.setting.header.undo')}
+                aria-keyshortcuts='Meta+Z Control+Z'
+                disabled={!canUndo}
+                className='ylc-setting-history-button inline-flex items-center justify-center w-[36px] h-[36px] p-[8px] cursor-pointer rounded-md border-none bg-transparent transition-colors duration-160 ylc-theme-focus-ring-soft ylc-theme-text-secondary hover:text-[var(--ylc-text-primary)] disabled:opacity-35 disabled:cursor-not-allowed'
+                onClick={handleUndo}
+              >
+                <TbArrowBackUp size={20} />
+              </button>
+            </HeaderActionTooltip>
+            <HeaderActionTooltip label={t('content.setting.header.redo')}>
+              <button
+                type='button'
+                aria-label={t('content.setting.header.redo')}
+                aria-keyshortcuts='Meta+Shift+Z Control+Shift+Z Control+Y'
+                disabled={!canRedo}
+                className='ylc-setting-history-button inline-flex items-center justify-center w-[36px] h-[36px] p-[8px] cursor-pointer rounded-md border-none bg-transparent transition-colors duration-160 ylc-theme-focus-ring-soft ylc-theme-text-secondary hover:text-[var(--ylc-text-primary)] disabled:opacity-35 disabled:cursor-not-allowed'
+                onClick={handleRedo}
+              >
+                <TbArrowForwardUp size={20} />
+              </button>
+            </HeaderActionTooltip>
+            <HeaderActionTooltip label={t('content.aria.close')}>
+              <button
+                type='button'
+                data-ylc-setting-close-button
+                aria-label={t('content.aria.close')}
+                className='ylc-setting-close-button inline-flex items-center justify-center w-[40px] h-[40px] p-[8px] cursor-pointer rounded-md border-none bg-transparent transition-colors duration-160 ylc-theme-focus-ring-soft ylc-theme-text-secondary hover:text-[var(--ylc-text-primary)]'
+                onClick={handleClose}
+              >
+                <RiCloseLine size={24} />
+              </button>
+            </HeaderActionTooltip>
           </div>
         </header>
         <PersistenceNotice />
@@ -266,7 +279,7 @@ export const YTDLiveChatSetting = ({ open, onOpenChange }: YTDLiveChatSettingPro
           tabIndex={-1}
           aria-labelledby={`ylc-tab-${menuItem}`}
           data-ylc-setting-scroll-container='true'
-          className='min-h-0 flex-auto overflow-y-auto h-[380px] p-2 rounded-2xl'
+          className='min-h-0 flex-auto overflow-y-auto h-[clamp(380px,64dvh,560px)] p-2 rounded-2xl'
           style={{ overscrollBehavior: 'contain' }}
           onScroll={event => {
             scrollPositionsRef.current[menuItem] = event.currentTarget.scrollTop

@@ -12,6 +12,7 @@ import { MAX_PRESET_NAME_LENGTH } from '@/shared/settings/persistConfig'
 import { deletePresetAtom, effectiveProfileAtom, presetsAtom, updatePresetNameAtom } from '@/shared/state'
 import { useStyleHistoryCommands } from '../../styleHistoryCommands'
 import { getModalParentElement } from '../../utils/getModalParentElement'
+import { PresetSample } from './PresetSample'
 import { getPresetDisplayTitle } from './presetDisplayTitle'
 
 interface PresetItemType {
@@ -117,47 +118,50 @@ export const PresetItem = ({ id, reorder, focusName = false, onNameFocused, poin
       >
         <TbGripVertical size={20} aria-hidden='true' />
       </button>
-      <input
-        ref={nameInputRef}
-        type='text'
-        value={isBuiltIn ? displayTitle : nameDraft}
-        onFocus={() => {
-          editingNameRef.current = true
-          nameAtFocusRef.current = displayTitle
-        }}
-        onChange={event => {
-          nameDraftRef.current = event.target.value
-          setNameDraft(event.target.value)
-        }}
-        onBlur={() => {
-          editingNameRef.current = false
-          if (nameDraftRef.current === nameAtFocusRef.current) {
-            // Merely focusing the field must not overwrite an external rename.
-            nameDraftRef.current = displayTitle
-            setNameDraft(displayTitle)
-          } else {
-            commitName()
-          }
-        }}
-        onKeyDown={event => {
-          if (event.nativeEvent.isComposing || isBuiltIn) return
-          if (event.key === 'Enter') {
-            event.preventDefault()
-            event.currentTarget.blur()
-          } else if (event.key === 'Escape') {
-            event.preventDefault()
-            event.stopPropagation()
-            nameDraftRef.current = displayTitle
-            setNameDraft(displayTitle)
-            event.currentTarget.blur()
-          }
-        }}
-        maxLength={MAX_PRESET_NAME_LENGTH}
-        readOnly={isBuiltIn}
-        aria-label={t('content.aria.presetName')}
-        title={displayTitle || t('content.preset.addItemTitle')}
-        className='ylc-preset-name'
-      />
+      <div className='ylc-preset-identity'>
+        {profile ? <PresetSample profile={profile} /> : null}
+        <input
+          ref={nameInputRef}
+          type='text'
+          value={isBuiltIn ? displayTitle : nameDraft}
+          onFocus={() => {
+            editingNameRef.current = true
+            nameAtFocusRef.current = displayTitle
+          }}
+          onChange={event => {
+            nameDraftRef.current = event.target.value
+            setNameDraft(event.target.value)
+          }}
+          onBlur={() => {
+            editingNameRef.current = false
+            if (nameDraftRef.current === nameAtFocusRef.current) {
+              // Merely focusing the field must not overwrite an external rename.
+              nameDraftRef.current = displayTitle
+              setNameDraft(displayTitle)
+            } else {
+              commitName()
+            }
+          }}
+          onKeyDown={event => {
+            if (event.nativeEvent.isComposing || isBuiltIn) return
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              event.currentTarget.blur()
+            } else if (event.key === 'Escape') {
+              event.preventDefault()
+              event.stopPropagation()
+              nameDraftRef.current = displayTitle
+              setNameDraft(displayTitle)
+              event.currentTarget.blur()
+            }
+          }}
+          maxLength={MAX_PRESET_NAME_LENGTH}
+          readOnly={isBuiltIn}
+          aria-label={t('content.aria.presetName')}
+          title={displayTitle || t('content.preset.addItemTitle')}
+          className='ylc-preset-name'
+        />
+      </div>
       <div data-ylc-preset-actions className='ylc-preset-actions'>
         <button
           type='button'

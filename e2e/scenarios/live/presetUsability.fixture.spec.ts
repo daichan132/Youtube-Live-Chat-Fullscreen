@@ -255,6 +255,7 @@ test('shows a pointer-following drag preview, ignores jitter, and saves only on 
   await page.mouse.move(x, targetY, { steps: 8 })
   const ghost = page.locator('[data-ylc-preset-drag-preview]')
   await expect(ghost).toBeVisible()
+  await expect(ghost.locator('[data-ylc-preset-sample]')).toBeVisible()
   await expect(first).toHaveAttribute('data-ylc-preset-dragging', 'true')
   await expect(async () => {
     const ghostBox = await ghost.boundingBox()

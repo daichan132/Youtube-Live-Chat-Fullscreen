@@ -12,7 +12,8 @@ import {
   TbPalette,
   TbPin,
   TbReset,
-  TbSpacingHorizontal,
+  TbSpacingVertical,
+  TbTextShadow,
   TbTextSize,
   TbTypography,
   TbUser,
@@ -21,6 +22,7 @@ import {
 import { Switch } from '@/shared/components/Switch'
 import { useT } from '@/shared/i18n/react'
 import { effectiveAppearanceAtoms, effectiveDisplayAtoms, membershipNameUsesDefaultColorAtom } from '@/shared/state'
+import { cn } from '@/shared/utils/cn'
 import { useStyleHistoryCommands } from '../styleHistoryCommands'
 import { FontFamilyInput } from './YLCChangeItems/FontFamilyInput'
 import { YLCColorPicker } from './YLCChangeItems/YLCColorPicker'
@@ -48,9 +50,20 @@ const ControlRow = ({ icon: Icon, title, children }: { icon: IconType; title: st
   </div>
 )
 
-const ToggleRow = ({ icon: Icon, title, children }: { icon: IconType; title: string; children: ReactNode }) => (
+const ToggleRow = ({
+  icon: Icon,
+  title,
+  dependent = false,
+  children,
+}: {
+  icon: IconType
+  title: string
+  /** Indents a setting that only takes effect while the one above it is on. */
+  dependent?: boolean
+  children: ReactNode
+}) => (
   // biome-ignore lint/a11y/noLabelWithoutControl: the toggle <input> control is supplied through the children prop
-  <label className='ylc-row'>
+  <label className={cn('ylc-row', dependent && 'ylc-row--dependent')}>
     <span className='ylc-row-label'>
       <span className='ylc-row-icon' aria-hidden='true'>
         <Icon size={19} />
@@ -137,7 +150,7 @@ export const SettingContent = () => {
           <ToggleSettingSwitch settingKey='idleVisibility' label={t('content.setting.alwaysOnDisplay')} />
         </ToggleRow>
         {showWhenIdle && (
-          <ToggleRow icon={TbMessageCircle} title={t('content.setting.chatOnlyDisplay')}>
+          <ToggleRow icon={TbMessageCircle} title={t('content.setting.chatOnlyDisplay')} dependent>
             <ToggleSettingSwitch settingKey='contentMode' label={t('content.setting.chatOnlyDisplay')} />
           </ToggleRow>
         )}
@@ -146,6 +159,10 @@ export const SettingContent = () => {
       <SettingGroup legend={t('content.setting.group.colors')}>
         <ControlRow icon={TbPaint} title={t('content.setting.backgroundColor')}>
           <YLCColorPicker settingKey='backgroundColor' labelKey='content.setting.backgroundColor' />
+        </ControlRow>
+        {/* Blur softens the video behind the background; it never touches the text. */}
+        <ControlRow icon={TbBlur} title={t('content.setting.blur')}>
+          <YLCNumberSlider settingKey='blur' labelKey='content.setting.blur' />
         </ControlRow>
         <ControlRow icon={TbPalette} title={t('content.setting.fontColor')}>
           <YLCColorPicker settingKey='fontColor' labelKey='content.setting.fontColor' />
@@ -162,13 +179,10 @@ export const SettingContent = () => {
         <ControlRow icon={TbTextSize} title={t('content.setting.fontSize')}>
           <YLCNumberSlider settingKey='fontSize' labelKey='content.setting.fontSize' />
         </ControlRow>
-        <ControlRow icon={TbTypography} title={t('content.setting.textShadow')}>
+        <ControlRow icon={TbTextShadow} title={t('content.setting.textShadow')}>
           <YLCNumberSlider settingKey='textShadow' labelKey='content.setting.textShadow' />
         </ControlRow>
-        <ControlRow icon={TbBlur} title={t('content.setting.blur')}>
-          <YLCNumberSlider settingKey='blur' labelKey='content.setting.blur' />
-        </ControlRow>
-        <ControlRow icon={TbSpacingHorizontal} title={t('content.setting.space')}>
+        <ControlRow icon={TbSpacingVertical} title={t('content.setting.space')}>
           <YLCNumberSlider settingKey='spacing' labelKey='content.setting.space' />
         </ControlRow>
       </SettingGroup>

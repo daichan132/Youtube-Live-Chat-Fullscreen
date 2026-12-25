@@ -53,6 +53,20 @@ describe('PresetItem', () => {
     expect(queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('shows a sample of the saved style beside its name', () => {
+    const profile = store.get(chatSettingsStateAtom).profile
+    const appearance = { ...profile.appearance, backgroundColor: { r: 1, g: 2, b: 3, a: 0.4 } }
+    store.set(chatSettingsStateAtom, {
+      ...DEFAULT_CHAT_SETTINGS,
+      presets: [{ kind: 'custom', id: 'custom', name: 'Custom Preset', profile: { ...profile, appearance } }],
+    })
+    const { getByDisplayValue } = renderWithStore(<PresetItem id='custom' reorder={reorder} />, store)
+
+    const sample = getByDisplayValue('Custom Preset').previousElementSibling
+    expect(sample).toHaveAttribute('data-ylc-preset-sample')
+    expect(sample?.querySelector('.ylc-color-swatch-fill')).toHaveStyle({ backgroundColor: 'rgba(1, 2, 3, 0.4)' })
+  })
+
   it('persists a custom name only when editing is committed', () => {
     const profile = store.get(chatSettingsStateAtom).profile
     store.set(chatSettingsStateAtom, {

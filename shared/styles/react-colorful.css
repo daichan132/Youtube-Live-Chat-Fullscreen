@@ -151,6 +151,11 @@
   border-radius: 9999px;
 }
 
+/* The transparent end of the alpha track is white; without an edge it vanishes on a light card. */
+.ylc-color-popover .react-colorful__alpha-gradient {
+  box-shadow: inset 0 0 0 1px var(--ylc-preview-border-strong);
+}
+
 .ylc-color-popover .react-colorful__pointer {
   width: 18px;
   height: 18px;
