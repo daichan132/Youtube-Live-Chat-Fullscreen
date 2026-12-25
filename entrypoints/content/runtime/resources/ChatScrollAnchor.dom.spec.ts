@@ -44,7 +44,7 @@ describe('transition-scoped chat scroll anchoring', () => {
   it('preserves the reading row through viewport movement and changes above that row', () => {
     const { scroller, anchor, layout } = fixture()
     const y = anchor.getBoundingClientRect().top
-    const lease = preserveChatScroll(document.body, 310)
+    const lease = preserveChatScroll(document.body, { follow: true })
     layout.top += 44
     layout.height -= 96
     lease?.restore()
@@ -58,7 +58,7 @@ describe('transition-scoped chat scroll anchoring', () => {
 
   it('keeps a bottom follower at the latest messages as the viewport shrinks and messages arrive', () => {
     const { scroller, layout, hitTest } = fixture(true)
-    const lease = preserveChatScroll(document.body, 310)
+    const lease = preserveChatScroll(document.body, { follow: true })
     expect(hitTest).not.toHaveBeenCalled()
     layout.height = 280
     lease?.restore()
@@ -71,7 +71,7 @@ describe('transition-scoped chat scroll anchoring', () => {
 
   it.each(['wheel', 'touchstart', 'pointerdown', 'keyboard', 'jump'])('yields to %s input without replaying or preventing it', type => {
     const { scroller, layout } = fixture()
-    const lease = preserveChatScroll(document.body, 310)
+    const lease = preserveChatScroll(document.body, { follow: true })
     const event =
       type === 'keyboard'
         ? new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true, cancelable: true })
@@ -89,7 +89,7 @@ describe('transition-scoped chat scroll anchoring', () => {
 
   it('restores inline values and priorities, cancels work, and ignores stale callbacks on release', () => {
     const { scroller, layout } = fixture()
-    const lease = preserveChatScroll(document.body, 310)
+    const lease = preserveChatScroll(document.body, { follow: true })
     expect(scroller.style.getPropertyValue('overflow-anchor')).toBe('none')
     lease?.stop()
     lease?.stop()
@@ -108,36 +108,25 @@ describe('transition-scoped chat scroll anchoring', () => {
     expect(cancelAnimationFrame).toHaveBeenCalledWith(1)
   })
 
-  it('finishes the last correction at the transition deadline and then restores native scrolling', () => {
-    const { scroller, layout } = fixture(true)
-    preserveChatScroll(document.body, 310)
-    layout.height = 280
-    vi.advanceTimersByTime(310)
-    expect(scroller.scrollTop).toBe(720)
-    expect(scroller.style.getPropertyValue('scroll-behavior')).toBe('smooth')
-    expect(vi.getTimerCount()).toBe(0)
-  })
-
   it('suppresses the jump control only for animated bottom following, including nested measurement', () => {
     fixture(true)
-    const lease = preserveChatScroll(document.body, 310)
+    const lease = preserveChatScroll(document.body, { follow: true })
     expect(document.body.classList.contains('ylc-chat-scroll-following')).toBe(true)
-    const measurement = preserveChatScroll(document.body, 0)
+    const measurement = preserveChatScroll(document.body, { follow: false })
     measurement?.restore()
     measurement?.stop()
     expect(document.body.classList.contains('ylc-chat-scroll-following')).toBe(true)
-    vi.advanceTimersByTime(310)
-    expect(document.body.classList.contains('ylc-chat-scroll-following')).toBe(false)
     lease?.stop()
+    expect(document.body.classList.contains('ylc-chat-scroll-following')).toBe(false)
     fixture(false)
-    const history = preserveChatScroll(document.body, 310)
+    const history = preserveChatScroll(document.body, { follow: true })
     expect(document.body.classList.contains('ylc-chat-scroll-following')).toBe(false)
     history?.stop()
   })
 
   it.each(['wheel', 'touchstart', 'pointerdown', 'keydown'])('restores the native jump control immediately on %s', type => {
     fixture(true)
-    const lease = preserveChatScroll(document.body, 310)
+    const lease = preserveChatScroll(document.body, { follow: true })
     document.body.dispatchEvent(
       type === 'keydown' ? new KeyboardEvent(type, { key: 'PageUp', bubbles: true }) : new Event(type, { bubbles: true }),
     )
@@ -147,7 +136,7 @@ describe('transition-scoped chat scroll anchoring', () => {
 
   it('does not overwrite a newer native inline style or retain a replaced reading row', () => {
     const { scroller, anchor, layout } = fixture()
-    const lease = preserveChatScroll(document.body, 310)
+    const lease = preserveChatScroll(document.body, { follow: true })
     scroller.style.setProperty('overflow-anchor', 'auto', 'important')
     anchor.remove()
     layout.top = 100

@@ -66,7 +66,6 @@
       "settingsFrameTitle": "全屏聊天设置",
       "reorderPreset": "调整 {name} 的顺序",
       "presetName": "预设名称",
-      "applyPreset": "应用 {name}",
       "deletePreset": "删除 {name}",
       "presetMoved": "已将 {name} 移至第 {position} 位",
       "colorPicker": "颜色选择器",

@@ -66,7 +66,6 @@
       "settingsFrameTitle": "Postavke chata na cijelom zaslonu",
       "reorderPreset": "Promijeni redoslijed predloška „{name}“",
       "presetName": "Naziv predloška",
-      "applyPreset": "Primijeni predložak „{name}“",
       "deletePreset": "Izbriši predložak „{name}“",
       "presetMoved": "Predložak „{name}“ je premješten na položaj {position}",
       "colorPicker": "Odabir boje",

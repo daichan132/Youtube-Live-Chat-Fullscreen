@@ -122,7 +122,7 @@ describe('PresetItem', () => {
       messages: {
         ...store.get(localeStateAtom).messages,
         'content.aria.reorderPreset': 'Reorder {name}',
-        'content.aria.applyPreset': 'Apply {name}',
+        'content.preset.current': 'Current',
         'content.aria.deletePreset': 'Delete {name}',
       },
     })
@@ -130,7 +130,7 @@ describe('PresetItem', () => {
     const { getByRole } = renderWithStore(<PresetItem id='custom' reorder={reorder} />, store)
 
     expect(getByRole('button', { name: `Reorder ${name}` })).toBeInTheDocument()
-    expect(getByRole('button', { name: `Apply ${name}` })).toBeInTheDocument()
+    expect(getByRole('button', { name: `Current: ${name}` })).toBeInTheDocument()
     expect(getByRole('button', { name: `Delete ${name}` })).toBeInTheDocument()
   })
 
@@ -144,19 +144,19 @@ describe('PresetItem', () => {
       ...store.get(localeStateAtom),
       messages: {
         ...store.get(localeStateAtom).messages,
-        'content.aria.applyPreset': 'Apply {name}',
+        'content.preset.current': 'Current',
         'content.preset.addItemTitle': 'Untitled',
       },
     })
 
     const { getByRole } = renderWithStore(<PresetItem id='blank' reorder={reorder} />, store)
 
-    expect(getByRole('button', { name: 'Apply Untitled' })).toBeInTheDocument()
+    expect(getByRole('button', { name: 'Current: Untitled' })).toBeInTheDocument()
   })
 
   it('disables applying a missing preset', () => {
     const { getByRole } = renderWithStore(<PresetItem id='missing' reorder={reorder} />, store)
-    expect(getByRole('button', { name: 'content.aria.applyPreset' })).toBeDisabled()
+    expect(getByRole('button', { name: /^content\.preset\.apply:/ })).toBeDisabled()
   })
   it('marks matching profiles as current, follows preview changes, and ignores geometry-only changes', () => {
     const current = store.get(chatSettingsStateAtom)
@@ -165,7 +165,7 @@ describe('PresetItem', () => {
       presets: [...current.presets, { kind: 'custom', id: 'matching', name: 'Matching', profile: current.profile }],
     })
     const { getByRole } = renderWithStore(<PresetItem id='matching' reorder={reorder} />, store)
-    const apply = getByRole('button', { name: 'content.aria.applyPreset' })
+    const apply = getByRole('button', { name: 'content.preset.current: Matching' })
     expect(apply).toHaveAttribute('aria-pressed', 'true')
     expect(apply).toBeEnabled()
     act(() =>
@@ -184,6 +184,7 @@ describe('PresetItem', () => {
       }),
     )
     expect(apply).toHaveAttribute('aria-pressed', 'false')
+    expect(apply).toHaveAccessibleName('content.preset.apply: Matching')
     expect(apply).toBeEnabled()
     act(() => store.set(editorSessionStateAtom, { draftProfile: null, past: [], future: [], activeGesture: null }))
     expect(apply).toHaveAttribute('aria-pressed', 'true')

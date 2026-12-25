@@ -66,7 +66,6 @@
       "settingsFrameTitle": "تنظیمات چت تمام‌صفحه",
       "reorderPreset": "جابه‌جایی {name}",
       "presetName": "نام پیش‌تنظیم",
-      "applyPreset": "اعمال {name}",
       "deletePreset": "حذف {name}",
       "presetMoved": "{name} به جایگاه {position} منتقل شد",
       "colorPicker": "انتخاب‌گر رنگ",

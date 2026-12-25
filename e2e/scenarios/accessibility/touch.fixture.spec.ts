@@ -6,14 +6,10 @@ import type { Page } from '@playwright/test'
 
 test.use({ hasTouch: true, reducedMotion: 'reduce' })
 
-// The themes in the popup are only 36 pixels high and the tabs in a narrow window 40, because the rules for these
-// places win over the one for touch screens.
-const KNOWN = '[type="radio"], [role="tab"]'
-
 /** The controls that are smaller, with their sizes. A label is a part of its control. */
 const tooSmall = async (page: Page) => {
   const controls = page
-    .locator(`:is(button, a, select, input:not([type="file"]), [role="slider"], [role="option"]):not(${KNOWN})`)
+    .locator(':is(button, a, select, input:not([type="file"]), [role="slider"], [role="option"])')
     .filter({ visible: true })
   expect(await controls.count()).toBeGreaterThan(5)
   return controls.evaluateAll(found =>

@@ -52,3 +52,36 @@ test('reaches every control with Tab, in the order in which they are read', asyn
     'Support on Ko-fi',
   ])
 })
+
+for (const { key, direction } of [
+  { key: 'Tab', direction: 'down' },
+  { key: 'Shift+Tab', direction: 'up' },
+]) {
+  test(`shows the whole line around a control that ${key} has scrolled ${direction} to`, async ({ page, openSettingsPage }) => {
+    const settings = await openSettingsPage({ viewport: { width: 420, height: 420 } })
+    const panel = settings.body()
+    if (direction === 'up') await panel.evaluate(body => body.scrollTo(0, body.scrollHeight))
+    const cutOff: string[] = []
+    let scrolled = 0
+    let before = await panel.evaluate(body => body.scrollTop)
+    for (let stop = 0; stop < 30; stop++) {
+      await page.keyboard.press(key)
+      const { name, room, top } = await panel.evaluate(body => {
+        const focused = document.activeElement
+        if (!focused || !body.contains(focused)) return { name: '', room: Number.POSITIVE_INFINITY, top: body.scrollTop }
+        const [inner, outer] = [focused.getBoundingClientRect(), body.getBoundingClientRect()]
+        return {
+          name: focused.getAttribute('aria-label') ?? focused.id,
+          room: Math.min(inner.top - outer.top, outer.bottom - inner.bottom),
+          top: body.scrollTop,
+        }
+      })
+      // The line is 2 pixels wide and 2 pixels away from the control.
+      if (room < 4) cutOff.push(`${name}: ${room}`)
+      if (top !== before) scrolled++
+      before = top
+    }
+    expect(scrolled).toBeGreaterThan(2)
+    expect(cutOff).toEqual([])
+  })
+}

@@ -51,7 +51,7 @@ it('stops a transition after its iframe realm is destroyed without reading revok
   const scroller = body.querySelector('#item-scroller') as HTMLElement
   Object.defineProperty(scroller, 'clientHeight', { value: 100 })
   Object.defineProperty(scroller, 'scrollHeight', { value: 200 })
-  const lease = preserveChatScroll(body, 310)
+  const lease = preserveChatScroll(body, { follow: true })
   expect(lease).not.toBeNull()
 
   revokeNode(body)

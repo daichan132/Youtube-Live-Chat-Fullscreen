@@ -54,7 +54,7 @@ describe('AddPresetItem', () => {
 
     const savedCard = getByDisplayValue('content.preset.addItemTitle').closest('[data-ylc-preset-item]')
     if (!(savedCard instanceof HTMLElement)) throw new Error('Missing saved preset card.')
-    fireEvent.click(within(savedCard).getByRole('button', { name: 'content.aria.applyPreset' }))
+    fireEvent.click(within(savedCard).getByRole('button', { name: /^content\.preset\.(apply|current):/ }))
 
     expect(store.get(chatSettingsStateAtom).profile).toEqual(savedProfile)
     expect(store.get(chatSettingsStateAtom).geometry).toEqual(currentGeometry)

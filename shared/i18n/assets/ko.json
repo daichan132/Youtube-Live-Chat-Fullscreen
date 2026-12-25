@@ -66,7 +66,6 @@
       "settingsFrameTitle": "전체화면 채팅 설정",
       "reorderPreset": "{name} 순서 변경",
       "presetName": "프리셋 이름",
-      "applyPreset": "{name} 적용",
       "deletePreset": "{name} 삭제",
       "presetMoved": "{name} 프리셋을 {position}번째로 이동했습니다",
       "colorPicker": "색상 선택",

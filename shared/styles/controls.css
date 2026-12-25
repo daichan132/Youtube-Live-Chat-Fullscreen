@@ -1227,6 +1227,8 @@
   --ylc-body-inline: 12px;
   --ylc-body-bottom: 12px;
   padding: var(--ylc-body-top) var(--ylc-body-inline) var(--ylc-body-bottom);
+  /* Tab stops scrolling as soon as a control is in view. Leave room for its focus ring and the scroll hint. */
+  scroll-padding-block: 12px;
 }
 
 /* ── Scroll hints ── */
@@ -2039,6 +2041,7 @@ input.ylc-preset-name:focus-visible {
   .ylc-color-trigger,
   .ylc-theme-segment-option,
   .ylc-theme-tab,
+  .ylc-theme-setting-header .ylc-theme-tab,
   input.ylc-preset-name,
   .ylc-preset-grip,
   .ylc-preset-apply,

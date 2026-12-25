@@ -66,7 +66,6 @@
       "settingsFrameTitle": "การตั้งค่าแชทเต็มหน้าจอ",
       "reorderPreset": "จัดลำดับ {name}",
       "presetName": "ชื่อค่าตั้งล่วงหน้า",
-      "applyPreset": "ใช้ {name}",
       "deletePreset": "ลบ {name}",
       "presetMoved": "ย้าย {name} ไปที่ลำดับที่ {position} แล้ว",
       "colorPicker": "เครื่องมือเลือกสี",

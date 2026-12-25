@@ -66,7 +66,6 @@
       "settingsFrameTitle": "Pilnekrāna čata iestatījumi",
       "reorderPreset": "Pārvietot sagatavi „{name}“",
       "presetName": "Sagataves nosaukums",
-      "applyPreset": "Lietot sagatavi „{name}“",
       "deletePreset": "Dzēst sagatavi „{name}“",
       "presetMoved": "Sagatave „{name}“ ir pārvietota uz pozīciju {position}",
       "colorPicker": "Krāsu atlasītājs",

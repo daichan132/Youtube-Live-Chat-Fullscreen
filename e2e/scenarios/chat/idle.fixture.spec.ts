@@ -65,3 +65,35 @@ test('stays while the viewer works in another window', async ({ page, overlay, o
   await overlay.emulateDocumentFocus(true)
   await expect(overlay.chatViewport()).toHaveCSS('opacity', '0')
 })
+
+test('fades after the settings are closed with the pointer, but not while the keyboard is on its controls', async ({
+  page,
+  overlay,
+  openOverlay,
+}) => {
+  await openOverlay({ layout, display: { idleVisibility: 'auto-hide' } })
+  const settings = await overlay.openSettings()
+  await settings.closeButton().click()
+  await expect(overlay.settingsWindow()).toHaveCount(0)
+  await expect(overlay.settingsButton()).toBeFocused()
+  await pointAtVideo(page)
+  await expect(overlay.chatViewport()).toHaveCSS('opacity', '0')
+  await expect(overlay.controls()).toHaveCSS('opacity', '0')
+
+  // The button is still the one that a key would reach, so the keyboard brings everything back.
+  await page.keyboard.press('Tab')
+  await expect(overlay.controls()).toHaveCSS('opacity', '1')
+  const opacity = () => overlay.chatViewport().evaluate(element => getComputedStyle(element).opacity)
+  await expect.poll(opacity).toBe('1')
+  expect(await expectToStay(opacity, 1300)).toBe('1')
+})
+
+test('stays while the placement menu is open, wherever the pointer is', async ({ page, overlay, openOverlay }) => {
+  await openOverlay({ layout: { ...layout, y: 380 }, display: { idleVisibility: 'auto-hide' } })
+  await overlay.openPlacement()
+  await pointAtVideo(page)
+  const opacity = () => overlay.chatViewport().evaluate(element => getComputedStyle(element).opacity)
+  await expect.poll(opacity).toBe('1')
+  expect(await expectToStay(opacity, 1300)).toBe('1')
+  await expect(overlay.placementPanel()).toBeVisible()
+})

@@ -66,7 +66,6 @@
       "settingsFrameTitle": "Настройки на чата на цял екран",
       "reorderPreset": "Променете позицията на {name}",
       "presetName": "Име на шаблона",
-      "applyPreset": "Приложете {name}",
       "deletePreset": "Изтрийте {name}",
       "presetMoved": "{name} е преместен на позиция {position}",
       "colorPicker": "Избор на цвят",

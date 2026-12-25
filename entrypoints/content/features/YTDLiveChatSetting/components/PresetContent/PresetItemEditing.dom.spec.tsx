@@ -95,7 +95,7 @@ describe('preset name editing inside the settings modal', () => {
       store,
     )
     expect(view.queryByRole('textbox')).not.toBeInTheDocument()
-    fireEvent.keyDown(view.getByRole('button', { name: 'content.aria.applyPreset' }), { key: 'Escape' })
+    fireEvent.keyDown(view.getByRole('button', { name: /^content\.preset\.(apply|current):/ }), { key: 'Escape' })
     expect(onRequestClose).toHaveBeenCalledOnce()
   })
 })

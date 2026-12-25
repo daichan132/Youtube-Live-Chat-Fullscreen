@@ -66,7 +66,6 @@
       "settingsFrameTitle": "Налаштування чату в повноекранному режимі",
       "reorderPreset": "Перемістити пресет «{name}»",
       "presetName": "Назва пресету",
-      "applyPreset": "Застосувати пресет «{name}»",
       "deletePreset": "Видалити пресет «{name}»",
       "presetMoved": "Пресет «{name}» переміщено на позицію {position}",
       "colorPicker": "Вибір кольору",

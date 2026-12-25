@@ -66,7 +66,6 @@
       "settingsFrameTitle": "Configurações do chat em tela cheia",
       "reorderPreset": "Reordenar {name}",
       "presetName": "Nome da predefinição",
-      "applyPreset": "Aplicar {name}",
       "deletePreset": "Excluir {name}",
       "presetMoved": "{name} movido para a posição {position}",
       "colorPicker": "Seletor de cor",

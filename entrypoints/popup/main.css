@@ -156,6 +156,12 @@ html[data-ylc-backup-tab] .ylc-popup {
   min-height: 36px;
 }
 
+@media (pointer: coarse) {
+  .ylc-popup .ylc-theme-segment-option {
+    min-height: 44px;
+  }
+}
+
 .ylc-popup-actions {
   display: flex;
   gap: 8px;

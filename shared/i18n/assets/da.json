@@ -66,7 +66,6 @@
       "settingsFrameTitle": "Indstillinger for fuldskærmschat",
       "reorderPreset": "Flyt {name}",
       "presetName": "Navn på forudindstilling",
-      "applyPreset": "Anvend {name}",
       "deletePreset": "Slet {name}",
       "presetMoved": "{name} blev flyttet til position {position}",
       "colorPicker": "Farvevælger",

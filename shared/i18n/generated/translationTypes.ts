@@ -56,7 +56,6 @@ export type LocaleCode =
   | 'zh_TW'
 
 export type TranslationKey =
-  | 'content.aria.applyPreset'
   | 'content.aria.arrowKeysToMove'
   | 'content.aria.close'
   | 'content.aria.colorPicker'

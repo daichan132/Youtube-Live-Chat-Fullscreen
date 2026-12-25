@@ -90,7 +90,7 @@ export const OverlayControlRail = ({
   const localeCode = useLocaleCode()
   const direction = useLocaleDirection()
   const dragDescriptionId = useId()
-  const [focused, setFocused] = useState(false)
+  const [keyboardFocused, setKeyboardFocused] = useState(false)
   const [placementOpen, setPlacementOpen] = useState(false)
   const [hoveredControl, setHoveredControl] = useState<ControlName | null>(null)
   const [focusedControl, setFocusedControl] = useState<ControlName | null>(null)
@@ -105,6 +105,13 @@ export const OverlayControlRail = ({
   useLayoutEffect(() => {
     onAdjustmentOpenChange?.(placementOpen)
   }, [placementOpen, onAdjustmentOpenChange])
+  // Closing the settings returns the focus to their button, also for the pointer.
+  // Only a viewer who uses the keyboard, or an open menu, needs the controls to stay.
+  const held = keyboardFocused || placementOpen
+  useLayoutEffect(() => {
+    onFocusControls?.(held)
+    return () => onFocusControls?.(false)
+  }, [held, onFocusControls])
   const placementButtonRef = useRef<HTMLButtonElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
@@ -170,7 +177,7 @@ export const OverlayControlRail = ({
     (placementHeightLimit === undefined
       ? placementPanelMaxHeight
       : Math.min(placementPanelMaxHeight ?? placementHeightLimit, placementHeightLimit))
-  const displayed = isReady && (isVisible || focused || placementOpen)
+  const displayed = isReady && (isVisible || held)
   const dragCursorClass = isDragging ? 'cursor-grabbing' : 'cursor-grab'
   const tooltipEnabled = displayed && !placementOpen && !isDragging && !isResizing
   const [hoverReady, setHoverReady] = useState<ControlName | null>(null)
@@ -288,6 +295,7 @@ export const OverlayControlRail = ({
       data-ylc-control-rail-orientation={vertical ? 'vertical' : 'horizontal'}
       className='ylc-overlay-control-rail absolute flex items-center'
       onPointerDownCapture={() => {
+        setKeyboardFocused(false)
         setDismissedFocusControl(null)
         setFocusedControl(null)
       }}
@@ -296,6 +304,7 @@ export const OverlayControlRail = ({
         // focus event. Let the browser's focus-visible modality decide.
         const target = event.target
         if (!(target instanceof Element)) return
+        if (target.matches(':focus-visible')) setKeyboardFocused(true)
         const control = (Object.keys(CONTROL_SELECTORS) as ControlName[]).find(name =>
           target.closest(CONTROL_SELECTORS[name])?.matches(':focus-visible'),
         )
@@ -311,14 +320,10 @@ export const OverlayControlRail = ({
           closePlacement()
         }
       }}
-      onFocusCapture={() => {
-        setFocused(true)
-        onFocusControls?.(true)
-      }}
+      onFocusCapture={event => setKeyboardFocused(event.target.matches(':focus-visible'))}
       onBlurCapture={event => {
         if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return
-        setFocused(false)
-        onFocusControls?.(false)
+        setKeyboardFocused(false)
         // Reaching an adjustment limit can disable the focused button. Keep
         // that pointer/keyboard adjustment session open instead of dismissing it.
         if (!event.relatedTarget && event.target instanceof Element && event.target.matches(':disabled')) return
@@ -331,7 +336,7 @@ export const OverlayControlRail = ({
       style={{
         ...controlPalette,
         ...placement,
-        transition: focused ? 'none' : undefined,
+        transition: held ? 'none' : undefined,
         gap: CONTROL_GAP,
         flexDirection: vertical ? 'column' : 'row',
         opacity: displayed ? 1 : 0,

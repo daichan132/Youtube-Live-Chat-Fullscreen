@@ -18,12 +18,23 @@ import {
   chatChromeInputPanelId,
   chatChromeSelector,
   chatItemListRendererProbe,
+  chatRendererProbe,
 } from '@/entrypoints/content/platform/youtube/selectorCatalog'
 import { preserveChatScroll } from './ChatScrollAnchor'
 
 export type ChatOnlyChromeIntent = 'inactive' | 'hold' | 'expanded' | 'collapsed'
 
-const TRANSITION_FALLBACK_MS = 310
+/** The movement takes 260 ms from its first painted frame, which a busy browser paints late. */
+const MOVEMENT_MS = 310
+const MOVEMENT_CHECK_MS = 50
+/** A page that is not painted never ends its transitions. */
+const MOVEMENT_LIMIT_MS = 2000
+
+const isMoving = (body: HTMLElement) =>
+  [...body.querySelectorAll<HTMLElement>(`${chatRendererProbe.selectors[0]}, ${chatChromeSelector}`)].some(element =>
+    // Read by name: the objects belong to the iframe, and jsdom has no animations.
+    element.getAnimations?.().some(animation => 'transitionProperty' in animation && animation.playState === 'running'),
+  )
 
 const getBody = (iframe: HTMLIFrameElement | null) => {
   try {
@@ -120,7 +131,7 @@ export const createChatChromeLease = (): ChatChromeLease => {
 
   const beginScrollAnchor = () => {
     stopScrollAnchor()
-    if (body && !purchaseOpen) scrollAnchor = preserveChatScroll(body, TRANSITION_FALLBACK_MS)
+    if (body && !purchaseOpen) scrollAnchor = preserveChatScroll(body, { follow: true })
   }
 
   const setPaddingTarget = (collapsed: boolean) => {
@@ -137,6 +148,28 @@ export const createChatChromeLease = (): ChatChromeLease => {
   const clearTimer = () => {
     if (settleTimer !== null) window.clearTimeout(settleTimer)
     settleTimer = null
+  }
+
+  /** Ends the transition and the scroll correction together, once the edges have arrived. */
+  const finishAfterMovement = (onFinished?: () => void) => {
+    clearTimer()
+    const limit = Date.now() + MOVEMENT_LIMIT_MS
+    const check = () => {
+      settleTimer = null
+      if (!isAccessibleNode(body)) {
+        stopScrollAnchor()
+        return
+      }
+      if (isMoving(body) && Date.now() < limit) {
+        settleTimer = window.setTimeout(check, MOVEMENT_CHECK_MS)
+        return
+      }
+      scrollAnchor?.restore()
+      stopScrollAnchor()
+      body.classList.remove(IFRAME_CHAT_ONLY_TRANSITION_CLASS)
+      onFinished?.()
+    }
+    settleTimer = window.setTimeout(check, MOVEMENT_MS)
   }
 
   const disconnectTargetObserver = () => {
@@ -209,7 +242,7 @@ export const createChatChromeLease = (): ChatChromeLease => {
 
   const refreshCollapsedMeasurements = (nextElements = body ? resolveChatOnlyChromeElements(body) : []) => {
     if (!body?.classList.contains(IFRAME_CHAT_ONLY_CLASS)) return
-    const measuredScroll = purchaseOpen ? null : preserveChatScroll(body, 0)
+    const measuredScroll = purchaseOpen ? null : preserveChatScroll(body, { follow: false })
     measureChrome(nextElements)
     measuredScroll?.restore()
     measuredScroll?.stop()
@@ -324,11 +357,7 @@ export const createChatChromeLease = (): ChatChromeLease => {
     body.classList.add(IFRAME_CHAT_ONLY_CLASS)
     setPaddingTarget(true)
     scrollAnchor?.restore()
-    clearTimer()
-    settleTimer = window.setTimeout(() => {
-      body?.classList.remove(IFRAME_CHAT_ONLY_TRANSITION_CLASS)
-      settleTimer = null
-    }, TRANSITION_FALLBACK_MS)
+    finishAfterMovement()
   }
 
   const expand = () => {
@@ -343,13 +372,10 @@ export const createChatChromeLease = (): ChatChromeLease => {
     body.classList.remove(IFRAME_CHAT_ONLY_CLASS)
     setPaddingTarget(false)
     scrollAnchor?.restore()
-    clearTimer()
-    settleTimer = window.setTimeout(() => {
-      body?.classList.remove(IFRAME_CHAT_ONLY_TRANSITION_CLASS)
+    finishAfterMovement(() => {
       clearMeasurements(elements)
       elements = []
-      settleTimer = null
-    }, TRANSITION_FALLBACK_MS)
+    })
   }
 
   const applyRequestedIntent = () => {

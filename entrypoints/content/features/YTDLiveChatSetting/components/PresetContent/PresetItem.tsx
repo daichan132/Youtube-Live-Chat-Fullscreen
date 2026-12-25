@@ -60,10 +60,12 @@ export const PresetItem = ({ id, reorder, focusName = false, onNameFocused, poin
   const editingNameRef = useRef(false)
   // Every row carries the same three controls, so the name is what tells them apart when read aloud.
   // A custom preset whose name the user cleared falls back to the label new presets are born with.
-  const rowLabel = (key: TranslationKey) => formatMessage(t(key), { name: displayTitle || t('content.preset.addItemTitle') })
+  const spokenTitle = displayTitle || t('content.preset.addItemTitle')
+  const rowLabel = (key: TranslationKey) => formatMessage(t(key), { name: spokenTitle })
   const profile = preset?.kind === 'builtin' ? BUILTIN_PRESETS[preset.id].profile : preset?.profile
   const canApply = profile !== undefined
   const isCurrent = profile !== undefined && areChatProfilesEqual(profile, currentProfile)
+  const applyText = t(isCurrent ? 'content.preset.current' : 'content.preset.apply')
   useLayoutEffect(() => {
     const input = nameInputRef.current
     if (!focusName || !input) return
@@ -169,14 +171,15 @@ export const PresetItem = ({ id, reorder, focusName = false, onNameFocused, poin
           disabled={!canApply}
           aria-pressed={isCurrent}
           className='ylc-preset-apply'
-          aria-label={rowLabel('content.aria.applyPreset')}
+          // Starts with the words on the button, in every language, so that it can be named by voice.
+          aria-label={`${applyText}: ${spokenTitle}`}
           onClick={() => {
             if (!profile || isCurrent) return
             commitYLCProfile(profile)
           }}
         >
           {isCurrent ? <TbCheck size={16} aria-hidden='true' /> : null}
-          <span>{t(isCurrent ? 'content.preset.current' : 'content.preset.apply')}</span>
+          <span>{applyText}</span>
         </button>
         <button
           type='button'

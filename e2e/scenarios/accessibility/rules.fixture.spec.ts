@@ -8,11 +8,11 @@ import type { Page } from '@playwright/test'
 
 test.use({ reducedMotion: 'reduce' })
 
-const expectNoViolations = async (page: Page, { part, known = [] }: { part?: string; known?: string[] } = {}) => {
+const expectNoViolations = async (page: Page, { part }: { part?: string } = {}) => {
   const rules = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
   // The page of YouTube around the overlay and the chat in it are not ours.
   if (part) rules.include(part).exclude('[data-ylc-chat]')
-  const violations = (await rules.analyze()).violations.filter(({ id }) => !known.includes(id))
+  const { violations } = await rules.analyze()
   expect(violations.map(({ id, help, nodes }) => ({ id, help, elements: nodes.map(node => node.target.join(' ')) }))).toEqual([])
 }
 
@@ -55,14 +55,12 @@ for (const theme of ['light', 'dark'] as const) {
   })
 
   test(`the presets in the ${theme} theme`, async ({ page, openSettingsPage }) => {
-    // The preset in use shows "Current" but is read out as "Apply Standard".
-    const known = ['label-content-name-mismatch']
     const settings = await openSettingsPage({ theme })
     await settings.presetsTab().click()
-    await expectNoViolations(page, { known })
+    await expectNoViolations(page)
     await settings.addPreset().click()
     await expect(settings.presets()).toHaveCount(8)
-    await expectNoViolations(page, { known })
+    await expectNoViolations(page)
 
     await settings.preset('standard').remove.click()
     await expect(settings.deletion().dialog).toBeVisible()

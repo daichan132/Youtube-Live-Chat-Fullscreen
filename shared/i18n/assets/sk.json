@@ -66,7 +66,6 @@
       "settingsFrameTitle": "Nastavenia chatu na celej obrazovke",
       "reorderPreset": "Zmeniť poradie: {name}",
       "presetName": "Názov predvoľby",
-      "applyPreset": "Použiť {name}",
       "deletePreset": "Odstrániť {name}",
       "presetMoved": "{name} presunuté na pozíciu {position}",
       "colorPicker": "Výber farby",

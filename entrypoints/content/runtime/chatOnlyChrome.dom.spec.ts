@@ -226,6 +226,35 @@ describe('chatOnlyChrome', () => {
     }
   })
 
+  it.each([
+    { ends: 'when the edges have arrived', arrivesAfter: 600, endsAfter: 650 },
+    { ends: 'at a limit, for a page that is not painted', arrivesAfter: Number.POSITIVE_INFINITY, endsAfter: 2100 },
+  ])('ends a movement that started late $ends', ({ arrivesAfter, endsAfter }) => {
+    const { iframe, doc, header, controller } = createMeasuredChromeFixture()
+    try {
+      controller.sync(iframe, 'collapsed')
+      const start = Date.now()
+      const transition = {
+        transitionProperty: 'height',
+        get playState() {
+          return Date.now() - start < arrivesAfter ? 'running' : 'finished'
+        },
+      }
+      Object.defineProperty(header, 'getAnimations', { value: () => [transition] })
+      controller.sync(iframe, 'expanded')
+      vi.advanceTimersByTime(Math.min(arrivesAfter, 1900))
+      expect(doc.body.classList.contains(IFRAME_CHAT_ONLY_TRANSITION_CLASS)).toBe(true)
+      expect(header.style.getPropertyValue(IFRAME_CHAT_ONLY_TARGET_HEIGHT_VAR)).toBe('48px')
+      vi.advanceTimersByTime(endsAfter - Math.min(arrivesAfter, 1900))
+      expect(doc.body.classList.contains(IFRAME_CHAT_ONLY_TRANSITION_CLASS)).toBe(false)
+      expect(header.style.getPropertyValue(IFRAME_CHAT_ONLY_TARGET_HEIGHT_VAR)).toBe('')
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      controller.release()
+      iframe.remove()
+    }
+  })
+
   it('clears a replaced input when collapse restarts before expansion settles', async () => {
     const { iframe, doc, header, input, replacement, controller } = createMeasuredChromeFixture()
     try {

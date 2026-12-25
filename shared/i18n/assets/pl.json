@@ -66,7 +66,6 @@
       "settingsFrameTitle": "Ustawienia czatu na pełnym ekranie",
       "reorderPreset": "Zmień kolejność: {name}",
       "presetName": "Nazwa szablonu",
-      "applyPreset": "Zastosuj {name}",
       "deletePreset": "Usuń {name}",
       "presetMoved": "Przeniesiono {name} na pozycję {position}",
       "colorPicker": "Wybór koloru",

@@ -66,7 +66,6 @@
       "settingsFrameTitle": "Подешавања ћаскања преко целог екрана",
       "reorderPreset": "Премести шаблон „{name}“",
       "presetName": "Назив шаблона",
-      "applyPreset": "Примени шаблон „{name}“",
       "deletePreset": "Обриши шаблон „{name}“",
       "presetMoved": "Шаблон „{name}“ је премештен на позицију {position}",
       "colorPicker": "Бирач боје",

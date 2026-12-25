@@ -4,7 +4,7 @@ import { type ChatStack, installScrollingChat, measureChat, measureFrames, measu
 import { liveStream, replay } from '@e2e/support/youtubeScenario'
 import { expectToStay } from '@e2e/utils/steady'
 import { patchOverlayStore } from '@e2e/utils/storageHelper'
-import type { Page } from '@playwright/test'
+import type { FrameLocator, Page } from '@playwright/test'
 
 // The mode that shows only messages, and the rest of the chat under the pointer. Which elements
 // count as a header or a message box, and when they are let go, is covered without a browser, in
@@ -125,66 +125,78 @@ for (const { kind, header, reducedMotion } of [
   })
 }
 
-test.describe(() => {
-  // With animations, the place is lost in a browser that is busy when the movement starts: the extension
-  // corrects it for 310 ms, and the movement takes 260 ms from the first painted frame.
-  test.use({ reducedMotion: 'reduce' })
+/** Keeps the browser busy when a movement starts, so that its first frame is painted late. */
+const delayFirstFrame = (chat: FrameLocator) =>
+  chat.locator('body').evaluate(body => {
+    let moving = false
+    new MutationObserver(() => {
+      const starts = !moving && body.classList.contains('chat-only-transition-ready')
+      moving = body.classList.contains('chat-only-transition-ready')
+      const until = performance.now() + (starts ? 250 : 0)
+      while (performance.now() < until);
+    }).observe(body, { attributeFilter: ['class'] })
+  })
 
-  for (const { place, scrollTo } of [
-    { place: 'an older message', scrollTo: 240 },
-    { place: 'the newest message', scrollTo: 10_000 },
-  ]) {
-    test(`keeps ${place} in view while the rest of the chat opens and closes`, async ({ page, overlay, openOverlay }) => {
-      await openOverlay({ layout, appearance, display })
-      const chat = overlay.chat()
-      await installScrollingChat(chat)
-      await pointAtVideo(page)
-      const settled = async (stack: ChatStack) => {
-        await expectStack(overlay, stack)
-        await expect(chat.locator('body')).not.toHaveClass(/chat-only-transition-ready/)
-      }
-      await settled(onlyMessages)
-      const scroller = chat.locator('#item-scroller')
-      await expect.poll(() => scroller.evaluate(element => element.style.overflowAnchor)).toBe('')
-      await scroller.evaluate((element, top) => {
-        element.scrollTop = top
-      }, scrollTo)
-      const older = scrollTo === 240
-      await expect(chat.locator('#show-more')).toHaveCSS('visibility', older ? 'visible' : 'hidden')
+for (const { place, scrollTo, busy } of [
+  { place: 'an older message', scrollTo: 240, busy: false },
+  { place: 'the newest message', scrollTo: 10_000, busy: false },
+  { place: 'an older message', scrollTo: 240, busy: true },
+  { place: 'the newest message', scrollTo: 10_000, busy: true },
+]) {
+  test(`keeps ${place} in view while the rest of the chat opens and closes${busy ? ' in a busy browser' : ''}`, async ({
+    page,
+    overlay,
+    openOverlay,
+  }) => {
+    await openOverlay({ layout, appearance, display })
+    const chat = overlay.chat()
+    await installScrollingChat(chat)
+    if (busy) await delayFirstFrame(chat)
+    await pointAtVideo(page)
+    const settled = async (stack: ChatStack) => {
+      await expectStack(overlay, stack)
+      await expect(chat.locator('body')).not.toHaveClass(/chat-only-transition-ready/)
+    }
+    await settled(onlyMessages)
+    const scroller = chat.locator('#item-scroller')
+    await expect.poll(() => scroller.evaluate(element => element.style.overflowAnchor)).toBe('')
+    await scroller.evaluate((element, top) => {
+      element.scrollTop = top
+    }, scrollTo)
+    const older = scrollTo === 240
+    await expect(chat.locator('#show-more')).toHaveCSS('visibility', older ? 'visible' : 'hidden')
 
-      const before = (await measureChat(chat)).scroll
-      const expectSamePlace = async () => {
-        const { sixteenthRow, toEnd } = (await measureChat(chat)).scroll
-        if (older) expect(sixteenthRow).toBeCloseTo(before.sixteenthRow, 0)
-        else expect(toEnd).toBeLessThanOrEqual(1)
-      }
-      const frames = await measureFrames(chat, async () => {
-        await pointAtChat(overlay)
-        await settled(wholeChat)
-        await expectSamePlace()
-        await chat.locator('#items').evaluate(items => {
-          items.insertAdjacentHTML('beforeend', '<yt-live-chat-text-message-renderer>A new message</yt-live-chat-text-message-renderer>')
-        })
-        await expect(expectSamePlace).toPass({ timeout: 3000 })
-        await pointAtVideo(page)
-        await settled(onlyMessages)
-        await expectSamePlace()
+    const before = (await measureChat(chat)).scroll
+    const expectSamePlace = async () => {
+      const { sixteenthRow, toEnd } = (await measureChat(chat)).scroll
+      if (older) expect(sixteenthRow).toBeCloseTo(before.sixteenthRow, 0)
+      else expect(toEnd).toBeLessThanOrEqual(1)
+    }
+    const frames = await measureFrames(chat, async () => {
+      await pointAtChat(overlay)
+      await settled(wholeChat)
+      await expectSamePlace()
+      await chat.locator('#items').evaluate(items => {
+        items.insertAdjacentHTML('beforeend', '<yt-live-chat-text-message-renderer>A new message</yt-live-chat-text-message-renderer>')
       })
-      // YouTube's button to the newest message must not flash while the list changes its height.
-      expect(frames.length).toBeGreaterThan(5)
-      expect(new Set(frames.map(frame => frame.jumpButton))).toEqual(new Set([older ? 'visible' : 'hidden']))
-
-      if (older) {
-        await pointAtChat(overlay)
-        await page.mouse.wheel(0, 100)
-        await expect.poll(async () => (await measureChat(chat)).scroll.top).toBeGreaterThan(before.top + 75)
-        await settled(wholeChat)
-        await expectToStay(async () => (await measureChat(chat)).scroll.top, 200)
-      }
+      await expect(expectSamePlace).toPass({ timeout: 3000 })
+      await pointAtVideo(page)
+      await settled(onlyMessages)
+      await expectSamePlace()
     })
-  }
-})
+    // YouTube's button to the newest message must not flash while the list changes its height.
+    expect(frames.length).toBeGreaterThan(5)
+    expect(new Set(frames.map(frame => frame.jumpButton))).toEqual(new Set([older ? 'visible' : 'hidden']))
 
+    if (older) {
+      await pointAtChat(overlay)
+      await page.mouse.wheel(0, 100)
+      await expect.poll(async () => (await measureChat(chat)).scroll.top).toBeGreaterThan(before.top + 75)
+      await settled(wholeChat)
+      await expectToStay(async () => (await measureChat(chat)).scroll.top, 200)
+    }
+  })
+}
 for (const { change, replacesChat } of [
   { change: 'opens the list of participants', replacesChat: false },
   { change: 'builds the hidden chat anew', replacesChat: true },

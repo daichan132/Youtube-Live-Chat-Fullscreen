@@ -7,8 +7,11 @@ import {
   queryFirstProbe,
 } from '@/entrypoints/content/platform/youtube/selectorCatalog'
 
-/** Own scroll compensation only for a chrome transition, never ordinary chat. */
-export const preserveChatScroll = (body: HTMLElement, durationMs: number) => {
+/**
+ * Own scroll compensation only for a chrome transition, never ordinary chat.
+ * With `follow` it corrects every frame until `stop`: whoever started the movement knows when it has ended.
+ */
+export const preserveChatScroll = (body: HTMLElement, { follow }: { follow: boolean }) => {
   const scroller = queryFirstProbe<HTMLElement>(body, chatMessageScrollerProbe).element
   const view = body.ownerDocument.defaultView
   if (!scroller || !view || scroller.clientHeight <= 0) return null
@@ -30,12 +33,11 @@ export const preserveChatScroll = (body: HTMLElement, durationMs: number) => {
 
   // Native resize handling can briefly reveal its jump button before our
   // bottom correction is processed. History readers keep that control.
-  const suppressJump = following && durationMs > 0
+  const suppressJump = following && follow
   if (suppressJump) body.classList.add(IFRAME_CHAT_SCROLL_FOLLOWING_CLASS)
 
   let stopped = false
   let frame = 0
-  let timer = 0
   let observer: ResizeObserver | null = null
   const stop = () => {
     if (stopped) return
@@ -48,7 +50,6 @@ export const preserveChatScroll = (body: HTMLElement, durationMs: number) => {
     }
     if (suppressJump) body.classList.remove(IFRAME_CHAT_SCROLL_FOLLOWING_CLASS)
     view.cancelAnimationFrame(frame)
-    view.clearTimeout(timer)
     observer?.disconnect()
     for (const type of ['wheel', 'touchstart', 'pointerdown']) body.removeEventListener(type, stop, true)
     body.ownerDocument.removeEventListener('keydown', onKeyDown, true)
@@ -88,7 +89,7 @@ export const preserveChatScroll = (body: HTMLElement, durationMs: number) => {
     restore()
     if (!stopped) frame = view.requestAnimationFrame(tick)
   }
-  if (durationMs > 0) {
+  if (follow) {
     for (const type of ['wheel', 'touchstart', 'pointerdown']) body.addEventListener(type, stop, { capture: true, passive: true })
     body.ownerDocument.addEventListener('keydown', onKeyDown, true)
     frame = view.requestAnimationFrame(tick)
@@ -96,10 +97,6 @@ export const preserveChatScroll = (body: HTMLElement, durationMs: number) => {
       observer = new view.ResizeObserver(restore)
       observer.observe(scroller)
     }
-    timer = view.setTimeout(() => {
-      restore()
-      stop()
-    }, durationMs)
   }
   return { restore, stop }
 }

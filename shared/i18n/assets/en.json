@@ -66,7 +66,6 @@
       "settingsFrameTitle": "Fullscreen chat settings",
       "reorderPreset": "Reorder {name}",
       "presetName": "Preset name",
-      "applyPreset": "Apply {name}",
       "deletePreset": "Delete {name}",
       "presetMoved": "Moved {name} to position {position}",
       "colorPicker": "Color picker",
