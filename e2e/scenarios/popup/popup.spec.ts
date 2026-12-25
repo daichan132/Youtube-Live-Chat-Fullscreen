@@ -46,10 +46,25 @@ const importedSettings = (
 })
 
 test.describe('popup', { tag: '@popup' }, () => {
-  for (const { locale, backupNames, themeNames } of [
-    { locale: 'en', backupNames: ['Export', 'Import'], themeNames: ['Auto', 'Light', 'Dark'] },
-    { locale: 'ja', backupNames: ['書き出し', '読み込み'], themeNames: ['自動', 'ライト', 'ダーク'] },
-    { locale: 'ar', backupNames: ['تصدير', 'استيراد'], themeNames: ['تلقائي', 'فاتح', 'داكن'] },
+  for (const { locale, backupNames, themeNames, linkNames } of [
+    {
+      locale: 'en',
+      backupNames: ['Export', 'Import'],
+      themeNames: ['Auto', 'Light', 'Dark'],
+      linkNames: ['Firefox edition', 'Write a review', 'Star on GitHub'],
+    },
+    {
+      locale: 'ja',
+      backupNames: ['書き出し', '読み込み'],
+      themeNames: ['自動', 'ライト', 'ダーク'],
+      linkNames: ['Firefox 版', 'レビューを書く', 'GitHub で Star'],
+    },
+    {
+      locale: 'ar',
+      backupNames: ['تصدير', 'استيراد'],
+      themeNames: ['تلقائي', 'فاتح', 'داكن'],
+      linkNames: ['إصدار Firefox', 'كتابة مراجعة', 'نجمة على GitHub'],
+    },
   ]) {
     test(`popup controls keep visible labels and fit narrow viewports: ${locale}`, async ({ page, extension }, testInfo) => {
       const originalViewport = page.viewportSize()
@@ -72,10 +87,7 @@ test.describe('popup', { tag: '@popup' }, () => {
           expect(bounds?.width).toBeGreaterThanOrEqual(44)
           expect(bounds?.height).toBeGreaterThanOrEqual(44)
         }
-        for (const name of [
-          ...(locale === 'ja' ? ['Firefox 版'] : ['Firefox edition']),
-          ...(locale === 'ja' ? ['レビューを書く', 'GitHub で Star'] : ['Write a review', 'Star on GitHub']),
-        ]) {
+        for (const name of linkNames) {
           const link = page.getByRole('link', { name, exact: true })
           await expect(link.getByText(name, { exact: true })).toBeVisible()
           const bounds = await link.boundingBox()
