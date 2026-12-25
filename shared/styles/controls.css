@@ -4,7 +4,6 @@
   --ylc-danger-fill-hover: #c83232;
   --ylc-danger-contrast: #ffffff;
   --ylc-border-width: 1px;
-  --ylc-divider-width: 1px;
   --ylc-action-width-popup: 176px;
   --ylc-action-width-setting: 176px;
   --ylc-radius-sm: 6px;
@@ -109,13 +108,10 @@
   --ylc-accent-soft: rgba(47, 111, 237, 0.1);
   --ylc-tooltip-bg: #2b2d35;
   --ylc-tooltip-fg: #f6f7f9;
-  --ylc-panel-glass-bg: rgba(255, 255, 255, 0.82);
-  --ylc-panel-glass-muted-bg: rgba(246, 248, 250, 0.72);
   --ylc-focus-ring: #245fd6;
   --ylc-shadow-sm: 0 1px 2px rgba(15, 20, 25, 0.06), 0 0 0 1px var(--ylc-border);
   --ylc-shadow-md: 0 10px 30px rgba(15, 20, 25, 0.13), 0 0 0 1px var(--ylc-border);
   --ylc-scroll-shadow: rgba(15, 20, 25, 0.16);
-  --ylc-setting-panel-glass-bg: rgba(255, 255, 255, 0.96);
   --ylc-switch-track-off-bg: #dde2e9;
   --ylc-switch-track-on-bg: var(--ylc-accent);
   --ylc-switch-thumb-bg: #ffffff;
@@ -155,13 +151,10 @@
   --ylc-accent-soft: rgba(91, 141, 239, 0.18);
   --ylc-tooltip-bg: #ececed;
   --ylc-tooltip-fg: #18181b;
-  --ylc-panel-glass-bg: rgba(33, 33, 36, 0.82);
-  --ylc-panel-glass-muted-bg: rgba(25, 26, 28, 0.72);
   --ylc-focus-ring: #9dbdff;
   --ylc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--ylc-border);
   --ylc-shadow-md: 0 14px 36px rgba(0, 0, 0, 0.62), 0 0 0 1px var(--ylc-border);
   --ylc-scroll-shadow: rgba(0, 0, 0, 0.55);
-  --ylc-setting-panel-glass-bg: rgba(33, 33, 36, 0.96);
   --ylc-switch-track-off-bg: #45464b;
   --ylc-switch-track-on-bg: var(--ylc-accent);
   --ylc-switch-thumb-bg: #ffffff;
@@ -188,50 +181,11 @@
   color: var(--ylc-text-primary);
 }
 
-.ylc-theme-glass-panel {
-  background-color: var(--ylc-panel-glass-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
-  backdrop-filter: blur(18px) saturate(135%);
-}
-
-.ylc-theme-glass-panel-muted {
-  background-color: var(--ylc-panel-glass-muted-bg);
-  -webkit-backdrop-filter: blur(14px) saturate(125%);
-  backdrop-filter: blur(14px) saturate(125%);
-}
-
-.ylc-setting-panel.ylc-theme-glass-panel {
-  background-color: var(--ylc-setting-panel-glass-bg);
-}
-
 .ylc-setting-panel {
   font-size: 14px;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-}
-
-.ylc-setting-panel .ylc-preset-card {
-  background-color: var(--ylc-bg-surface);
-}
-
-.ylc-setting-panel .ylc-add-preset-button {
-  background-color: var(--ylc-bg-surface);
-}
-
-.ylc-setting-panel .ylc-add-preset-button .ylc-add-preset-icon {
-  border: var(--ylc-border-width) solid var(--ylc-border-strong);
-  background: transparent;
-  background-color: transparent;
-}
-
-.ylc-theme-surface-muted {
-  background-color: var(--ylc-bg-surface-muted);
-  color: var(--ylc-text-primary);
-}
-
-.ylc-theme-elevated {
-  background-color: var(--ylc-bg-surface-elevated);
 }
 
 .ylc-theme-text-primary {
@@ -250,22 +204,6 @@
   border-color: var(--ylc-border);
 }
 
-.ylc-theme-divider {
-  background-color: var(--ylc-divider);
-  height: var(--ylc-divider-width);
-}
-
-.ylc-theme-alpha-checker {
-  background-image:
-    linear-gradient(45deg, var(--ylc-alpha-grid-dark) 25%, transparent 25%, transparent 75%, var(--ylc-alpha-grid-dark) 75%),
-    linear-gradient(45deg, var(--ylc-alpha-grid-dark) 25%, transparent 25%, transparent 75%, var(--ylc-alpha-grid-dark) 75%);
-  background-color: var(--ylc-alpha-grid-light);
-  background-position:
-    0 0,
-    5px 5px;
-  background-size: 10px 10px;
-}
-
 .ylc-theme-shadow-sm {
   box-shadow: var(--ylc-shadow-sm);
 }
@@ -274,30 +212,8 @@
   box-shadow: var(--ylc-shadow-md);
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .ylc-theme-glass-panel {
-    background-color: var(--ylc-bg-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .ylc-theme-glass-panel-muted {
-    background-color: var(--ylc-bg-surface-muted);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
 .ylc-theme-dialog-border {
   border: 1px solid var(--ylc-border);
-}
-
-.ylc-theme-dialog-divider-top {
-  border-top: 1px solid var(--ylc-border);
-}
-
-.ylc-theme-dialog-divider-bottom {
-  border-bottom: 1px solid var(--ylc-border);
 }
 
 .ylc-theme-focus-ring:focus-visible {
@@ -308,61 +224,6 @@
 .ylc-theme-focus-ring-soft:focus-visible {
   outline: 2px solid var(--ylc-focus-ring);
   outline-offset: 2px;
-}
-
-.ylc-theme-icon-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  border: var(--ylc-border-width) solid var(--ylc-border);
-  border-radius: var(--ylc-radius-lg);
-  background: var(--ylc-bg-surface-elevated);
-  color: var(--ylc-text-secondary);
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease;
-}
-
-.ylc-theme-icon-badge-sm {
-  width: 30px;
-  height: 30px;
-}
-
-.ylc-theme-icon-badge-xs {
-  width: 26px;
-  height: 26px;
-  border-radius: var(--ylc-radius-md);
-}
-
-.ylc-action-slot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  flex-shrink: 0;
-  overflow: visible;
-}
-
-.ylc-action-slot-popup {
-  width: min(100%, var(--ylc-action-width-popup));
-}
-
-.ylc-action-slot-setting {
-  width: min(100%, var(--ylc-action-width-setting));
-}
-
-.ylc-action-inner {
-  width: 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .ylc-action-fill {
@@ -617,66 +478,6 @@
   opacity: 0.6;
 }
 
-/* Non-blocking toast — replacement for alert() */
-.ylc-toast-host {
-  position: fixed;
-  bottom: 16px;
-  inset-inline: 0;
-  z-index: var(--ylc-z-toast);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  pointer-events: none;
-}
-
-.ylc-toast {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 100%;
-  padding: 10px 14px;
-  box-sizing: border-box;
-  border: var(--ylc-border-width) solid var(--ylc-border);
-  border-radius: var(--ylc-radius-lg);
-  background: var(--ylc-bg-surface-elevated);
-  color: var(--ylc-text-primary);
-  box-shadow: var(--ylc-shadow-md);
-  font-size: 13px;
-  line-height: 1.4;
-  pointer-events: auto;
-}
-
-.ylc-toast-dot {
-  flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: var(--ylc-accent);
-}
-
-.ylc-toast--error .ylc-toast-dot {
-  background: var(--ylc-danger-text);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ylc-toast {
-    animation: ylc-toast-in 160ms ease;
-  }
-}
-
-@keyframes ylc-toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .ylc-theme-tooltip {
   position: relative;
   display: inline-flex;
@@ -732,29 +533,6 @@
 .ylc-theme-tooltip[data-tooltip]:has(:focus-visible)::after {
   opacity: 1;
   transition-delay: 0s;
-}
-
-.ylc-theme-icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: var(--ylc-border-width) solid transparent;
-  border-radius: 9999px;
-  color: var(--ylc-text-secondary);
-  transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    border-color 160ms ease;
-}
-
-.ylc-theme-icon-button:hover {
-  background: var(--ylc-hover-surface);
-  border-color: var(--ylc-border);
-  color: var(--ylc-text-primary);
-}
-
-.ylc-theme-icon-button:active {
-  opacity: 0.7;
 }
 
 .ylc-theme-footer-links {
@@ -989,44 +767,6 @@
 .ylc-theme-select:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.ylc-theme-input {
-  border: var(--ylc-border-width) solid transparent;
-  border-radius: var(--ylc-radius-lg);
-  background: var(--ylc-control-surface);
-  color: var(--ylc-text-primary);
-}
-
-.ylc-theme-input-borderless {
-  border: none;
-  border-radius: var(--ylc-radius-lg);
-  background: var(--ylc-control-surface);
-  color: var(--ylc-text-primary);
-  appearance: none;
-  -webkit-appearance: none;
-  box-shadow: none;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
-}
-
-.ylc-theme-input-borderless:hover {
-  background: var(--ylc-control-surface-hover);
-}
-
-.ylc-theme-input-borderless::placeholder {
-  color: var(--ylc-text-muted);
-}
-
-.ylc-theme-input-borderless:focus-visible {
-  outline: 2px solid var(--ylc-focus-ring);
-  outline-offset: 2px;
-}
-
-.ylc-theme-input:focus-visible {
-  outline: 2px solid var(--ylc-focus-ring);
-  outline-offset: 2px;
 }
 
 .ylc-font-combobox {
@@ -1337,20 +1077,6 @@
   outline: 2px solid var(--ylc-focus-ring);
 }
 
-.ylc-theme-danger {
-  border: var(--ylc-border-width) solid var(--ylc-danger-border);
-  color: var(--ylc-danger-text);
-  background: transparent;
-}
-
-.ylc-theme-danger:hover {
-  background: var(--ylc-danger-hover);
-}
-
-.ylc-theme-danger:active {
-  background: color-mix(in srgb, var(--ylc-danger-hover) 80%, var(--ylc-danger-border) 20%);
-}
-
 .ylc-overlay-control-icon {
   appearance: none;
   display: inline-flex;
@@ -1412,15 +1138,6 @@
 .ylc-setting-panel select:disabled {
   cursor: not-allowed;
   opacity: 0.5;
-}
-
-.ylc-preset-action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 35px;
-  height: 35px;
-  padding: 7px;
 }
 
 .ylc-dialog-btn {
@@ -1561,8 +1278,7 @@
 }
 
 @media (forced-colors: active) {
-  .ylc-setting-panel,
-  .ylc-theme-glass-panel {
+  .ylc-setting-panel {
     border: 1px solid ButtonText;
   }
   .ylc-theme-tab-active {
@@ -1579,30 +1295,12 @@
 }
 
 .ylc-setting-panel .ylc-theme-surface,
-.ylc-setting-panel .ylc-theme-surface-muted,
-.ylc-setting-panel .ylc-theme-elevated,
-.ylc-setting-panel .ylc-theme-icon-badge,
-.ylc-setting-panel .ylc-theme-icon-badge-sm,
-.ylc-setting-panel .ylc-theme-icon-badge-xs,
-.ylc-setting-panel .ylc-theme-alpha-checker,
 .ylc-setting-panel .ylc-theme-tab,
 .ylc-setting-panel .ylc-theme-tab:hover,
 .ylc-setting-panel .ylc-theme-tab-active,
-.ylc-setting-panel .ylc-theme-tab-active:hover,
-.ylc-setting-panel .ylc-theme-glass-panel-muted {
+.ylc-setting-panel .ylc-theme-tab-active:hover {
   background: transparent;
   background-color: transparent;
-}
-
-.ylc-setting-panel .ylc-theme-icon-badge,
-.ylc-setting-panel .ylc-theme-icon-badge-sm,
-.ylc-setting-panel .ylc-theme-icon-badge-xs {
-  background-color: var(--ylc-bg-surface);
-}
-
-.ylc-setting-panel .ylc-theme-glass-panel-muted {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 /* =========================================================================
@@ -1619,17 +1317,6 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
-}
-
-/* Section label (popup) */
-.ylc-section-label {
-  display: block;
-  padding: 16px 16px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--ylc-text-muted);
 }
 
 /* Fieldset grouping (settings modal) */
@@ -2046,19 +1733,6 @@ input.ylc-preset-name:focus-visible {
     transform: none !important;
   }
 }
-/* Semantic controls and theme rules share one Tailwind component entrypoint. */
-@theme inline {
-  --color-canvas: var(--ylc-bg-canvas);
-  --color-surface: var(--ylc-bg-surface);
-  --color-surface-elevated: var(--ylc-bg-surface-elevated);
-  --color-fg: var(--ylc-text-primary);
-  --color-fg-secondary: var(--ylc-text-secondary);
-  --color-fg-muted: var(--ylc-text-muted);
-  --color-border: var(--ylc-border);
-  --color-accent: var(--ylc-accent);
-  --color-danger: var(--ylc-danger-border);
-}
-
 /* Placement actions mirror the axes of the chat panel. Keep the surface
    legible even when the chat itself uses transparent or custom text colors. */
 .ylc-placement-panel {
@@ -2321,14 +1995,12 @@ input.ylc-preset-name:focus-visible {
   .ylc-preset-grip,
   .ylc-preset-apply,
   .ylc-preset-del,
-  .ylc-preset-action-btn,
   .ylc-overlay-control-icon,
   .ylc-placement-close,
   .ylc-placement-restore,
   .ylc-dialog-btn,
   .ylc-dialog-btn-primary,
   .ylc-range,
-  .ylc-theme-icon-button,
   .ylc-setting-close-button,
   .ylc-setting-history-button,
   .ylc-color-reset {
@@ -2344,7 +2016,6 @@ input.ylc-preset-name:focus-visible {
 
 @media (forced-colors: active) {
   .ylc-theme-select,
-  .ylc-theme-input,
   .ylc-font-combobox-search,
   .ylc-theme-segment,
   .ylc-font-combobox-trigger,
