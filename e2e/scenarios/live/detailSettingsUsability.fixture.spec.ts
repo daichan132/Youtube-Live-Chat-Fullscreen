@@ -55,7 +55,7 @@ test.describe('localized settings header and independent tab scrolling', { tag: 
         await expect(footerLinks).toHaveCount(3)
         await expect(footerLinks.nth(0)).toHaveAttribute('href', /chromewebstore\.google\.com\/.*\/reviews/)
         await expect(footerLinks.nth(1)).toHaveAttribute('href', /github\.com\/daichan132/)
-        await expect(footerLinks.nth(2)).toHaveAttribute('href', /ko-fi\.com/)
+        await expect(footerLinks.nth(2)).toHaveAttribute('href', 'https://ko-fi.com/daichan132')
         for (const link of await footerLinks.all()) await expectInside(link, panel)
         const tabs = settingsFrame.getByRole('tab')
         const undo = header.locator('.ylc-setting-history-button').nth(0)

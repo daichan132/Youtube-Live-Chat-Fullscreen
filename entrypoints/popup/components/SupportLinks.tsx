@@ -41,7 +41,7 @@ export const SupportLinks = () => {
           <FaGithub size={17} aria-hidden='true' />
           <span>{t('popup.starAction')}</span>
         </a>
-        <a href='https://ko-fi.com/D1D01A39U6' target='_blank' rel='noopener noreferrer' className='ylc-btn ylc-support-action'>
+        <a href='https://ko-fi.com/daichan132' target='_blank' rel='noopener noreferrer' className='ylc-btn ylc-support-action'>
           <TbHeart size={17} aria-hidden='true' />
           <span>{t('popup.donateAction')}</span>
         </a>

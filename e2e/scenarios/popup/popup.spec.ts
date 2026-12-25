@@ -364,7 +364,7 @@ test.describe('popup', { tag: '@popup' }, () => {
     await expect(chatToggle).toHaveAttribute('aria-checked', 'true')
 
     const donateLink = page.locator('a[href*="ko-fi.com"]')
-    await expect(donateLink).toHaveCount(1)
+    await expect(donateLink).toHaveAttribute('href', 'https://ko-fi.com/daichan132')
   })
 
   test('imports settings, hydrates them on reopen, and exports the chosen values as a real download', async ({ page, extension }) => {
