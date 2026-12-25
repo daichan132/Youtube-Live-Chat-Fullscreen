@@ -24,4 +24,30 @@
 
 ## GitHub の掲載内容
 
-About、Topics、Social preview を更新するときは、README の製品説明と対応ブラウザに揃える。これらはビルドや公開ワークフローでは更新されない。利用者数や評価を載せる場合は、出典と確認日を記録する。画像は [選択済みのストア画像](../store-assets/chrome-web-store/README.md) を参照する。
+About、Topics、Social preview を更新するときは、README の製品説明と対応ブラウザに揃える。これらはビルドや公開ワークフローでは更新されないため、リポジトリの設定画面で手動で更新する。
+
+| 項目 | 掲載する内容 |
+| --- | --- |
+| About | Keep YouTube's live chat over the fullscreen video. Read, reply, move and restyle it. For Chrome and Firefox. |
+| Topics | `browser-extension` `chrome-extension` `firefox-addon` `youtube` `youtube-live` `live-chat` `livestream` `fullscreen` `overlay` `wxt` `react` `typescript` |
+| Social preview | [social-preview.jpg](../assets/readme/social-preview.jpg)（1280 × 640） |
+
+### 利用者数と評価
+
+利用者数や評価を載せる場合は、出典と確認日を記録する。README のバッジは、shields.io がストアの公開値を読み込んで表示する。手で更新する必要はない。
+
+| 値 | 出典 | 2026-12-25 の表示 |
+| --- | --- | --- |
+| Chrome の利用者数 | [Chrome Web Store](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd) | 20,000 |
+| Chrome の評価 | 同上 | 4.2 / 5（99 件） |
+| Firefox の評価 | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/youtube-live-chat-fullscreen/) | 4.9 / 5（13 件） |
+
+### README の更新
+
+- 冒頭のデモは [デモの記録](../assets/readme/README.md) に、実物と CG の範囲を記している。操作画面が変わってデモと合わなくなったら、撮り直すか外す。
+- 「Requests that became features」には、要望から生まれた最近の変更を 3 件まで載せる。要望の Issue、設定名、公開したバージョンを確認してから入れ替える。要望から公開までの期間を書く場合は、Issue の作成日と release の公開日で確かめる。
+- 3 言語の README は同じ変更で更新する。手順は [翻訳ガイドの管理](../README.md#maintain-translated-guides) を参照する。
+
+### Issue フォーム
+
+[翻訳の修正フォーム](../../.github/ISSUE_TEMPLATE/translation.yml) は `translation` ラベルを付ける。このラベルはリポジトリに作成しておく。ラベルがない間もフォームは使えるが、ラベルは付かない。

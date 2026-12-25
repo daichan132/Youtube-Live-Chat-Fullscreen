@@ -1,13 +1,26 @@
 # Contributing
 
-You can help make fullscreen chat easier to use by reporting a reproducible problem, improving a translation, clarifying a guide, or fixing a focused issue. You do not need to understand the entire runtime to get started.
+You can help make fullscreen chat easier to use by reporting a problem, improving a translation, clarifying a guide, or fixing a focused issue. You do not need to understand the entire runtime to get started, and some of the most useful contributions need no setup at all.
 
 ## Choose a starting point
+
+### Without any setup
+
+A GitHub account is enough. Write in any language you like.
 
 | Contribution | Where to start |
 | --- | --- |
 | Report a problem | Read [Troubleshooting](docs/troubleshooting.md), then use the [bug report form](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=bug.yml) |
-| Propose a feature | Describe the viewing situation and expected behavior in the [feature request form](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=feature.yml) |
+| Propose a feature | Tell us what you were watching and what got in the way in the [feature request form](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=feature.yml) |
+| Fix wording in your language | Send the current text and your suggestion in the [translation form](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=translation.yml) |
+| Ask a question | Start a thread in [Q&A](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/discussions/new?category=q-a) |
+
+The interface is available in 55 locales, and not every one has been proofread by a native speaker. A one-word correction is welcome.
+
+### With a pull request
+
+| Contribution | Where to start |
+| --- | --- |
 | Improve a guide | Find the relevant page in the [documentation index](docs/README.md) |
 | Improve a translation | Edit the source JSON described in [Internationalization](docs/architecture/i18n.md) |
 | Change code or add a test | Use the setup below, then follow the [engineering overview](docs/engineering.md) to the relevant files |

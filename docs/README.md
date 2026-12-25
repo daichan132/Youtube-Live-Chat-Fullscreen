@@ -10,11 +10,11 @@ Product introductions, user guides, and troubleshooting are available in English
 - 日本語: [紹介](translations/README.ja.md) · [使い方](translations/user-guide.ja.md) · [トラブル対処](translations/troubleshooting.ja.md)
 - 繁體中文: [專案介紹](translations/README.zh-TW.md) · [使用指南](translations/user-guide.zh-TW.md) · [疑難排解](translations/troubleshooting.zh-TW.md)
 
-The user guide covers panel placement, appearance, presets, and backups. Troubleshooting helps with missing or empty chat and useful bug reports. For private vulnerability reports, follow the [security policy](../SECURITY.md) in English.
+The user guide covers panel placement, appearance, presets, and backups. Troubleshooting helps with missing chat, hidden messages, and useful bug reports. Questions are welcome in [Q&A](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/discussions/new?category=q-a), in any language. For private vulnerability reports, follow the [security policy](../SECURITY.md) in English.
 
 ## Contribute
 
-Start with [Contributing](../CONTRIBUTING.md) for setup and verification, then read the [engineering overview](engineering.md) for a code map.
+Reports, ideas, and wording fixes [need no setup](../CONTRIBUTING.md#without-any-setup). For code, start with [Contributing](../CONTRIBUTING.md) for setup and verification, then read the [engineering overview](engineering.md) for a code map.
 
 | Area | Guide |
 | --- | --- |
@@ -47,7 +47,7 @@ The English [README](../README.md), [user guide](user-guide.md), and [troublesho
 - Update the existing Japanese and Traditional Chinese versions in the same change as the English text. Preserve capabilities, limitations, step order, and the difference between live chat and replay.
 - Match control names to the actual strings in [`shared/i18n/assets/`](../shared/i18n/assets/). If a control still displays English in that locale, keep its displayed name and explain it in the surrounding text.
 - Link to the same topic in the reader's language. Mark links to untranslated guides with their language, and keep the language switcher on the equivalent page.
-- Reuse the selected screenshots and their source credits. Keep images in the shared [asset directory](store-assets/chrome-web-store/README.md), rather than making a copy for each language.
+- Reuse the selected screenshots and their source credits. Keep images in the shared [asset directory](store-assets/chrome-web-store/README.md), rather than making a copy for each language. The [README demo](assets/readme/README.md) is shared by all three introductions too.
 - When adding a documentation language, list the available guides above and update their language links. Label any English fallback for topics that are not yet translated. Review each translation against the reference text and localized UI; locale-generation checks do not assess documentation translations.
 
 Documentation Markdown is not generated from interface strings. Adding or editing a guide does not require regenerating locale bundles. Interface translations follow the [internationalization guide](architecture/i18n.md).

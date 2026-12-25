@@ -26,6 +26,16 @@ Archive replay can briefly be pending before it is playable. Leave fullscreen an
 
 If YouTube's chat is usable but the overlay remains empty, report it with the video type and reproduction steps described below. An available native chat and an empty overlay are different from a video with no chat.
 
+## Some messages, names, or the message input are missing
+
+A few settings hide parts of fullscreen chat on purpose. Select **Open settings** on the chat panel and check these.
+
+- **Show Members' Messages Only** hides regular viewer messages while it is on.
+- **Chat-Only Mode** folds the header and message input away until you hover over chat.
+- **Show Usernames**, **Show Profile Pictures**, **Show Super Chat Bar**, and **Show Polls and Pinned Messages** hide those parts while they are off.
+
+Some built-in presets change these settings too. To go back to the default look, open **Presets** and apply **Standard**. The panel stays where it is.
+
 ## Opera: the switch or chat is missing
 
 1. Open `opera://extensions`.

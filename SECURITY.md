@@ -21,7 +21,7 @@ Findings in YouTube itself belong to Google, not here.
 
 Do not open a public issue for a suspected vulnerability.
 
-Use GitHub's private vulnerability reporting for this repository. If that option is unavailable, contact the maintainer through the email listed on the [Chrome Web Store page](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd).
+Send it through [GitHub's private vulnerability reporting](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/security/advisories/new) for this repository. If that option is unavailable, contact the maintainer through the email listed on the [Chrome Web Store page](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd).
 
 Include:
 

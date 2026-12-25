@@ -1,0 +1,48 @@
+name: Translation fix
+description: Something reads oddly, is wrong, or is still in English in your language
+title: "[Translation]: "
+labels:
+  - translation
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No setup or coding needed. Not every language has been proofread by a native speaker, so even a one-word fix helps. **Write in any language you like.** 日本語でそのままどうぞ。用中文填寫也可以。
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: "e.g. Español (Latinoamérica), 한국어, العربية"
+    validations:
+      required: true
+  - type: dropdown
+    id: location
+    attributes:
+      label: Where did you see it?
+      options:
+        - Fullscreen chat or its settings
+        - Popup from the browser toolbar
+        - Chrome Web Store or Firefox Add-ons page
+        - README, user guide, or troubleshooting page
+        - Other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current text
+      description: Copy the text, or attach a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would sound right?
+      description: If you're not sure, just describe what feels off.
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Anything we should know?
+      description: Optional. For example, the wording YouTube uses in your language, or how formal it should sound.

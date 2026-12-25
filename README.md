@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="docs/store-assets/chrome-web-store/screenshots/01-introduction.png" alt="Illustrated introduction to YouTube Live Chat Fullscreen — Fullscreen. Live Chat." width="1000" />
-</p>
+<h1 align="center">YouTube Live Chat Fullscreen</h1>
 
 <p align="center">
   <strong>Watch the stream. Be part of the conversation.</strong><br />
@@ -10,6 +8,24 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd"><img src="https://img.shields.io/badge/Add_to_Chrome-4285F4?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="Install on Chrome" /></a>
   <a href="https://addons.mozilla.org/firefox/addon/youtube-live-chat-fullscreen/"><img src="https://img.shields.io/badge/Get_for_Firefox-FF7139?style=for-the-badge&amp;logo=firefoxbrowser&amp;logoColor=white" alt="Install on Firefox" /></a>
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd"><img src="https://img.shields.io/chrome-web-store/users/dlnjcbkmomenmieechnmgglgcljhoepd?label=Chrome%20users&amp;color=4873CC" alt="Chrome user count from the Chrome Web Store" /></a>
+  <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd/reviews"><img src="https://img.shields.io/chrome-web-store/rating/dlnjcbkmomenmieechnmgglgcljhoepd?label=Chrome%20Web%20Store&amp;color=4873CC" alt="Average rating on the Chrome Web Store" /></a>
+  <a href="https://addons.mozilla.org/firefox/addon/youtube-live-chat-fullscreen/reviews/"><img src="https://img.shields.io/amo/rating/youtube-live-chat-fullscreen?label=Firefox%20Add-ons&amp;color=4873CC" alt="Average rating on Firefox Add-ons" /></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/demo-poster.jpg" />
+    <source type="image/avif" srcset="docs/assets/readme/demo.avif" />
+    <img src="docs/assets/readme/demo-poster.jpg" alt="Fullscreen chat is moved, made taller and switched to the Transparent preset while a small coral rocket counts down. The rocket lifts off on a trail of chat bubbles, flies over a city of chat windows and ends as the extension's icon." width="960" />
+  </picture>
+</p>
+
+<p align="center">
+  <sub>The real extension over a computer-generated sample stream. The chat messages are made up. <a href="docs/assets/readme/README.md">About this demo</a></sub>
 </p>
 
 <p align="center">
@@ -37,11 +53,13 @@ Both are messages-only replay examples, without a message input. Open any image 
 
 ## Make it yours
 
-- **Move & resize** — put chat where it fits the game or performer.
-- **Color, opacity & blur** — adjust the background, text and message spacing.
-- **Save your style** — keep named presets and export settings for backup or another browser.
+- **Move and resize** — drag chat anywhere on the player, right up to its edges, or nudge it with buttons.
+- **Color, opacity and blur** — adjust the background, text, font, shadow and message spacing.
+- **Less clutter** — hide usernames, profile pictures, the Super Chat bar, or polls and pinned messages. When chat gets busy, try **Show Members' Messages Only**.
+- **Presets** — start from seven built-in styles, then save your own.
+- **Backup** — export your settings to a file and import them in another browser.
 
-Light, dark and system themes, plus right-to-left layouts. [Explore the controls →](docs/user-guide.md)
+Changes appear over the video as you make them, and style changes can be undone. Light, dark and system themes and right-to-left layouts are included. [Explore the controls →](docs/user-guide.md)
 
 ## Start in 3 steps
 
@@ -52,15 +70,34 @@ Light, dark and system themes, plus right-to-left layouts. [Explore the controls
 Chat is enabled by default. The player's chat button toggles it.<br />
 [Need a hand?](docs/troubleshooting.md) · [Presets & backups](docs/user-guide.md)
 
-## Help shape the extension
+## Requests that became features
 
-[Report a bug](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=bug.yml) · [Suggest a feature](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=feature.yml) · [Improve a translation or guide](CONTRIBUTING.md)
+These recent additions came from viewers. Each was released within a month of the request.
+
+| What a viewer asked for | What you can do now | Version |
+| --- | --- | --- |
+| [Move chat all the way to the right](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/345) | Place chat flush with any edge of the player | 2.3.22 |
+| [Hide polls and pinned messages](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/332) | Turn off **Show Polls and Pinned Messages** | 2.3.22 |
+| [Leave only the members' chat](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/343) | Turn on **Show Members' Messages Only** | 2.3.23 |
+
+What would make it better for you? Write in any language you like.
+
+[Suggest a feature](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=feature.yml) · [Report a bug](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=bug.yml) · [Fix a translation](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=translation.yml) · [Ask a question](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/discussions/new?category=q-a) · [Contribute](CONTRIBUTING.md)
+
+If you find it useful, a star on this repository or a review on the [Chrome Web Store](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd/reviews) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/youtube-live-chat-fullscreen/) means a lot. You can also [support the work on Ko-fi](https://ko-fi.com/daichan132).
 
 ## Chat & browser support
 
-The overlay uses YouTube's own chat. Sign-in, posting, badges and Super Chat follow YouTube's rules and the channel's participation settings. Archive chat replays the original conversation.
+The overlay uses YouTube's own chat. Sign-in, posting, badges and Super Chat follow YouTube's rules and the channel's participation settings. Archive chat replays the original conversation. Videos without usable chat keep the normal fullscreen player.
 
-This extension is for desktop browsers. The Chrome build also runs in Opera. Videos without usable chat keep the normal fullscreen player.
+This extension is for desktop browsers.
+
+| Browser | Install from | Checked on real YouTube before release |
+| --- | --- | --- |
+| Google Chrome | [Chrome Web Store](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd) | Yes |
+| Firefox | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/youtube-live-chat-fullscreen/) | Yes |
+| Opera, Edge, Brave and other Chromium browsers | [Chrome Web Store](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd) | Not included; they run the Chrome build |
+| Zen, Waterfox and other Firefox-based browsers | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/youtube-live-chat-fullscreen/) | Not included; they run the Firefox build |
 
 ## Privacy & permissions
 

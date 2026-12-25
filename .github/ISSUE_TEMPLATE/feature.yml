@@ -1,37 +1,37 @@
 name: Feature request
-description: Propose an improvement grounded in a viewer or contributor need
+description: Suggest something that would make fullscreen chat better for you
 title: "[Feature]: "
 labels:
   - enhancement
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Several recent options started as requests here, such as [hiding polls and pinned messages](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/332) and [showing only members' messages](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/343). **Write in any language you like.** 日本語でそのままどうぞ。用中文填寫也可以。
   - type: textarea
     id: problem
     attributes:
-      label: Problem or use case
-      description: What are you trying to do, and what makes it difficult today?
+      label: What are you trying to do?
+      description: Describe the moment you noticed it, including what you were watching and what got in the way.
+      placeholder: When I watch a game stream in fullscreen, the chat covers the minimap, so I...
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed improvement
-      description: Describe the smallest change that would solve the problem.
+      label: What would help?
+      description: A rough idea is fine. If you already have a workaround, mention it here too.
     validations:
       required: true
   - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered
-      description: Include current workarounds or simpler alternatives.
-  - type: textarea
     id: context
     attributes:
-      label: Additional context
-      description: Add screenshots, examples, or related issues when useful.
+      label: Anything else?
+      description: Optional. Screenshots, sketches, or examples from other apps are welcome.
   - type: checkboxes
-    id: scope
+    id: checks
     attributes:
-      label: Scope check
+      label: Before you send
       options:
-        - label: This request improves fullscreen YouTube chat or this repository as a browser-extension reference.
+        - label: I checked the [user guide](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/blob/main/docs/user-guide.md) and [existing requests](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues?q=is%3Aissue+label%3Aenhancement).
           required: true

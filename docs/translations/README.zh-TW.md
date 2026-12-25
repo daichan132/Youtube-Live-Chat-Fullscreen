@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="../store-assets/chrome-web-store/screenshots/01-introduction.png" alt="介紹插圖：YouTube Live Chat Fullscreen — 全螢幕也看得見即時聊天室" width="1000" />
-</p>
+<h1 align="center">YouTube Live Chat Fullscreen</h1>
 
 <p align="center">
   <strong>全螢幕看影片，也看得見聊天室。</strong><br />
@@ -10,6 +8,24 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd"><img src="https://img.shields.io/badge/Add_to_Chrome-4285F4?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="安裝到 Chrome" /></a>
   <a href="https://addons.mozilla.org/zh-TW/firefox/addon/youtube-live-chat-fullscreen/"><img src="https://img.shields.io/badge/Get_for_Firefox-FF7139?style=for-the-badge&amp;logo=firefoxbrowser&amp;logoColor=white" alt="安裝到 Firefox" /></a>
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd"><img src="https://img.shields.io/chrome-web-store/users/dlnjcbkmomenmieechnmgglgcljhoepd?label=Chrome%20%E4%BD%BF%E7%94%A8%E8%80%85&amp;color=4873CC" alt="Chrome 線上應用程式商店的使用者人數" /></a>
+  <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd/reviews"><img src="https://img.shields.io/chrome-web-store/rating/dlnjcbkmomenmieechnmgglgcljhoepd?label=Chrome%20%E7%B7%9A%E4%B8%8A%E6%87%89%E7%94%A8%E7%A8%8B%E5%BC%8F%E5%95%86%E5%BA%97&amp;color=4873CC" alt="Chrome 線上應用程式商店的平均評分" /></a>
+  <a href="https://addons.mozilla.org/zh-TW/firefox/addon/youtube-live-chat-fullscreen/reviews/"><img src="https://img.shields.io/amo/rating/youtube-live-chat-fullscreen?label=Firefox%20%E9%99%84%E5%8A%A0%E5%85%83%E4%BB%B6&amp;color=4873CC" alt="Firefox 附加元件的平均評分" /></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/demo-poster.jpg" />
+    <source type="image/avif" srcset="../assets/readme/demo.avif" />
+    <img src="../assets/readme/demo-poster.jpg" alt="觀看小火箭發射直播時，把聊天室移到旁邊、拉高，再套用「透明」預設方案的影片。火箭噴著對話泡泡升空，飛過由聊天視窗組成的城市，最後變成擴充功能的圖示。" width="960" />
+  </picture>
+</p>
+
+<p align="center">
+  <sub>影片中是實際的擴充功能，疊在以電腦繪圖製作的示範直播上，聊天內容為虛構。<a href="../assets/readme/README.md">關於這段示範（英文）</a></sub>
 </p>
 
 <p align="center">
@@ -37,11 +53,13 @@
 
 ## 調整成你的樣子
 
-- **移動與縮放** — 配合遊戲畫面或出演者調整聊天室的位置。
-- **顏色、透明度與模糊** — 調整背景、文字與訊息間距。
-- **儲存樣式** — 為樣式取名並儲存，匯出設定來備份或移到另一個瀏覽器。
+- **移動與縮放** — 聊天室可以拖到播放器的任何位置，也能貼齊邊緣，或用按鈕逐步微調。
+- **顏色、透明度與模糊** — 調整背景、文字、字型、文字陰影與訊息間距。
+- **減少干擾** — 隱藏使用者名稱、頭像、Super Chat 欄，或投票與置頂訊息。訊息太多時，也可以試試「**只顯示會員訊息**」。
+- **預設方案** — 從 7 種內建樣式開始，再儲存自己的樣式。
+- **備份** — 將設定匯出成檔案，再匯入另一個瀏覽器。
 
-提供亮色、暗色與跟隨系統的主題，也支援由右至左的版面。[看看各項操作 →](user-guide.zh-TW.md)
+調整時可直接在影片上看到變化，樣式變更也能復原。提供淺色、深色與跟隨系統的主題，也支援由右至左的版面。[看看各項操作 →](user-guide.zh-TW.md)
 
 ## 3 步驟開始觀看
 
@@ -50,17 +68,36 @@
 3. **調整聊天室**。將游標移到視窗上，即可移動、縮放或開啟設定。
 
 聊天顯示預設為開啟，播放器的聊天按鈕可以切換顯示與隱藏。<br />
-[需要協助？](troubleshooting.zh-TW.md) · [預設樣式與備份](user-guide.zh-TW.md)
+[需要協助？](troubleshooting.zh-TW.md) · [預設方案與備份](user-guide.zh-TW.md)
 
-## 一起改善擴充功能
+## 從建議而來的功能
 
-[回報問題](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=bug.yml) · [提出功能建議](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=feature.yml) · [改善翻譯或指南](../../CONTRIBUTING.md)
+這些最近加入的功能來自觀眾的建議，都在提出後一個月內推出。
+
+| 觀眾的建議 | 現在可以這樣做 | 版本 |
+| --- | --- | --- |
+| [把聊天室移到最右邊](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/345) | 讓聊天室貼齊播放器的邊緣 | 2.3.22 |
+| [隱藏投票與置頂訊息](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/332) | 關閉「**顯示投票和置頂訊息**」 | 2.3.22 |
+| [只留下會員的聊天內容](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/343) | 開啟「**只顯示會員訊息**」 | 2.3.23 |
+
+想要什麼功能，或遇到什麼問題，都歡迎提出來。可以直接用中文填寫。
+
+[提出功能建議](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=feature.yml) · [回報問題](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=bug.yml) · [修正翻譯](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=translation.yml) · [提問](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/discussions/new?category=q-a) · [參與開發（英文）](../../CONTRIBUTING.md)
+
+如果覺得實用，歡迎為這個儲存庫加星號，或到 [Chrome 線上應用程式商店](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd/reviews)、[Firefox 附加元件](https://addons.mozilla.org/zh-TW/firefox/addon/youtube-live-chat-fullscreen/)撰寫評論。也可以[前往 Ko-fi 贊助](https://ko-fi.com/daichan132)。
 
 ## 聊天室與瀏覽器支援
 
-覆蓋視窗使用 YouTube 原本的聊天室。登入、留言、徽章與 Super Chat 仍遵循 YouTube 的規則及頻道的參與條件。直播存檔會重播當時的對話。
+覆蓋視窗使用 YouTube 原本的聊天室。登入、留言、徽章與 Super Chat 仍遵循 YouTube 的規則及頻道的參與條件。直播存檔會重播當時的對話。沒有可用聊天的影片，會保留一般的全螢幕播放器畫面。
 
-本擴充功能適用於桌面瀏覽器，Chrome 版也能在 Opera 上執行。沒有可用聊天的影片，會保留一般的全螢幕播放器畫面。
+本擴充功能適用於桌面瀏覽器。
+
+| 瀏覽器 | 安裝來源 | 發布前在實際的 YouTube 上確認 |
+| --- | --- | --- |
+| Google Chrome | [Chrome 線上應用程式商店](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd) | 是 |
+| Firefox | [Firefox 附加元件](https://addons.mozilla.org/zh-TW/firefox/addon/youtube-live-chat-fullscreen/) | 是 |
+| Opera、Edge、Brave 等 Chromium 核心瀏覽器 | [Chrome 線上應用程式商店](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd) | 不包含（執行 Chrome 版） |
+| Zen、Waterfox 等以 Firefox 為基礎的瀏覽器 | [Firefox 附加元件](https://addons.mozilla.org/zh-TW/firefox/addon/youtube-live-chat-fullscreen/) | 不包含（執行 Firefox 版） |
 
 ## 隱私與權限
 

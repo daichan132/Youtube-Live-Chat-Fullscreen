@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="../store-assets/chrome-web-store/screenshots/01-introduction.png" alt="紹介イラスト：YouTube Live Chat Fullscreen — フルスクリーンにライブチャットを" width="1000" />
-</p>
+<h1 align="center">YouTube Live Chat Fullscreen</h1>
 
 <p align="center">
   <strong>フルスクリーンでも、映像とチャットを一緒に。</strong><br />
@@ -10,6 +8,24 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd"><img src="https://img.shields.io/badge/Add_to_Chrome-4285F4?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="Chrome にインストール" /></a>
   <a href="https://addons.mozilla.org/ja/firefox/addon/youtube-live-chat-fullscreen/"><img src="https://img.shields.io/badge/Get_for_Firefox-FF7139?style=for-the-badge&amp;logo=firefoxbrowser&amp;logoColor=white" alt="Firefox にインストール" /></a>
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd"><img src="https://img.shields.io/chrome-web-store/users/dlnjcbkmomenmieechnmgglgcljhoepd?label=Chrome%20%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC&amp;color=4873CC" alt="Chrome ウェブストアのユーザー数" /></a>
+  <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd/reviews"><img src="https://img.shields.io/chrome-web-store/rating/dlnjcbkmomenmieechnmgglgcljhoepd?label=Chrome%20%E3%82%A6%E3%82%A7%E3%83%96%E3%82%B9%E3%83%88%E3%82%A2&amp;color=4873CC" alt="Chrome ウェブストアの平均評価" /></a>
+  <a href="https://addons.mozilla.org/ja/firefox/addon/youtube-live-chat-fullscreen/reviews/"><img src="https://img.shields.io/amo/rating/youtube-live-chat-fullscreen?label=Firefox%20%E3%82%A2%E3%83%89%E3%82%AA%E3%83%B3&amp;color=4873CC" alt="Firefox アドオンの平均評価" /></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/demo-poster.jpg" />
+    <source type="image/avif" srcset="../assets/readme/demo.avif" />
+    <img src="../assets/readme/demo-poster.jpg" alt="小さなロケットの打ち上げ配信を見ながら、チャットを動かし、縦に広げ、「透明」プリセットに切り替える映像。ロケットは吹き出しを噴き出して飛び立ち、チャット画面でできた街の上を飛んで、最後に拡張機能のアイコンになる。" width="960" />
+  </picture>
+</p>
+
+<p align="center">
+  <sub>実際の拡張機能を、CG で作ったサンプル配信に重ねています。チャットの内容は架空のものです。<a href="../assets/readme/README.md">デモについて（英語）</a></sub>
 </p>
 
 <p align="center">
@@ -37,11 +53,13 @@
 
 ## 自分好みに調整
 
-- **移動とサイズ変更**：ゲーム画面や出演者に合わせて配置。
-- **色・透明度・ぼかし**：背景、文字、メッセージの間隔を調整。
-- **スタイルを保存**：名前付きプリセットを保存し、設定を書き出してバックアップや別のブラウザへの移行に。
+- **移動とサイズ変更**：プレイヤーの端まで自由に動かせます。ボタンで少しずつ調整することもできます。
+- **色・透明度・ぼかし**：背景、文字、フォント、文字の影、メッセージの間隔を調整できます。
+- **表示を絞る**：ユーザー名、アイコン、スーパーチャットバー、アンケートと固定コメントを非表示にできます。コメントの流れが速いときは「メンバーのコメントのみ表示」も使えます。
+- **プリセット**：7 種類の組み込みスタイルから選べます。自分の設定も名前を付けて保存できます。
+- **バックアップ**：設定をファイルに書き出して、別のブラウザで読み込めます。
 
-ライト、ダーク、システム設定に合わせたテーマと、右から左に読む言語のレイアウトに対応しています。[操作方法を見る →](user-guide.ja.md)
+変更は映像の上ですぐに確認でき、スタイルの変更は元に戻せます。ライト、ダーク、システム設定に合わせたテーマと、右から左に読む言語のレイアウトにも対応しています。[操作方法を見る →](user-guide.ja.md)
 
 ## 3 ステップで使い始める
 
@@ -52,15 +70,34 @@
 チャット表示は初期状態で有効です。プレイヤーのチャットボタンで表示を切り替えられます。<br />
 [表示されないときは](troubleshooting.ja.md) · [プリセットとバックアップ](user-guide.ja.md)
 
-## 改善に参加する
+## 要望から生まれた機能
 
-[不具合を報告する](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=bug.yml) · [機能を提案する](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=feature.yml) · [翻訳やガイドを改善する](../../CONTRIBUTING.md)
+最近加わった次の 3 つの機能は、視聴者の要望から生まれました。どれも要望が届いてから 1 か月以内に公開しています。
+
+| 届いた要望 | できるようになったこと | バージョン |
+| --- | --- | --- |
+| [チャットを右端まで動かしたい](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/345) | プレイヤーの端にぴったり寄せられる | 2.3.22 |
+| [アンケートと固定コメントを隠したい](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/332) | 「アンケートと固定コメントを表示」をオフにできる | 2.3.22 |
+| [メンバーのチャットだけを残したい](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/343) | 「メンバーのコメントのみ表示」をオンにできる | 2.3.23 |
+
+ほしい機能や困っていることがあれば、教えてください。日本語で書いて大丈夫です。
+
+[機能を提案する](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=feature.yml) · [不具合を報告する](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=bug.yml) · [翻訳を直す](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=translation.yml) · [質問する](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/discussions/new?category=q-a) · [開発に参加する（英語）](../../CONTRIBUTING.md)
+
+役に立ったら、このリポジトリへの Star や、[Chrome ウェブストア](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd/reviews)・[Firefox アドオン](https://addons.mozilla.org/ja/firefox/addon/youtube-live-chat-fullscreen/)のレビューで応援してもらえると嬉しいです。[Ko-fi での支援](https://ko-fi.com/daichan132)も受け付けています。
 
 ## チャットと対応ブラウザ
 
-チャットには YouTube 本来の機能を使います。ログイン、投稿、バッジ、Super Chat は YouTube のルールやチャンネルの参加条件に従います。アーカイブでは、当時のチャットが再生されます。
+チャットには YouTube 本来の機能を使います。ログイン、投稿、バッジ、Super Chat は YouTube のルールやチャンネルの参加条件に従います。アーカイブでは、当時のチャットが再生されます。利用できるチャットがない動画では、通常のフルスクリーンプレイヤーを表示します。
 
-デスクトップブラウザ向けの拡張機能です。Chrome 版は Opera でも動作します。利用できるチャットがない動画では、通常のフルスクリーンプレイヤーを表示します。
+デスクトップブラウザ向けの拡張機能です。
+
+| ブラウザ | インストール先 | 公開前に実際の YouTube で確認 |
+| --- | --- | --- |
+| Google Chrome | [Chrome ウェブストア](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd) | している |
+| Firefox | [Firefox アドオン](https://addons.mozilla.org/ja/firefox/addon/youtube-live-chat-fullscreen/) | している |
+| Opera、Edge、Brave などの Chromium 系ブラウザ | [Chrome ウェブストア](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd) | 対象外（Chrome 版が動作） |
+| Zen、Waterfox などの Firefox 系ブラウザ | [Firefox アドオン](https://addons.mozilla.org/ja/firefox/addon/youtube-live-chat-fullscreen/) | 対象外（Firefox 版が動作） |
 
 ## プライバシーと権限
 

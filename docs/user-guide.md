@@ -22,7 +22,7 @@ YouTube still owns the chat. Sign-in and live-message posting follow YouTube's u
 
 Hover the panel to reveal its controls. Drag the dotted move handle to reposition it, and drag an edge or corner to resize it. A narrow panel can leave more room for the action; a wider panel gives longer messages room to wrap.
 
-Select **Adjust position and size**, the four-way arrow button, to move the panel or change its width and height in small steps. You can also reach the control row with Tab and use these buttons with a keyboard.
+Select **Adjust position and size**, the four-way arrow button, to move the panel or change its width and height in small steps. You can also reach the control row with Tab and use these buttons with a keyboard. **Restore previous layout** in the same panel brings back the position and size chat had when you opened it.
 
 The saved layout is relative to the player, so it can adapt to a different fullscreen size. Automatic placement can also move a panel away from captions or player controls. A manual layout change takes priority over automatic placement.
 
@@ -37,22 +37,42 @@ Appearance and placement changes are saved automatically when you finish an adju
 | Text size and font | Read comfortably at your viewing distance |
 | Text and member-name colors | Keep messages legible against the background |
 | Background color, opacity, and blur | Separate chat from a busy video frame |
+| Text Shadow | Make letters stand out when the background is transparent |
 | Message spacing | Give messages more breathing room |
 | Username and avatar visibility | Simplify ordinary messages; paid-message identity remains visible |
+| Show Super Chat Bar | Show or hide the row of recent Super Chats at the top of chat |
+| Show Polls and Pinned Messages | Show or hide polls and pinned messages together |
+| Show Members' Messages Only | Hide regular viewer messages when chat moves too fast |
 | Show When Idle | Keep chat visible after the player controls fade |
 | Chat-Only Mode | Fold the chat header and input away until you hover |
 
 For a fully transparent background like the README example, open **Background Color**, move its bottom transparency slider all the way left (0%), and set **Blur** to **0**. For the messages-only layout, turn on **Show When Idle**, then **Chat-Only Mode**. Leave Chat-Only Mode off if you want the message input to stay visible. Reduce blur if the overlay feels sluggish on an older machine.
 
+Made a change you don't like? Select **Undo style change** or **Redo style change** at the top of the settings window, or press Ctrl+Z (⌘Z on a Mac). This covers appearance, display options, and presets you applied, but not the panel's position.
+
 The settings controls have accessible labels and support keyboard interaction. Dragging and resizing from the panel edges use a pointer; the placement buttons offer an alternative.
+
+### Read only the members' chat
+
+**Show Members' Messages Only** is under **Chat Elements** and is off by default. While it is on, regular viewer messages are hidden in fullscreen chat. Messages from members, the streamer, and moderators stay visible, and so do your own. Super Chats, membership events, and pinned messages are not affected.
+
+On a channel without memberships, chat can look nearly empty while this is on. Leaving fullscreen brings back YouTube's full chat.
 
 ## Save a preset
 
-Open the **Presets** tab and use **Apply** on the style you want. These built-in styles are useful starting points.
+Open the **Presets** tab and use **Apply** on the style you want. There are seven built-in styles.
 
-- **Transparent** uses a semi-transparent background with blur.
-- **Large Text** uses larger text and a light background.
-- **Chat Only** hides ordinary-message names and avatars and folds away the header and input until you hover.
+| Preset | Style |
+| --- | --- |
+| Standard | The default look, with the full chat visible |
+| Transparent | A semi-transparent dark background with blur |
+| Chat Only | A light background, without names, profile pictures, or the Super Chat bar |
+| Dark | Light text on a dark, nearly opaque background |
+| Large Text | Large text on a light background, without names, profile pictures, or the Super Chat bar |
+| Compact | Small text and tight spacing, without profile pictures or the Super Chat bar |
+| Colorful | A purple background with bright green text |
+
+Chat Only, Large Text, and Compact also turn on Chat-Only Mode, so the header and message input stay folded until you hover.
 
 To keep a named copy of your current style, select **Save Current Settings**, then edit the new preset's name from **Untitled** to something recognizable. You can keep a compact game layout and a more spacious reading style ready to switch between.
 

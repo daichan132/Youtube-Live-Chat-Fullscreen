@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem with fullscreen chat
+description: Fullscreen chat is missing, looks wrong, or doesn't respond
 title: "[Bug]: "
 labels:
   - bug
@@ -7,20 +7,26 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping improve YouTube Live Chat Fullscreen. Please remove personal information from screenshots and logs.
+        Thanks for taking the time to report this. **Write in any language you like.** 日本語でそのままどうぞ。用中文填寫也可以。
+
+        Missing or empty chat often has a quick fix, so please try the troubleshooting guide first: [English](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/blob/main/docs/troubleshooting.md) · [日本語](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/blob/main/docs/translations/troubleshooting.ja.md) · [繁體中文](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/blob/main/docs/translations/troubleshooting.zh-TW.md)
   - type: textarea
     id: problem
     attributes:
       label: What happened?
-      description: Describe the behavior and what you expected instead.
+      description: Tell us what you saw, and what you expected to see instead.
+      placeholder: |
+        When I enter fullscreen, the chat panel appears but no messages load.
+        I expected to see the same messages as in YouTube's own chat.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
+      label: How can we see it too?
+      description: The steps from opening the video to the problem. Mention it if this only happens sometimes.
       placeholder: |
-        1. Open a live stream or archive
+        1. Open a live stream
         2. Enter fullscreen
         3. ...
     validations:
@@ -28,54 +34,61 @@ body:
   - type: dropdown
     id: video-state
     attributes:
-      label: YouTube video state
+      label: What were you watching?
       options:
         - Live stream
         - Archive with chat replay
         - Archive without chat replay
         - Video without chat
         - Channel /live page
-        - Other
+        - Other / not sure
     validations:
       required: true
   - type: input
     id: browser
     attributes:
       label: Browser and version
-      placeholder: Chrome 140, Firefox 142, Opera 120, etc.
+      description: Usually shown under Help or Settings → About. For browsers based on Chrome or Firefox, please give the browser's own name.
+      placeholder: "e.g. Chrome 1xx, Firefox 1xx, Edge, Brave, Opera"
     validations:
       required: true
   - type: input
     id: extension-version
     attributes:
       label: Extension version
-      description: The version on the extension's card in chrome://extensions or about:addons.
-      placeholder: "x.y.z"
+      description: Shown on your browser's extensions page, such as chrome://extensions (open Details) or about:addons.
+      placeholder: "e.g. 2.3.23"
     validations:
       required: true
   - type: input
     id: operating-system
     attributes:
       label: Operating system
-      placeholder: macOS 16, Windows 11, Ubuntu 24.04, etc.
+      placeholder: "e.g. Windows 11, macOS, Ubuntu"
     validations:
       required: true
+  - type: dropdown
+    id: isolation
+    attributes:
+      label: Does it still happen with your other extensions turned off?
+      description: Optional, but it helps a lot. Other YouTube extensions and ad blockers can change the same part of the page.
+      options:
+        - I haven't tried
+        - Yes, it still happens
+        - No, it goes away
+        - I don't use other extensions
+      default: 0
   - type: textarea
     id: evidence
     attributes:
-      label: Screenshots, recording, or additional context
-      description: Drag files here or paste the sanitized diagnostic report. Include a public YouTube URL only when it is safe to share.
-  - type: textarea
-    id: isolation
-    attributes:
-      label: Browser isolation result
-      description: For Opera or another browser-specific failure, confirm the extension is enabled, has access to youtube.com, and note whether the same steps fail in a profile with only YLC enabled.
+      label: Screenshot, recording, or anything else
+      description: Drag files here. A short recording is the fastest way to show a layout problem. Please hide names and messages you don't want to make public, and share a video link only if you're comfortable with it being public.
   - type: checkboxes
     id: checks
     attributes:
-      label: Checklist
+      label: Before you send
       options:
-        - label: I reproduced this with the latest published extension version.
+        - label: I'm on the latest version from the Chrome Web Store or Firefox Add-ons.
           required: true
-        - label: I removed personal information from the report.
+        - label: I removed personal information from the text and images above.
           required: true
