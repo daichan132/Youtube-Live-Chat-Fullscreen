@@ -86,8 +86,7 @@ test.describe('extension accessibility', () => {
     await expect(trigger).toBeFocused()
     await expect(settings.getByRole('button', { name: 'Undo style change', exact: true })).toBeDisabled()
 
-    await page.keyboard.press('Escape')
-    await expect(page.locator('iframe[data-ylc-settings-frame]')).toHaveCount(0)
+    await overlay.closeSettingsWithEscape()
     await expect(page.locator('[data-ylc-settings-btn]')).toBeFocused()
   })
 })

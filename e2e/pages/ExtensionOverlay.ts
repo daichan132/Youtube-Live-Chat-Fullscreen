@@ -4,6 +4,8 @@ import { reliableClick } from '@e2e/utils/actions'
 import { MOVIE_PLAYER, SHADOW_HOST, switchButtonSelector } from '@e2e/utils/selectors'
 import { expect, type Locator, type Page } from '@playwright/test'
 
+const SETTINGS_FRAME = `${SHADOW_HOST} iframe[data-ylc-settings-frame]`
+
 export class ExtensionOverlay {
   constructor(private page: Page) {}
 
@@ -16,7 +18,7 @@ export class ExtensionOverlay {
   }
 
   settingsFrame() {
-    return this.page.frameLocator(`${SHADOW_HOST} iframe[data-ylc-settings-frame]`)
+    return this.page.frameLocator(SETTINGS_FRAME)
   }
 
   settingsDialog() {
@@ -331,6 +333,20 @@ export class ExtensionOverlay {
       verifyTimeoutMs: TIMEOUT.SETTINGS_DIALOG,
     })
     await expect(dialog).toBeVisible()
+  }
+
+  /**
+   * Close the settings window with Escape and let go of the key once the window
+   * is gone. `keyboard.press` lets go within milliseconds, while Chromium is still
+   * removing the window's iframe. Chromium may never answer a key sent to an iframe
+   * that is going away, and the press then hangs until the test times out.
+   */
+  async closeSettingsWithEscape() {
+    // The answer to the key going down can be lost in the same way: wait for the
+    // window, not for the key.
+    this.page.keyboard.down('Escape').catch(() => null)
+    await expect(this.page.locator(SETTINGS_FRAME)).toHaveCount(0)
+    await this.page.keyboard.up('Escape')
   }
 
   async startDrag(delta: { x: number; y: number }) {
