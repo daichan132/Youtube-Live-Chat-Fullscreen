@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>全画面でも、みんなの反応がすぐそばに。</strong><br />
-  チャットを映像に重ねて、好きな位置へ。
+  ライブもアーカイブも、チャットを映像に重ねて好きな位置へ。
 </p>
 
 <p align="center">
@@ -34,22 +34,23 @@
 
 ## いつもの配信で試す
 
-配信を開いて YouTube プレイヤーの**全画面ボタン**を押すと、チャットが表示されます。右下の**チャットボタン**でいつでも表示を切り替えられます。
+ライブ配信かチャットリプレイのあるアーカイブを開き、YouTube プレイヤーの**全画面ボタン**を押します。チャットの表示は右下の吹き出しで切り替えられます。下線があればオンです。
 
-- **ライブ配信**では、チャンネルの参加条件に応じて、いつもの YouTube アカウントで投稿できます。
+- **ライブ配信**では、いつもの YouTube アカウントで全画面のまま投稿できます。参加条件はチャンネルごとに異なります。
 - **アーカイブ**では、好きな場面に飛ぶと、当時のコメントもそこから流れます。チャットを再生できない動画は通常どおり全画面で見られます。
 
 ## 入力欄は書くときだけ
 
-チャットにポインターを重ね、スライダーのアイコンから設定を開きます。「操作していないときも表示」「チャットのみ表示」の順にオンにすると、入力欄が隠れます。ライブ中はポインターを戻すと、そのまま書き込めます。
+チャットにポインターを重ね、スライダーのアイコンから設定を開きます。[「チャットのみ表示」](user-guide.ja.md#入力欄を折りたたむ)をオンにすると、入力欄が隠れ、そのぶん多くのコメントが画面に収まります。ライブで書きたくなったら、チャットにポインターを戻すだけです。
 
 <p align="center">
   <img src="../assets/readme/reading.webp" width="49%" alt="見出しと入力欄が隠れ、6 件のコメントが見える状態。" />
   <img src="../assets/readme/typing.webp" width="49%" alt="同じチャットにポインターを重ね、直近の 3 件の下に入力欄と操作ボタンが戻った状態。" />
 </p>
 
-- **スコアに重なったら**、点が並んだつまみをドラッグして移動します。枠を引いてサイズを変えたり、[矢印ボタンで位置を微調整](user-guide.ja.md#パネルの位置とサイズを変える)したりできます。
-- **明るい場面で読みにくければ**、[7 種類のプリセット](user-guide.ja.md#プリセットを保存する)から「ダーク」を試してみてください。文字の大きさや背景の透明度、ぼかしも調整して保存できます。
+- **字幕やスコアに重なったら**、[点が並んだつまみ](user-guide.ja.md#パネルの位置とサイズを変える)をドラッグして移動します。枠を引くとサイズも変わります。
+- **明るい場面で読みにくければ**、[7 種類のプリセット](user-guide.ja.md#プリセットを選ぶ)から「ダーク」を試してみてください。
+- **背景を完全に透明にするには**、[「背景色」の不透明度を 0%、「背景のぼかし」を 0](user-guide.ja.md#背景を完全に透明にする)にします。
 
 <details>
 <summary>実際の YouTube 配信で 3 つの表示例を見る</summary>
@@ -59,10 +60,6 @@
 | [![風真いろはの配信に、入力途中のメッセージを含むチャットを表示](../store-assets/chrome-web-store/source/captures/default-chat.png)](../store-assets/chrome-web-store/source/captures/default-chat.png) | [![CohhCarnage のゲーム配信に背景を完全に透過してコメントを表示](../store-assets/chrome-web-store/source/captures/transparent-chat.png)](../store-assets/chrome-web-store/source/captures/transparent-chat.png) | [![DrLupo の配信に紺色の背景とぼかし、Inter フォントを使ったチャットを表示](../store-assets/chrome-web-store/source/captures/custom-style.png)](../store-assets/chrome-web-store/source/captures/custom-style.png) |
 
 <sub>左は風真いろは / hololive のライブ（入力内容は未送信）、中央と右は CohhCarnage と DrLupo のリプレイです。視聴者名などはぼかすか非表示にしています。<a href="../store-assets/chrome-web-store/README.md#sources-and-privacy">出典とプライバシー処理（英語）</a></sub>
-
-[背景を完全に透明にする](user-guide.ja.md#見た目を調整する)
-
-**図で見る**　[始め方](../assets/illustrations/start.ja.webp) · [表示の比較](../assets/illustrations/together.ja.webp) · [位置とサイズ](../assets/illustrations/move.ja.webp) · [プリセット](../assets/illustrations/style.ja.webp) · [絞り込み](../assets/illustrations/filter.ja.webp)
 
 </details>
 
@@ -95,7 +92,7 @@ YouTube のページにチャットがあるときは、[その `iframe` をプ�
 yarn e2e borrowedChat
 ```
 
-開発資料（英語）　[参加方法](../../CONTRIBUTING.md) · [WXT・React・TypeScript の構成](../engineering.md) · [ライブとリプレイの判定](../architecture/content-runtime.md#decision-and-model) · [設定のプレビュー](../architecture/settings-and-state.md#editing-state-is-not-a-save-acknowledgement) · [ブラウザテストの書き方](../testing/contracts.md#writing-a-browser-test)
+開発資料（英語）　[開発に参加する](../../CONTRIBUTING.md#choose-a-starting-point) · [WXT・React・TypeScript の構成を知る](../engineering.md) · [ブラウザテストを書く](../testing/contracts.md#writing-a-browser-test)
 
 ## 視聴者の声から生まれた機能
 

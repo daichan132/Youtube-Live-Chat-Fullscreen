@@ -34,22 +34,23 @@
 
 ## On your next stream
 
-Install the extension, open a stream and click **Fullscreen** in the YouTube player. Chat opens automatically. Use the **chat button** at the bottom right to hide it or bring it back.
+Open a live stream or a video with chat replay and click **Fullscreen** in the YouTube player. Use the speech bubble at the bottom right to toggle chat. A line under the bubble means chat is on.
 
-- **Live** — Join in with your YouTube account. The channel’s usual chat rules apply.
+- **Live** — Post with your YouTube account without leaving fullscreen. The channel’s usual chat rules apply.
 - **Replay** — Jump to a favorite moment and see what everyone said as it happened. Without playable chat, fullscreen works as usual.
 
 ## More room to read
 
-Hover over chat and click the sliders icon to open settings. Turn on **Show When Idle**, then **Chat-Only Mode**. The input folds away until you hover over live chat to type.
+Hover over chat, click the sliders icon and turn on [Chat-Only Mode](docs/user-guide.md#hide-the-input-until-you-type). The input folds away to make room for more messages. On a live stream, hover again when you want to type.
 
 <p align="center">
   <img src="docs/assets/readme/reading.webp" width="49%" alt="Six messages fit in the chat panel with the header and input tucked away." />
   <img src="docs/assets/readme/typing.webp" width="49%" alt="With the pointer over the same panel, the input and controls return below the last three messages." />
 </p>
 
-- **Chat covering the score?** Drag the dotted handle to move it, pull an edge to resize or use the [arrow buttons](docs/user-guide.md#put-the-panel-where-it-fits) for a small adjustment.
-- **Bright scenes washing out the text?** Try **Dark**, one of [seven presets](docs/user-guide.md#save-a-preset). Adjust text size, opacity and blur as you watch, then save your own style.
+- **Chat covering the score or subtitles?** Drag the [dotted handle](docs/user-guide.md#put-the-panel-where-it-fits) to move chat or pull an edge to resize it.
+- **Bright scene making chat hard to read?** Try **Dark**, one of [seven presets](docs/user-guide.md#choose-a-preset).
+- **Want a clear view behind the messages?** [Set background opacity to 0% and blur to 0](docs/user-guide.md#make-the-background-transparent).
 
 <details>
 <summary>See three layouts on real YouTube streams</summary>
@@ -59,10 +60,6 @@ Hover over chat and click the sliders icon to open settings. Turn on **Show When
 | [![Kazama Iroha’s stream with an unsent draft in YouTube chat](docs/store-assets/chrome-web-store/source/captures/default-chat.png)](docs/store-assets/chrome-web-store/source/captures/default-chat.png) | [![Messages over CohhCarnage’s gameplay with a fully transparent background](docs/store-assets/chrome-web-store/source/captures/transparent-chat.png)](docs/store-assets/chrome-web-store/source/captures/transparent-chat.png) | [![DrLupo’s stream with a blurred navy panel and Inter type](docs/store-assets/chrome-web-store/source/captures/custom-style.png)](docs/store-assets/chrome-web-store/source/captures/custom-style.png) |
 
 <sub>Kazama Iroha / hololive live with an unsent draft, followed by replays from CohhCarnage and DrLupo. Viewer identities are blurred or hidden. <a href="docs/store-assets/chrome-web-store/README.md#sources-and-privacy">Sources and privacy</a></sub>
-
-[Make the background fully transparent](docs/user-guide.md#choose-a-reading-style)
-
-**Illustrated guides** · [Setup](docs/assets/illustrations/start.en.webp) · [With and without chat](docs/assets/illustrations/together.en.webp) · [Placement](docs/assets/illustrations/move.en.webp) · [Presets](docs/assets/illustrations/style.en.webp) · [Filters](docs/assets/illustrations/filter.en.webp)
 
 </details>
 
@@ -95,7 +92,7 @@ The [Playwright tests](e2e/scenarios/session/borrowedChat.fixture.spec.ts) check
 yarn e2e borrowedChat
 ```
 
-[Contribute](CONTRIBUTING.md) · [WXT, React and TypeScript](docs/engineering.md) · [Live and replay detection](docs/architecture/content-runtime.md#decision-and-model) · [Style previews](docs/architecture/settings-and-state.md#editing-state-is-not-a-save-acknowledgement) · [Write a browser test](docs/testing/contracts.md#writing-a-browser-test)
+[Choose a first contribution](CONTRIBUTING.md#choose-a-starting-point) · [Explore the WXT, React and TypeScript codebase](docs/engineering.md) · [Write a browser test](docs/testing/contracts.md#writing-a-browser-test)
 
 ## What would you change?
 

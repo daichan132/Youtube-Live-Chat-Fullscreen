@@ -1,16 +1,14 @@
 # Documentation
 
-The [project README](../README.md) introduces the extension and links to the browser stores. Choose a guide below for using it or contributing.
-
-Product introductions, user guides, and troubleshooting are available in English, Japanese, and Traditional Chinese. Documentation translations are separate from the extension's interface languages. Contributor and architecture guides are in English; maintainer procedures are mainly in Japanese.
-
 ## Use the extension
 
-- English: [Introduction](../README.md) · [User guide](user-guide.md) · [Troubleshooting](troubleshooting.md)
-- 日本語: [紹介](translations/README.ja.md) · [使い方](translations/user-guide.ja.md) · [トラブル対処](translations/troubleshooting.ja.md)
-- 繁體中文: [專案介紹](translations/README.zh-TW.md) · [使用指南](translations/user-guide.zh-TW.md) · [疑難排解](translations/troubleshooting.zh-TW.md)
+**English** · [Install](../README.md) · [User guide](user-guide.md) · [Compare presets](user-guide.md#choose-a-preset) · [Back up settings](user-guide.md#back-up-or-move-settings) · [Troubleshooting](troubleshooting.md)
 
-The user guide covers panel placement, appearance, presets, and backups. Troubleshooting helps with missing chat, hidden messages, and useful bug reports. Questions are welcome in [Q&A](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/discussions/new?category=q-a), in any language. For private vulnerability reports, follow the [security policy](../SECURITY.md) in English.
+**日本語** · [インストール](translations/README.ja.md) · [使い方](translations/user-guide.ja.md) · [プリセットを選ぶ](translations/user-guide.ja.md#プリセットを選ぶ) · [設定のバックアップ](translations/user-guide.ja.md#設定をバックアップ移行する) · [困ったときは](translations/troubleshooting.ja.md)
+
+**繁體中文** · [安裝](translations/README.zh-TW.md) · [使用指南](translations/user-guide.zh-TW.md) · [比較預設方案](translations/user-guide.zh-TW.md#選擇預設方案) · [備份設定](translations/user-guide.zh-TW.md#備份或移轉設定) · [疑難排解](translations/troubleshooting.zh-TW.md)
+
+[Ask a question](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/discussions/new?category=q-a) in any language. To report a vulnerability privately, follow the [security policy](../SECURITY.md) in English.
 
 ## Contribute
 
@@ -28,11 +26,11 @@ The [iframe CSS guide](../entrypoints/content/features/YTDLiveChatIframe/styles/
 
 ## Maintain and publish
 
-The [maintainer guide](maintainers/README.md) covers releases, real-browser verification, and store updates. These procedures are intended for people maintaining the repository.
+The [maintainer guide](maintainers/README.md) covers releases, real-browser verification and store updates. Most procedures are in Japanese.
 
-- [Store publication checklist](store-listing/asset-work-list.md): update listing text and images, then verify publication.
-- [Chrome Web Store assets](store-assets/chrome-web-store/README.md): prepared images, editable sources, and capture evidence.
-- [Store descriptions](store-listing/): manuscripts for each supported locale, checked by `yarn store:check`.
+- Follow the [store publication checklist](store-listing/asset-work-list.md) to update listings and verify publication.
+- Find prepared images, editable sources and capture evidence in [Chrome Web Store assets](store-assets/chrome-web-store/README.md).
+- Review the [store descriptions](store-listing/) for each locale and check them with `yarn store:check`.
 
 The asset guide contains only the selected store set and its supporting sources. Selection and prepared files do not establish what is currently published. Unpublished articles in [`articles/`](../articles/README.md) are separate from the maintained product and development guides.
 
@@ -44,7 +42,7 @@ To evaluate a change to [repository instructions](../AGENTS.md) or skills, use t
 
 ### Maintain translated guides
 
-The English [README](../README.md), [user guide](user-guide.md), and [troubleshooting guide](troubleshooting.md) are the reference texts for their translations in [`translations/`](translations/).
+The English [README](../README.md), [user guide](user-guide.md) and [troubleshooting guide](troubleshooting.md) are the reference texts for their translations in [`translations/`](translations/). See [the guide index](#use-the-extension) for the available languages.
 
 - Update the existing Japanese and Traditional Chinese versions in the same change as the English text. Preserve capabilities, limitations, step order, and the difference between live chat and replay.
 - Match control names to the actual strings in [`shared/i18n/assets/`](../shared/i18n/assets/). If a control still displays English in that locale, keep its displayed name and explain it in the surrounding text.

@@ -9,7 +9,7 @@
 
 <p align="center">
   <strong>開全螢幕，也看得到大家的反應。</strong><br />
-  讓聊天室疊在影片上，想放哪裡就拖到哪裡。
+  無論是直播還是重播，都能把聊天室拖到影片上的任何位置。
 </p>
 
 <p align="center">
@@ -34,22 +34,23 @@
 
 ## 下次看直播時試試看
 
-安裝後，開啟直播或直播存檔，按一下 YouTube 播放器的**全螢幕按鈕**，聊天室就會自動出現。按右下角的**聊天按鈕**即可隱藏或顯示聊天室。
+開啟直播或有聊天重播的直播存檔，按一下 YouTube 播放器的**全螢幕按鈕**。按右下角的對話泡泡即可顯示或隱藏聊天室。圖示下方有底線，表示已開啟。
 
-- **看直播**時，只要符合頻道的發言條件，就能用平常的 YouTube 帳號留言。
+- **看直播**時，只要符合頻道的發言條件，就能直接在全螢幕中用平常的 YouTube 帳號留言。
 - **回看直播存檔**時，跳到喜歡的片段，就能看到大家當時的反應。若沒有可用的聊天重播，影片會照常以全螢幕播放。
 
 ## 多看幾則留言，想聊再打字
 
-將游標移到聊天室上，按一下滑桿圖示開啟設定。依序開啟「閒置時顯示聊天室」和「僅顯示聊天室」，輸入欄就會收起來。直播時想留言，把游標移回聊天室即可。
+將游標移到聊天室上，按一下滑桿圖示，開啟[「僅顯示聊天室」](user-guide.zh-TW.md#收起輸入欄)。輸入欄會收起來，讓你多看幾則留言。直播時想發言，把游標移回聊天室即可。
 
 <p align="center">
   <img src="../assets/readme/reading.webp" width="49%" alt="收起標頭與輸入欄後，聊天室顯示六則留言。" />
   <img src="../assets/readme/typing.webp" width="49%" alt="游標移到同一個聊天室上時，最近三則留言下方重新出現輸入欄與控制按鈕。" />
 </p>
 
-- **聊天室擋住比分？** 拖曳點狀把手就能移動，拉動邊緣可調整大小，也能用[箭頭按鈕](user-guide.zh-TW.md#調整聊天視窗的位置與大小)微調。
-- **畫面太亮，看不清字？** 試試 [7 種預設方案](user-guide.zh-TW.md#儲存預設方案)中的「深色」。還能邊看影片邊調整文字大小、背景透明度和模糊效果，儲存自己的樣式。
+- **聊天室擋住比分或字幕？** 拖曳[點狀把手](user-guide.zh-TW.md#調整聊天視窗的位置與大小)就能移動，拉動邊緣可調整大小。
+- **畫面太亮，看不清字？** 試試 [7 種預設方案](user-guide.zh-TW.md#選擇預設方案)中的「深色」。
+- **想看清楚留言後方的畫面？** [將背景顏色的不透明度調到 0%，模糊效果設為 0](user-guide.zh-TW.md#讓背景完全透明)，背景就會完全透明。
 
 <details>
 <summary>看看三種版面在 YouTube 上的實際效果</summary>
@@ -59,10 +60,6 @@
 | [![Kazama Iroha 的直播，聊天室中有尚未送出的草稿](../store-assets/chrome-web-store/source/captures/default-chat.png)](../store-assets/chrome-web-store/source/captures/default-chat.png) | [![CohhCarnage 的遊戲畫面與背景完全透明的聊天重播](../store-assets/chrome-web-store/source/captures/transparent-chat.png)](../store-assets/chrome-web-store/source/captures/transparent-chat.png) | [![DrLupo 的直播存檔，聊天室使用深藍色背景、模糊效果和 Inter 字型](../store-assets/chrome-web-store/source/captures/custom-style.png)](../store-assets/chrome-web-store/source/captures/custom-style.png) |
 
 <sub>左圖是 Kazama Iroha / hololive 的直播，草稿未送出。中圖及右圖是 CohhCarnage 和 DrLupo 的聊天重播。觀眾身分已模糊處理或隱藏。<a href="../store-assets/chrome-web-store/README.md#sources-and-privacy">來源與隱私處理（英文）</a></sub>
-
-[把背景調成完全透明](user-guide.zh-TW.md#調整閱讀樣式)
-
-**圖解**　[入門](../assets/illustrations/start.zh-TW.webp) · [顯示效果](../assets/illustrations/together.zh-TW.webp) · [位置與大小](../assets/illustrations/move.zh-TW.webp) · [預設方案](../assets/illustrations/style.zh-TW.webp) · [篩選](../assets/illustrations/filter.zh-TW.webp)
 
 </details>
 
@@ -95,7 +92,7 @@
 yarn e2e borrowedChat
 ```
 
-開發文件（英文）　[參與開發](../../CONTRIBUTING.md) · [WXT、React 與 TypeScript 架構](../engineering.md) · [判斷直播與聊天重播](../architecture/content-runtime.md#decision-and-model) · [設定預覽](../architecture/settings-and-state.md#editing-state-is-not-a-save-acknowledgement) · [撰寫瀏覽器測試](../testing/contracts.md#writing-a-browser-test)
+開發文件（英文）　[參與開發](../../CONTRIBUTING.md#choose-a-starting-point) · [認識 WXT、React 與 TypeScript 架構](../engineering.md) · [撰寫瀏覽器測試](../testing/contracts.md#writing-a-browser-test)
 
 ## 你希望怎麼改？
 

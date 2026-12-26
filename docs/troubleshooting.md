@@ -2,79 +2,80 @@
 
 # Troubleshooting
 
-Start with the section that matches what you see. The [user guide](user-guide.md) covers normal operation; this page helps you check a problem and collect useful evidence if it continues.
+- [No chat button](#the-chat-switch-does-not-appear) · [Empty panel](#the-switch-appears-but-the-chat-stays-empty) · [Chat disappears](#chat-turns-off-or-disappears) · [Opera](#opera-the-switch-or-chat-is-missing)
+- [Missing messages or input](#some-messages-names-or-the-message-input-are-missing) · [Undo a change](#undo-a-change) · [Panel moved](#the-overlay-moved-on-its-own)
+- [Controls don’t respond](#the-overlay-looks-wrong-or-stops-responding) · [Report a bug](#send-a-useful-bug-report)
 
 ## Check the basics
 
-If chat does not appear in fullscreen, go through these from the top.
+Open a live stream with chat or an archive with chat replay. Select **Fullscreen** at the bottom right of the YouTube player. Theater mode and browser fullscreen won’t activate the extension.
+
+<details>
+<summary>See all five checks in one picture</summary>
 
 <p align="center">
-  <img src="assets/illustrations/checks.en.webp" alt="Chat not showing up? Five checks from top to bottom, with what to do when the answer is no. The list below has the same checks." width="620" />
+  <img src="assets/illustrations/checks.en.webp" alt="Check the video type, player fullscreen, the chat button, its underline and whether YouTube’s own chat loads outside fullscreen." width="620" />
 </p>
 
-1. **Is it a live stream, or an archive with chat replay?** A regular video, disabled chat, or unavailable replay will not produce an overlay.
-2. **Did you use the player's own fullscreen button?** It is at the bottom right of the player. Theater mode and making the browser window fullscreen are different from player fullscreen.
-3. **Is there a chat button in the player controls?** If not, leave fullscreen, reload the page once, then enter fullscreen again.
-4. **Is the chat button on?** A line under it means it is on. If it is off, select it, or enable the extension in its browser toolbar popup.
-5. **Outside fullscreen, does YouTube's own chat load?** If not, the chat itself is unavailable, or not ready yet.
+</details>
 
-If every answer is yes and chat is still missing, please [send a bug report](#send-a-useful-bug-report).
+### The chat switch does not appear
 
-You do not need a separate extension account. Signing in to post live messages follows YouTube's usual rules.
+Move the pointer over the video to reveal the player controls. Look for the speech bubble at the bottom right. If it’s missing, leave fullscreen, reload the page once and enter fullscreen again. Videos without chat have no switch.
 
-## The chat switch does not appear
+### The switch appears but the chat stays empty
 
-The switch at the bottom right of the player only appears when YouTube provides a chat for the current video:
+A line under the speech bubble means chat is on. If there’s no line, click the bubble.
 
-1. Open a live stream, or an archived stream that has chat replay. Regular videos have no chat, so the switch stays hidden.
-2. Enter fullscreen. The switch renders inside the fullscreen player controls.
-3. If the video has chat and the extension is enabled but the switch is still missing, leave fullscreen, reload the page once, then enter fullscreen again.
+Still empty? Leave fullscreen and check YouTube’s own chat. Replay can take a moment to load. If messages appear there, return to fullscreen and [check the message filter](#some-messages-names-or-the-message-input-are-missing). If the panel stays empty, [report the issue](#send-a-useful-bug-report).
 
-## The switch appears but the chat stays empty
+### Chat turns off or disappears
 
-Archive replay can briefly be pending before it is playable. Leave fullscreen and check whether YouTube's own chat replay loads for the video, then enter fullscreen again.
+- **It fades with the player controls.** Move the pointer to bring chat back. Hover over chat, select **Open settings** and turn on **Show When Idle**.
+- **It stays off on the next video.** Opening YouTube’s own chat while the overlay is visible turns off the extension’s chat. Click the extension’s speech bubble or turn on **Fullscreen Chat** in the browser toolbar popup.
 
-If YouTube's chat is usable but the overlay remains empty, report it with the video type and reproduction steps described below. An available native chat and an empty overlay are different from a video with no chat.
+### Opera: the switch or chat is missing
+
+Open `opera://extensions`. Check that the extension is enabled and can access `youtube.com`, then reload the video and enter fullscreen.
 
 ## Some messages, names, or the message input are missing
 
-A few settings hide parts of fullscreen chat on purpose. Select **Open settings** on the chat panel and check these.
+**Can’t type?** Chat replay is read-only. On a live stream, hover over chat to reveal the input. If you can’t post in YouTube’s own chat either, check your sign-in and the channel’s chat rules. You don’t need a separate extension account.
 
-- **Show Members' Messages Only** hides regular viewer messages while it is on.
-- **Chat-Only Mode** folds the header and message input away until you hover over chat.
-- **Show Usernames**, **Show Profile Pictures**, **Show Super Chat Bar**, and **Show Polls and Pinned Messages** hide those parts while they are off.
+To check your display options, select **Open settings** on the [chat panel](user-guide.md#put-the-panel-where-it-fits).
 
-Some built-in presets change these settings too. To go back to the default look, open **Presets** and apply **Standard**. The panel stays where it is.
+| What you see | What to change |
+| --- | --- |
+| The input disappears when you move away | Turn off **Chat-Only Mode**. This option appears when **Show When Idle** is on. |
+| Almost no messages appear | Turn off **Show Members' Messages Only**. This filter can leave chat nearly empty on channels without members. |
+| Names or profile pictures are missing | Turn on **Show Usernames** or **Show Profile Pictures**. |
+| The Super Chat bar, polls or pinned messages are missing | Turn on **Show Super Chat Bar** or **Show Polls and Pinned Messages**. |
 
-## Opera: the switch or chat is missing
+## Undo a change
 
-1. Open `opera://extensions`.
-2. Confirm the extension is enabled and has access to `youtube.com`.
-3. Reload a live stream or an archive with chat replay, then enter fullscreen.
-
-The switch only appears when chat is available for the video, same as on Chrome.
-
-## The overlay looks wrong or stops responding
-
-1. Leave fullscreen and check whether YouTube's own chat works.
-2. Reload the YouTube page once, then enter fullscreen again and check the overlay.
-3. If the problem persists, submit a [bug report](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=bug.yml) with the steps you tried and whether reloading changed the behavior.
+- **Appearance or filters.** Select **Undo style change** at the top of settings. To restore the default look and display options, apply **Standard** under [**Presets**](user-guide.md#choose-a-preset). The panel keeps its position and size.
+- **Position or size.** Before closing **Adjust position and size**, select **Restore previous layout**. It restores the layout from when you opened that menu.
 
 ## The overlay moved on its own
 
-Before you place the panel manually, automatic placement can move it away from captions, player controls, an open menu, or the end screen. Dragging, resizing, or using the placement buttons switches off automatic placement for the saved layout. The panel still adjusts to fit the player when its size changes.
+Chat can move to avoid captions, controls, menus or the end screen. Drag or resize it to keep your chosen layout. It still adjusts to fit when the player changes size.
+
+## The overlay looks wrong or stops responding
+
+If chat slows down after you add background blur, lower **Blur** in [chat settings](user-guide.md#choose-a-reading-style). You can keep the same background color.
+
+If there’s no room for the panel buttons, press Tab to reach them or drag an edge inward. If chat still won’t respond, exit fullscreen, check YouTube’s own chat and reload the page once. Note whether the issue returns in fullscreen.
 
 ## Send a useful bug report
 
-Search [existing reports](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues), then use the [bug report form](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=bug.yml) if the problem is not already covered. Include:
+Check that you have the latest store version and [search existing reports](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues). If the issue is new, fill out the [bug report form](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=bug.yml) in any language.
 
-- Browser, operating system, and extension versions.
-- Live stream, archive replay, or video without chat; also note direct live or channel live entry if relevant.
-- Steps from opening the video to the failure, and what you expected to happen.
-- Whether reloading changed the behavior, and a screenshot or recording with personal information removed.
+- Describe what happened, what you expected and how to reproduce it. Mention whether reloading helped.
+- Specify live, archive with or without replay, or video without chat. Mention a channel’s `/live` page if you started there.
+- Include your browser name and version, operating system and extension version (`chrome://extensions` or `about:addons`).
 
-Share a public video link only when it is safe to do so. Report security vulnerabilities privately through [SECURITY.md](../SECURITY.md).
+**Reports are public.** Remove personal information, names and chat text from your description and any screenshots or recordings. Only share a video link if it’s safe to publish. [Report security vulnerabilities privately](../SECURITY.md).
 
 ---
 
-[Back to the user guide](user-guide.md) · [Back to the README](../README.md)
+[Back to the README](../README.md) · [User guide](user-guide.md) · [Browse the documentation](README.md)

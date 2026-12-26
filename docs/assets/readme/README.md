@@ -14,7 +14,7 @@ The rocket crosses the frame as the viewer moves chat out of its path, makes the
 
 The extension handled the drags, resizing and panel styling in Chromium on 2026-12-26, using a testing build based on `8fca8a6d` with the 500 ms hover delay. A local page supplied the player and simulated YouTube chat. All names and messages are fictional. The recording script drew the pointer and captured the interaction one frame at a time. A capture-only style hid the hover tooltips so that brief labels would not flash in the loop. The rocket, clouds and Earth were rendered for this demo. The film and capture scripts are separate from the extension.
 
-The [guide figures](../guide/README.md) and [control diagram](../illustrations/README.md) use the earlier rocket launch film. For actual YouTube captures, see the [store screenshots](../../store-assets/chrome-web-store/README.md#sources-and-privacy). Check [real-site compatibility](../../maintainers/verification-browser.md) separately.
+The [transparency walkthrough](../guide/README.md#transparent-background) uses a frame from this demo. The preset previews and [control diagram](../illustrations/README.md) use the earlier rocket launch film. For actual YouTube captures, see the [store screenshots](../../store-assets/chrome-web-store/README.md#sources-and-privacy). Check [real-site compatibility](../../maintainers/verification-browser.md) separately.
 
 When the controls change, review the demo and poster together. Use 8-bit AVIF with a keyframe at least every 12 frames to keep decoding work low. Check playback in Chrome, Firefox and Safari.
 
