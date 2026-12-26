@@ -1,5 +1,5 @@
 import { expect, test } from '@e2e/fixtures'
-import { expectInside } from '@e2e/utils/bounds'
+import { boundsOf, expectInside } from '@e2e/utils/bounds'
 import { setRangeWithKeyboard } from '@e2e/utils/rangeInput'
 import { savedAppearance } from '@e2e/utils/storageHelper'
 
@@ -29,6 +29,20 @@ test('goes through a color picker with Tab, which closes it behind itself', asyn
   await expect(settings.color('Member Name Color')).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(settings.colorPicker()).toHaveCount(1)
+})
+
+test('saves the opacity at the clicked position, including after the picker reopens', async ({ page, extension, openSettingsPage }) => {
+  const settings = await openSettingsPage()
+  const trigger = settings.color('Text Color')
+  for (const opacity of [0.25, 0.75]) {
+    await trigger.click()
+    const track = settings.pickerSlider('Alpha')
+    const { width, height } = await boundsOf(track)
+    await track.click({ position: { x: width * opacity, y: height / 2 } })
+    await page.keyboard.press('Escape')
+    await expect(settings.colorPicker()).toHaveCount(0)
+    await expect.poll(async () => (await savedAppearance(extension))?.profile.appearance.fontColor.a).toBeCloseTo(opacity, 2)
+  }
 })
 
 test('opens every color picker inside a narrow window', async ({ page, openSettingsPage }) => {

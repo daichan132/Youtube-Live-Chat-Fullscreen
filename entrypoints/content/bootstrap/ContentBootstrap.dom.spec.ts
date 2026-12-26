@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ContentBootstrap, type ContentSession, isYouTubeWatchSurface } from './ContentBootstrap'
+import { ContentBootstrap, type ContentSession } from './ContentBootstrap'
 
 const deferred = <T>() => {
   let resolve!: (value: T) => void
@@ -25,26 +25,6 @@ describe('ContentBootstrap', () => {
     vi.useRealTimers()
   })
 
-  it('recognizes only a YouTube watch path without reading the page DOM', () => {
-    expect(isYouTubeWatchSurface('https://www.youtube.com/watch?v=live')).toBe(true)
-    expect(isYouTubeWatchSurface('https://www.youtube.com/live/live')).toBe(false)
-    expect(isYouTubeWatchSurface('https://example.com/watch?v=live')).toBe(false)
-    expect(isYouTubeWatchSurface('https://www.youtube.com/')).toBe(false)
-    expect(isYouTubeWatchSurface('https://www.youtube.com/results?search_query=live')).toBe(false)
-    expect(isYouTubeWatchSurface('not a url')).toBe(false)
-  })
-
-  it('does not create a content session on unsupported pages', async () => {
-    const createSession = vi.fn<() => Promise<ContentSession>>()
-    const bootstrap = new ContentBootstrap(createSession, { readHref: () => 'https://www.youtube.com/' })
-    bootstraps.push(bootstrap)
-
-    bootstrap.start()
-    await bootstrap.reconcileLocation()
-
-    expect(createSession).not.toHaveBeenCalled()
-  })
-
   it('installs the session for the WXT destination once that destination is current', async () => {
     let href = 'https://www.youtube.com/'
     const destination = 'https://www.youtube.com/watch?v=live'
@@ -54,7 +34,9 @@ describe('ContentBootstrap', () => {
     const bootstrap = new ContentBootstrap(createSession, { readHref: () => href })
     bootstraps.push(bootstrap)
     bootstrap.start()
+    await flushAsyncWork()
     expect(bootstrap.getStatus().status).toBe('unsupported')
+    expect(createSession).not.toHaveBeenCalled()
 
     // The supplied URL can begin lazy startup before a location accessor catches up.
     const activation = bootstrap.reconcileLocation(destination)

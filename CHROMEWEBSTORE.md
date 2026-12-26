@@ -1,51 +1,37 @@
-# Chrome Web Store Listing — YouTube Live Chat Fullscreen
+# Chrome Web Store listing for YouTube Live Chat Fullscreen
 
-Last updated: 2026-11-15
+Use the [store checklist](docs/store-listing/asset-work-list.md) to prepare an update. Check the dashboard for review status and compare the [public listing](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd) with the intended version, text and images after publication.
 
-## Store listing
+## Where to make a change
 
-- Name: YouTube Live Chat Fullscreen (`extensionName`, English manifest locale).
-- Short description: Watch YouTube in fullscreen with a live chat overlay. Send messages and Super Chats, and adjust size, position and transparency.
-- Detailed descriptions: [English manuscript](docs/store-listing/en_US.md) and the other locale manuscripts in [docs/store-listing](docs/store-listing).
-- Single purpose: Keep YouTube's live chat or available chat replay over the fullscreen video, with controls to adjust its appearance and placement.
-- Primary language: English; 55 interface languages.
-- Current public category: Entertainment.
-- Public listing: https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd
+| Field | Editable source | How it reaches the store |
+| --- | --- | --- |
+| Name and short description | `extensionName` and `extensionDescription` in [each interface locale](shared/i18n/assets/), including [English](shared/i18n/assets/en.json) | [Regenerate the locales](docs/architecture/i18n.md) and submit the extension package. |
+| Detailed descriptions | [Locale manuscripts](docs/store-listing/), including [US English](docs/store-listing/en_US.md) | Run `yarn store:check` and update the dashboard for each language. |
+| Screenshots and promotional images | [Selected exports, sources and capture records](docs/store-assets/chrome-web-store/README.md) | Review the images against the candidate interface and upload the selected files in the dashboard. |
+| Category, availability, contact details and disclosures | Dashboard | Check the saved values before submitting. Preserve the existing region selection unless the distribution plan changes. |
 
-The manuscripts and authored locale files remain the editable sources for listing text. This update adds adjustable text-shadow strength and values that appear only while moving a slider. It also fixes text sizing, makes resize edges easier to grab, and improves Firefox backup import.
+Follow the [release runbook](docs/maintainers/release-runbook.md) for package submissions. Keep candidate IDs, ZIP hashes, browser versions, tested paths and remaining gaps with the corresponding [release](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/releases). A local build cannot establish which ZIP a reviewer tested.
 
-## Graphics and assets
+## Purpose and permissions
 
-Existing listing assets and their sources are documented in [the store-assets guide](docs/store-assets/chrome-web-store/README.md). A package submission does not update those dashboard assets. Screenshots showing the settings panel should be refreshed to show the aligned sliders and values displayed during adjustment. Existing screenshots and their publication state must be checked in the dashboard rather than inferred from local files.
+The extension keeps YouTube's live chat or available chat replay over the fullscreen video. Viewers can change its position and appearance.
 
-## Permissions justification
+Check the [package policy](config/packagePolicy.ts) against the candidate manifest before reusing these explanations.
 
-- `storage`: remember the viewer's appearance, placement, presets and extension preferences in this browser, and restore them on the next visit.
-- Content-script match `https://www.youtube.com/*`: display and manage the chat overlay on YouTube's fullscreen player, including available chat replay. There is no separate broad host-permission grant.
-- The settings resource is accessible only to matching YouTube pages so the viewer can edit the overlay settings within the player.
-
-This release does not add permissions. See [package policy](config/packagePolicy.ts).
+- `storage` saves appearance, placement, presets and preferences in the viewer's browser.
+- The content script runs on `https://www.youtube.com/*` to manage chat on the fullscreen player. The extension requests no separate host permissions.
+- The player embeds `settings.html` so viewers can edit settings during playback. Only matching YouTube pages have web access to this resource.
 
 ## Privacy and data use
 
-The extension has no analytics, tracking service or developer-operated data collection. Settings remain in local browser storage; viewing activity and chat content are not sent to the developer. YouTube's native chat communicates with YouTube. Optional font choices may fetch fonts from Google Fonts. See [the privacy description](README.md#privacy--permissions).
+Settings stay in local browser storage. The extension sends no viewing activity or chat content to the developer and uses no analytics or tracking service. YouTube's native chat communicates with YouTube. Optional fonts may load from Google Fonts. Compare the [privacy description](README.md#privacy--permissions) and the candidate's behavior with the dashboard disclosures before submission.
 
-The public listing declares no data collection or use. Data is not sold, used for unrelated purposes, or used to determine creditworthiness. No separate developer privacy-policy link is shown in the current public listing; the existing disclosure remains unchanged for this update.
+## Historical records
 
-## Distribution and developer
+The following details describe the **2026-11-15** review. Recheck them in the dashboard before using them for a new submission.
 
-- Visibility: public; preserve the existing dashboard region selection.
-- Owner: daichan132.
-- Public contact email: daichan133322@gmail.com.
-- Support: https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues
-- Homepage: https://daichan132.github.io/Youtube-Live-Chat-Fullscreen-Docs/
-
-## Version history
-
-- **2.3.20 — 2026-11-15 — Submitted to Chrome and Firefox; awaiting store review/distribution.** Fix font-size reflection, add text-shadow strength, align slider widths with the other menus, show values only while adjusting, enlarge resize targets, support legacy channel live URLs, keep Firefox backup import in an extension tab, and return borrowed chat before SPA navigation so YouTube can reuse its cached iframe. The [GitHub Release](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/releases/tag/v2.3.20) is public; its notes record the candidate artifact, tested and unverified paths, package hashes, and submission status.
-- **2.3.19 — Candidate only; not submitted.** Real-site review found that fullscreen video navigation could disconnect YouTube's cached replay iframe. Superseded by 2.3.20; retain the original tag and candidate proof.
-- **2.3.18 — Published.** Public Chrome and Firefox listing versions checked on 2026-11-15. Publication date and older changes are recorded in [GitHub Releases](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/releases).
-
-## Review notes
-
-Follow [the release runbook](docs/maintainers/release-runbook.md). Candidate creation, candidate-specific browser review, store submission and public availability are separate states. Record the candidate artifact ID, ZIP hashes, exact browser versions, tested paths and unverified paths in the candidate release notes before submission. Local development-build results do not establish review of the candidate ZIPs.
+- The listing used the Entertainment category and public distribution. The owner was `daichan132`, with contact `daichan133322@gmail.com`, [support](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues) and a [homepage](https://daichan132.github.io/Youtube-Live-Chat-Fullscreen-Docs/).
+- The listing declared no data collection or use and showed no separate developer privacy-policy link. It excluded data sales, unrelated uses and credit decisions.
+- Chrome and Firefox displayed 2.3.18 at the time of the check. The 2.3.19 candidate was withheld because video navigation could disconnect YouTube's cached replay iframe. Keep its tag and candidate proof.
+- [2.3.20](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/releases/tag/v2.3.20) superseded that candidate. Its release notes record the fixes, tested artifacts and submission to both stores. The record ends at submission.

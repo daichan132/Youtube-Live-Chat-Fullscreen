@@ -7,7 +7,7 @@ import { DEFAULT_CHAT_GEOMETRY } from '@/shared/settings/defaults'
 import { DEFAULT_CHAT_SETTINGS } from '@/shared/settings/migrateSettings'
 import type { LegacyChatGeometry } from '@/shared/settings/model'
 import { chatSettingsStateAtom } from '@/shared/state/atoms'
-import type { ResizeDirection } from '../features/Draggable/hooks/clipGeometry'
+import type { ResizeDirection } from './resizeGeometry'
 import { mutationTouchesPlayerObstacle } from './useAutomaticOverlayPlacement'
 import { useOverlayGeometry } from './useOverlayGeometry'
 

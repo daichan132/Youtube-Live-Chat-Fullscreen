@@ -9,13 +9,11 @@ export type ContentSession = {
   dispose(): void
 }
 
-export type ContentBootstrapFailure = {
+type ContentBootstrapFailure = {
   code: 'CONTENT_SESSION_START_FAILED'
   route: 'watch' | 'live'
   attempts: number
 }
-
-export const isYouTubeWatchSurface = (href: string) => getYouTubeContentSurface(href)?.route === 'watch'
 
 const RETRY_DELAYS_MS = [250, 1000] as const
 

@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { collectPageObservation } from '@/entrypoints/content/platform/youtube/collectPageObservation'
 import {
+  getChatIframeMode,
   getIframeVideoId,
   isChatHostForCurrentVideo,
-  isReplayChatIframe,
   markChatIframeObservedForCurrentVideo,
   YLC_CHAT_ATTR,
   YLC_OBSERVED_VIDEO_ATTR,
@@ -67,7 +67,7 @@ describe('native chat iframe reuse after SPA navigation', () => {
       for (let index = 0; index < 100; index++) markChatIframeObservedForCurrentVideo(iframe, oldId)
 
       expect(getIframeVideoId(iframe)).toBe(oldId)
-      expect(isReplayChatIframe(iframe)).toBe(true)
+      expect(getChatIframeMode(iframe)).toBe('archive')
       expect(parse).not.toHaveBeenCalled()
 
       iframe.setAttribute('video-id', nextId)
@@ -216,12 +216,12 @@ describe('native chat iframe reuse after SPA navigation', () => {
     const chatDocument = createChatDocument(() => href)
     Object.defineProperty(iframe, 'contentDocument', { configurable: true, get: () => chatDocument })
     collectPageObservation()
-    expect(isReplayChatIframe(iframe)).toBe(true)
+    expect(getChatIframeMode(iframe)).toBe('archive')
 
     href = chatHref('previous-document', 'live')
     collectPageObservation()
 
-    expect(isReplayChatIframe(iframe)).toBe(false)
+    expect(getChatIframeMode(iframe)).toBe('live')
     expect(iframe.hasAttribute('data-ylc-observed-chat-mode')).toBe(false)
   })
 
@@ -297,7 +297,7 @@ describe('native chat iframe reuse after SPA navigation', () => {
 
     expect(getIframeVideoId(replacement)).toBe(oldId)
     expect(host.getAttribute(YLC_OBSERVED_VIDEO_ATTR)).toBe(oldId)
-    expect(isReplayChatIframe(replacement)).toBe(true)
+    expect(getChatIframeMode(replacement)).toBe('archive')
     const replacementDocument = createChatDocument(chatHref('previous-replacement'))
     Object.defineProperty(replacement, 'contentDocument', {
       configurable: true,
@@ -409,7 +409,7 @@ describe('native chat iframe reuse after SPA navigation', () => {
     const observation = collectPageObservation()
 
     expect(getIframeVideoId(iframe)).toBe(nextId)
-    expect(isReplayChatIframe(iframe)).toBe(false)
+    expect(getChatIframeMode(iframe)).toBe('live')
     expect(iframe.hasAttribute('data-ylc-observed-chat-mode')).toBe(false)
     expect(host.hasAttribute('data-ylc-observed-chat-mode')).toBe(false)
     expect(observation.evidence).toMatchObject({ sourceKind: 'native-live', videoMode: 'live' })

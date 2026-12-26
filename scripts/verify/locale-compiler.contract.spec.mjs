@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -31,7 +31,15 @@ const compileFixture = async (translated, plain = 'Plain text') => {
   }
 }
 
-describe('locale compiler placeholder contract', () => {
+describe('locale compiler', () => {
+  it('rejects an authored locale with a missing key', async () => {
+    await expect(compileFixture(undefined)).rejects.toThrow('Locale keys differ: ja')
+  })
+
+  it('rejects whitespace-only translations', async () => {
+    await expect(compileFixture('  ')).rejects.toThrow('Invalid locale value at content.aria.moved')
+  })
+
   it.each([
     'Position {position}, {display-name}',
     '{display-name}, {display-name} at {position}',

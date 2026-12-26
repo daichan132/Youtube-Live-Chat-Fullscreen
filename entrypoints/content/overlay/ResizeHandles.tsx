@@ -1,6 +1,6 @@
 import type { PointerEventHandler } from 'react'
 import { CHAT_PANEL_LAYER } from '@/shared/constants/zIndex'
-import type { ResizeDirection } from '../features/Draggable/hooks/clipGeometry'
+import type { ResizeDirection } from './resizeGeometry'
 
 const DIRECTIONS: ResizeDirection[] = ['top', 'right', 'bottom', 'left', 'topRight', 'bottomRight', 'bottomLeft', 'topLeft']
 

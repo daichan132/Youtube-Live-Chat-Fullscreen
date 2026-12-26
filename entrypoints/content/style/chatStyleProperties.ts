@@ -1,3 +1,4 @@
+// The style compiler and the borrowed document snapshot share this property list.
 export const YLC_BG_COLOR_PROPERTIES = ['--yt-live-chat-background-color'] as const
 
 export const YLC_BG_DARKEN_PROPERTIES = [

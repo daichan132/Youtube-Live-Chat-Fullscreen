@@ -35,6 +35,16 @@ afterEach(() => {
 })
 
 describe('chat control action boundaries', () => {
+  it('reports the matched sidebar fallback when the clickable control is inside its wrapper', () => {
+    const host = createHost()
+    host.innerHTML = '<div id="show-hide-button"><span role="button" aria-label="Chat replay"></span></div>'
+
+    const { replay } = collectArchiveChatControls()
+
+    expect(replay?.element).toBe(host.querySelector('[role="button"]'))
+    expect(replay?.probeId).toBe('chat.archive.sidebar.v1.5')
+  })
+
   it('does not override an explicit stale relationship with a chat label', () => {
     const stale = createHost('previous-video')
     createHost()

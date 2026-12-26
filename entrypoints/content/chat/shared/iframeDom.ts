@@ -309,12 +309,6 @@ export const isManagedIframe = (iframe: HTMLIFrameElement | null) => iframe?.get
 export const isManagedLiveIframe = (iframe: HTMLIFrameElement | null | undefined) =>
   isManagedIframe(iframe as HTMLIFrameElement | null) && iframe?.getAttribute(YLC_SOURCE_ATTR) === YLC_SOURCE_LIVE
 
-export const isReplayChatIframe = (iframe: HTMLIFrameElement) => getChatIframeMode(iframe) === 'archive'
-
-export const isLiveChatIframe = (iframe: HTMLIFrameElement | null | undefined) => {
-  return Boolean(iframe && getChatIframeMode(iframe) === 'live')
-}
-
 const resolveIframeVideoId = (iframe: HTMLIFrameElement, source: IframeSource) => {
   const observedVideoIds = [getObservedVideoId(iframe), getObservedVideoId(source.host)]
   const videoId = getDeclaredIframeVideoId(iframe, source) ?? observedVideoIds[0] ?? observedVideoIds[1]

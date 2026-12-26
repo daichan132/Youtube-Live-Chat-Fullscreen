@@ -6,13 +6,7 @@ import {
 } from '@/entrypoints/content/features/YTDLiveChatSetting/components/YLCChangeItems/YLCNumberSlider'
 import { SETTINGS_FRAME_MESSAGE } from '@/entrypoints/content/settings/settingsFrameMessages'
 import { chatSettingsStateAtom, editorSessionStateAtom } from '@/shared/state/atoms'
-import {
-  beginStyleGestureAtom,
-  cancelStyleGestureAtom,
-  commitStylePatchAtom,
-  previewStylePatchAtom,
-  undoStyleAtom,
-} from '@/shared/state/commands'
+import { beginStyleGestureAtom, commitStylePatchAtom, previewStylePatchAtom, undoStyleAtom } from '@/shared/state/commands'
 import { createTestStore, renderWithStore } from '@/shared/state/testUtils'
 import { useSettingsStylePreview } from './useSettingsStylePreview'
 
@@ -120,19 +114,20 @@ describe('settings style preview sender', () => {
     })
   })
 
-  it('restores the committed profile when a preview is cancelled', () => {
-    const { store, postToParent, committed } = setup()
+  it('restores the original preview without saving when a slider returns to its starting value', () => {
+    const { store, postToParent, range, committed, unsubscribeCommitted } = setup()
     const initial = store.get(chatSettingsStateAtom).profile
-    act(() => {
-      store.set(beginStyleGestureAtom, 'range:fontSize')
-      store.set(previewStylePatchAtom, { id: 'range:fontSize', patch: { appearance: { fontSize: 24 } } })
-    })
+    fireEvent.pointerDown(range, { pointerId: 7, button: 0 })
+    fireEvent.input(range, { target: { value: '24' } })
     advanceFrame()
+    expect(postToParent.mock.lastCall?.[0]).toMatchObject({ active: true, profile: { appearance: { fontSize: 24 } } })
 
-    act(() => store.set(cancelStyleGestureAtom))
-
+    fireEvent.input(range, { target: { value: String(initial.appearance.fontSize) } })
+    fireEvent.pointerUp(range, { pointerId: 7 })
     expect(postToParent).toHaveBeenLastCalledWith({ type: SETTINGS_FRAME_MESSAGE.stylePreview, profile: initial, active: false })
     expect(committed).not.toHaveBeenCalled()
+    expect(store.get(editorSessionStateAtom).past).toHaveLength(0)
+    unsubscribeCommitted()
   })
 
   it('clears its preview and cancels queued messages when the settings page unmounts', () => {

@@ -1,2 +1,2 @@
-export * from './themeMode'
-export * from './useResolvedThemeMode'
+export type { ThemeMode } from './themeMode'
+export { useResolvedThemeMode } from './useResolvedThemeMode'

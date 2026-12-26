@@ -12,7 +12,6 @@ export {
   TbBlur,
   TbBrandGithub,
   TbCheck,
-  TbClock,
   TbCoin,
   TbCrown,
   TbDownload,
@@ -20,10 +19,8 @@ export {
   TbFilter,
   TbGripVertical,
   TbHeart,
-  TbHeartDollar,
   TbLanguage,
   TbLayoutGrid,
-  TbLink,
   TbMessageCircle,
   TbPaint,
   TbPalette,
@@ -32,7 +29,6 @@ export {
   TbReset,
   TbSettings2,
   TbSpacingVertical,
-  TbSparkles,
   TbSun,
   TbTextShadow,
   TbTextSize,
@@ -41,4 +37,4 @@ export {
   TbUser,
   TbUserCircle,
 } from './tabler'
-export type { IconProps, IconType } from './types'
+export type { IconType } from './types'

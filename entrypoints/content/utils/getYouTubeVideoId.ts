@@ -2,8 +2,6 @@ import { getYouTubeMoviePlayer, getYouTubePlayerVideoId, readYouTubePlayerVideoD
 import { nativeChatIframeProbe, queryAllProbes, watchSurfaceProbe } from '../platform/youtube/selectorCatalog'
 import { getYouTubeContentSurface, type YouTubeContentSurface } from '../platform/youtube/youtubeSurface'
 
-export const getVideoIdFromUrl = () => getYouTubeContentSurface(window.location.href)?.videoId ?? null
-
 export const getVideoIdFromHref = (href: string | null | undefined) => {
   if (!href) return null
   try {

@@ -1,27 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { hasArchiveNativeOpenControl, isNativeChatToggleButton, openArchiveNativeChatPanel } from './nativeChat'
+import { collectArchiveChatControls } from '../platform/youtube/chatControls'
+import { isNativeChatToggleButton, openArchiveNativeChatPanel } from './nativeChat'
 
 const CURRENT_VIDEO_ID = 'current-video'
 
-const setLocation = (path: string) => {
-  const base = window.location.origin
-  window.history.pushState({}, '', `${base}${path}`)
-}
-
-const markCurrentChatHost = (host: HTMLElement) => {
-  host.setAttribute('data-ylc-observed-video-id', CURRENT_VIDEO_ID)
-}
-
-const createCurrentChatHost = () => {
+const createChatHost = (videoId = CURRENT_VIDEO_ID) => {
   const host = document.createElement('ytd-live-chat-frame')
-  markCurrentChatHost(host)
-  document.body.appendChild(host)
-  return host
-}
-
-const createStaleChatHost = () => {
-  const host = document.createElement('ytd-live-chat-frame')
-  host.setAttribute('data-ylc-observed-video-id', 'stale-video')
+  host.setAttribute('data-ylc-observed-video-id', videoId)
   document.body.appendChild(host)
   return host
 }
@@ -35,310 +20,121 @@ const createUnmarkedCurrentChatHost = () => {
   return host
 }
 
-const createPlayerChatToggle = ({
-  label,
-  pressed = 'false',
-  controls,
-}: {
-  label: string
-  pressed?: 'true' | 'false'
-  controls?: string
-}) => {
+const createPlayerChatToggle = (label: string, { controls, pressed }: { controls?: string; pressed?: boolean } = {}) => {
   const playerControls = document.createElement('div')
   playerControls.className = 'ytp-right-controls'
-
   const toggle = document.createElement('toggle-button-view-model')
   const button = document.createElement('button')
   button.setAttribute('aria-label', label)
-  button.setAttribute('aria-pressed', pressed)
+  if (pressed !== undefined) button.setAttribute('aria-pressed', String(pressed))
   if (controls) button.setAttribute('aria-controls', controls)
-
   toggle.appendChild(button)
   playerControls.appendChild(toggle)
   document.body.appendChild(playerControls)
-
   return button
 }
 
-const createPlayerViewModelToggleButton = (label: string) => {
-  const controls = document.createElement('div')
-  controls.className = 'ytp-right-controls'
-
-  const toggle = document.createElement('toggle-button-view-model')
-  const button = document.createElement('button')
-  button.setAttribute('aria-label', label)
-
-  toggle.appendChild(button)
-  controls.appendChild(toggle)
-  document.body.appendChild(controls)
-
-  return button
-}
-
-const createSidebarShowHideButton = () => {
-  const host = document.createElement('ytd-live-chat-frame')
-  markCurrentChatHost(host)
+const createSidebarShowHideButton = (host: HTMLElement) => {
   const showHide = document.createElement('div')
   showHide.id = 'show-hide-button'
   const button = document.createElement('button')
   showHide.appendChild(button)
   host.appendChild(showHide)
-  document.body.appendChild(host)
   return button
 }
 
-const createChatFrame = (src: string) => {
-  const iframe = document.createElement('iframe')
-  iframe.id = 'chatframe'
-  iframe.setAttribute('src', src)
-  document.body.appendChild(iframe)
-  return iframe
+const listenForClick = (button: HTMLElement) => {
+  const click = vi.fn()
+  button.addEventListener('click', click)
+  return click
 }
 
 beforeEach(() => {
-  document.body.innerHTML = ''
-  setLocation(`/watch?v=${CURRENT_VIDEO_ID}`)
+  document.body.replaceChildren()
+  window.history.replaceState({}, '', `/watch?v=${CURRENT_VIDEO_ID}`)
 })
 
 describe('openArchiveNativeChatPanel', () => {
-  it('clicks player chat toggle when fullscreen control is available and unpressed', () => {
-    createCurrentChatHost()
-    const button = createPlayerChatToggle({ label: 'Live chat', pressed: 'false' })
-    const clickSpy = vi.fn()
-    button.click = clickSpy
+  it('opens the current player chat even when a stale host appears first', () => {
+    createChatHost('stale-video')
+    createChatHost()
+    const button = createPlayerChatToggle('Live chat', { pressed: false })
+    const click = listenForClick(button)
 
-    const opened = openArchiveNativeChatPanel()
-
-    expect(opened).toBe(true)
-    expect(clickSpy).toHaveBeenCalledTimes(1)
+    expect(openArchiveNativeChatPanel()).toBe(true)
+    expect(click).toHaveBeenCalledOnce()
   })
 
-  it('clicks player chat toggle when current host is only identifiable through its iframe', () => {
+  it('can identify a player toggle through the host iframe alone', () => {
     createUnmarkedCurrentChatHost()
-    const button = createPlayerChatToggle({ label: 'Live chat', pressed: 'false' })
-    const clickSpy = vi.fn()
-    button.click = clickSpy
+    const button = createPlayerChatToggle('Live chat', { pressed: false })
+    const click = listenForClick(button)
 
-    const opened = openArchiveNativeChatPanel()
-
-    expect(opened).toBe(true)
-    expect(clickSpy).toHaveBeenCalledTimes(1)
+    expect(openArchiveNativeChatPanel()).toBe(true)
+    expect(click).toHaveBeenCalledOnce()
   })
 
-  it('clicks player chat toggle when a stale host appears before the current host', () => {
-    createStaleChatHost()
-    createCurrentChatHost()
-    const button = createPlayerChatToggle({ label: 'Live chat', pressed: 'false' })
-    const clickSpy = vi.fn()
-    button.click = clickSpy
+  it('does not click non-chat player toggles even with a current chat host', () => {
+    createChatHost()
+    const button = createPlayerChatToggle('Settings', { pressed: false })
+    const click = listenForClick(button)
 
-    const opened = openArchiveNativeChatPanel()
-
-    expect(opened).toBe(true)
-    expect(clickSpy).toHaveBeenCalledTimes(1)
+    expect(openArchiveNativeChatPanel()).toBe(false)
+    expect(click).not.toHaveBeenCalled()
   })
 
-  it('clicks a structurally linked player chat toggle regardless of its localized label', () => {
-    const host = createCurrentChatHost()
-    host.id = 'chat'
-    const button = createPlayerChatToggle({
-      label: '显示实时聊天',
-      controls: 'chat',
-      pressed: 'false',
-    })
-    const clickSpy = vi.fn()
-    button.click = clickSpy
+  it('offers the sidebar button on an unmarked host and opens it before the player toggle', () => {
+    const sidebar = createSidebarShowHideButton(createUnmarkedCurrentChatHost())
+    const player = createPlayerChatToggle('Live chat', { pressed: false })
+    const clickSidebar = listenForClick(sidebar)
+    const clickPlayer = listenForClick(player)
 
-    const opened = openArchiveNativeChatPanel()
-
-    expect(opened).toBe(true)
-    expect(clickSpy).toHaveBeenCalledTimes(1)
+    expect(collectArchiveChatControls().canOpen).toBe(true)
+    expect(openArchiveNativeChatPanel()).toBe(true)
+    expect(clickSidebar).toHaveBeenCalledOnce()
+    expect(clickPlayer).not.toHaveBeenCalled()
   })
 
-  it('does not click non-chat player toggles', () => {
-    const button = createPlayerChatToggle({ label: 'Settings', pressed: 'false' })
-    const clickSpy = vi.fn()
-    button.click = clickSpy
+  const replay = `https://www.youtube.com/live_chat_replay?v=${CURRENT_VIDEO_ID}`
+  it.each([
+    { state: 'already visible', src: replay, hidden: false, open: false },
+    { state: 'hidden', src: replay, hidden: true, open: true },
+    { state: 'blank', src: 'about:blank', hidden: false, open: true },
+    { state: 'stale', src: 'https://www.youtube.com/live_chat_replay?v=stale-video', hidden: false, open: true },
+  ])('handles an expanded marker when chat is $state', ({ src, hidden, open }) => {
+    const watch = document.createElement('ytd-watch-flexy')
+    watch.setAttribute('live-chat-present-and-expanded', '')
+    const iframe = document.createElement('iframe')
+    iframe.id = 'chatframe'
+    iframe.src = src
+    document.body.append(watch, iframe)
+    const host = createChatHost()
+    if (hidden) host.style.display = 'none'
+    const click = listenForClick(createSidebarShowHideButton(host))
 
-    const opened = openArchiveNativeChatPanel()
-
-    expect(opened).toBe(false)
-    expect(clickSpy).not.toHaveBeenCalled()
+    expect(openArchiveNativeChatPanel()).toBe(open)
+    expect(click).toHaveBeenCalledTimes(open ? 1 : 0)
   })
 
-  it('falls back to sidebar show-hide button when player toggle is unavailable', () => {
-    const button = createSidebarShowHideButton()
-    const clickSpy = vi.fn()
-    button.click = clickSpy
+  it('can request the host method before YouTube provides visible replay evidence', () => {
+    const toggle = vi.fn()
+    Object.assign(createChatHost(), { onShowHideChat: toggle })
 
-    const opened = openArchiveNativeChatPanel()
-
-    expect(opened).toBe(true)
-    expect(clickSpy).toHaveBeenCalledTimes(1)
+    expect(collectArchiveChatControls().canOpen).toBe(false)
+    expect(openArchiveNativeChatPanel()).toBe(true)
+    expect(toggle).toHaveBeenCalledOnce()
   })
 
-  it('returns null when chat is already expanded and iframe is non-blank', () => {
-    const watchFlexy = document.createElement('ytd-watch-flexy')
-    watchFlexy.setAttribute('live-chat-present-and-expanded', '')
-    document.body.appendChild(watchFlexy)
-    createChatFrame(`https://www.youtube.com/live_chat_replay?v=${CURRENT_VIDEO_ID}`)
-
-    const button = createSidebarShowHideButton()
-    const clickSpy = vi.fn()
-    button.click = clickSpy
-
-    const opened = openArchiveNativeChatPanel()
-
-    expect(opened).toBe(false)
-    expect(clickSpy).not.toHaveBeenCalled()
-  })
-
-  it('still tries to open when expanded marker exists but host is hidden', () => {
-    const watchFlexy = document.createElement('ytd-watch-flexy')
-    watchFlexy.setAttribute('live-chat-present-and-expanded', '')
-    document.body.appendChild(watchFlexy)
-    createChatFrame(`https://www.youtube.com/live_chat_replay?v=${CURRENT_VIDEO_ID}`)
-
-    const button = createSidebarShowHideButton()
-    const host = button.closest('ytd-live-chat-frame') as HTMLElement
-    host.style.display = 'none'
-    const clickSpy = vi.fn()
-    button.click = clickSpy
-
-    const opened = openArchiveNativeChatPanel()
-
-    expect(opened).toBe(true)
-    expect(clickSpy).toHaveBeenCalledTimes(1)
-  })
-
-  it('can click open when expanded marker exists but iframe is blank', () => {
-    const watchFlexy = document.createElement('ytd-watch-flexy')
-    watchFlexy.setAttribute('live-chat-present-and-expanded', '')
-    document.body.appendChild(watchFlexy)
-    createChatFrame('about:blank')
-
-    const button = createSidebarShowHideButton()
-    const clickSpy = vi.fn()
-    button.click = clickSpy
-
-    const opened = openArchiveNativeChatPanel()
-
-    expect(opened).toBe(true)
-    expect(clickSpy).toHaveBeenCalledTimes(1)
-  })
-
-  it('ignores stale expanded state when the native iframe belongs to another video', () => {
-    const watchFlexy = document.createElement('ytd-watch-flexy')
-    watchFlexy.setAttribute('live-chat-present-and-expanded', '')
-    document.body.appendChild(watchFlexy)
-    createChatFrame('https://www.youtube.com/live_chat_replay?v=stale-video')
-
-    const button = createSidebarShowHideButton()
-    const clickSpy = vi.fn()
-    button.click = clickSpy
-
-    const opened = openArchiveNativeChatPanel()
-
-    expect(opened).toBe(true)
-    expect(clickSpy).toHaveBeenCalledTimes(1)
-  })
-
-  it('falls back to onShowHideChat when button selectors are unavailable', () => {
-    const host = document.createElement('ytd-live-chat-frame') as HTMLElement & {
-      onShowHideChat?: () => void
-    }
-    markCurrentChatHost(host)
-    const showHideSpy = vi.fn()
-    host.onShowHideChat = showHideSpy
-    document.body.appendChild(host)
-
-    const opened = openArchiveNativeChatPanel()
-
-    expect(opened).toBe(true)
-    expect(showHideSpy).toHaveBeenCalledTimes(1)
-  })
-})
-
-describe('hasArchiveNativeOpenControl', () => {
-  it('returns true when sidebar show-hide button exists', () => {
-    createSidebarShowHideButton()
-    expect(hasArchiveNativeOpenControl()).toBe(true)
-  })
-
-  it('returns true when sidebar show-hide button is inside a host identified through its iframe', () => {
-    const host = createUnmarkedCurrentChatHost()
-    const showHide = document.createElement('div')
-    showHide.id = 'show-hide-button'
-    const button = document.createElement('button')
-    showHide.appendChild(button)
-    host.appendChild(showHide)
-
-    expect(hasArchiveNativeOpenControl()).toBe(true)
-  })
-
-  it('returns false when only empty show-hide host exists', () => {
-    const host = document.createElement('ytd-live-chat-frame')
-    markCurrentChatHost(host)
-    const showHide = document.createElement('div')
-    showHide.id = 'show-hide-button'
-    host.appendChild(showHide)
-    document.body.appendChild(host)
-
-    expect(hasArchiveNativeOpenControl()).toBe(false)
-  })
-
-  it('returns true when ytd-live-chat-frame has onShowHideChat handler and show-hide content', () => {
-    const host = document.createElement('ytd-live-chat-frame') as HTMLElement & {
-      onShowHideChat?: () => void
-    }
-    markCurrentChatHost(host)
-    const showHide = document.createElement('div')
-    showHide.id = 'show-hide-button'
-    showHide.textContent = 'Show chat replay'
-    host.appendChild(showHide)
-    host.onShowHideChat = vi.fn()
-    document.body.appendChild(host)
-
-    expect(hasArchiveNativeOpenControl()).toBe(true)
-  })
-
-  it('returns false when only onShowHideChat handler exists without show-hide content', () => {
-    const host = document.createElement('ytd-live-chat-frame') as HTMLElement & {
-      onShowHideChat?: () => void
-    }
-    markCurrentChatHost(host)
-    host.onShowHideChat = vi.fn()
-    document.body.appendChild(host)
-
-    expect(hasArchiveNativeOpenControl()).toBe(false)
-  })
-
-  it('returns false when no archive chat open control is available', () => {
-    expect(hasArchiveNativeOpenControl()).toBe(false)
+  it('finds no opening control without a host or in an empty slot', () => {
+    expect(collectArchiveChatControls().canOpen).toBe(false)
+    createChatHost().innerHTML = '<div id="show-hide-button"></div>'
+    expect(collectArchiveChatControls().canOpen).toBe(false)
   })
 })
 
 describe('isNativeChatToggleButton', () => {
-  it('returns false for non-chat toggle-view-model buttons in player controls', () => {
-    const subtitlesButton = createPlayerViewModelToggleButton('Subtitles')
-
-    expect(isNativeChatToggleButton(subtitlesButton)).toBe(false)
-  })
-
-  it('returns true for chat-labeled toggle-view-model buttons in player controls', () => {
-    const chatButton = createPlayerViewModelToggleButton('Chat')
-
-    expect(isNativeChatToggleButton(chatButton)).toBe(true)
-  })
-
-  it('returns true for a structurally linked toggle with a localized label', () => {
-    const host = createCurrentChatHost()
-    host.id = 'chat'
-    const chatButton = createPlayerChatToggle({
-      label: '显示实时聊天',
-      controls: 'chat',
-    })
-
-    expect(isNativeChatToggleButton(chatButton)).toBe(true)
+  it('recognizes only chat among unlinked player buttons', () => {
+    expect(isNativeChatToggleButton(createPlayerChatToggle('Subtitles'))).toBe(false)
+    expect(isNativeChatToggleButton(createPlayerChatToggle('Chat'))).toBe(true)
   })
 })

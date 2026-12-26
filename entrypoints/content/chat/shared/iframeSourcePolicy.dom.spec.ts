@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { collectPageObservation } from '../../platform/youtube/collectPageObservation'
-import { getCurrentLiveChatIframe, isLiveChatIframe, isReplayChatIframe, markChatIframeObservedForCurrentVideo } from './iframeDom'
+import { getChatIframeMode, getCurrentLiveChatIframe, markChatIframeObservedForCurrentVideo } from './iframeDom'
 
 const mountIframe = (src: string, documentHref?: string) => {
   window.history.replaceState({}, '', '/watch?v=current-video')
@@ -34,8 +34,7 @@ describe('chat iframe source policy', () => {
   ])('does not borrow an iframe with a chat-like string outside a trusted chat URL: %s', src => {
     const iframe = mountIframe(src)
 
-    expect(isLiveChatIframe(iframe)).toBe(false)
-    expect(isReplayChatIframe(iframe)).toBe(false)
+    expect(getChatIframeMode(iframe)).toBeNull()
     const observation = collectPageObservation()
     expect(observation.evidence).toMatchObject({
       sourceKind: null,
@@ -54,15 +53,13 @@ describe('chat iframe source policy', () => {
   ])('accepts an exact YouTube chat route: %s', (src, mode) => {
     const iframe = mountIframe(src)
 
-    expect(isLiveChatIframe(iframe)).toBe(mode === 'live')
-    expect(isReplayChatIframe(iframe)).toBe(mode === 'archive')
+    expect(getChatIframeMode(iframe)).toBe(mode)
   })
 
   it('rejects a loaded non-chat document even when src still points at chat', () => {
     const iframe = mountIframe('/live_chat?v=current-video', 'https://www.youtube.com/watch?v=current-video&next=/live_chat')
 
-    expect(isLiveChatIframe(iframe)).toBe(false)
-    expect(isReplayChatIframe(iframe)).toBe(false)
+    expect(getChatIframeMode(iframe)).toBeNull()
   })
 
   it('rechecks conflicting URL identities when src or a loaded continuation changes', () => {
@@ -82,7 +79,7 @@ describe('chat iframe source policy', () => {
     expect(getCurrentLiveChatIframe()).toBeNull()
     doc.location.href = 'https://www.youtube.com/live_chat_replay?v=current-video'
     expect(getCurrentLiveChatIframe()).toBe(iframe)
-    expect(isReplayChatIframe(iframe)).toBe(true)
+    expect(getChatIframeMode(iframe)).toBe('archive')
   })
 
   it.each(['null', 'inaccessible', 'inaccessible URL'] as const)('rejects a %s document even when src still points at chat', state => {
@@ -103,8 +100,7 @@ describe('chat iframe source policy', () => {
       },
     })
 
-    expect(isLiveChatIframe(iframe)).toBe(false)
-    expect(isReplayChatIframe(iframe)).toBe(false)
+    expect(getChatIframeMode(iframe)).toBeNull()
     expect(collectPageObservation().targets.chatIframe).toBeNull()
     expect(getCurrentLiveChatIframe()).toBeNull()
   })
@@ -112,7 +108,7 @@ describe('chat iframe source policy', () => {
   it('classifies a trusted src while its accessible document is still blank', () => {
     const iframe = mountIframe('/live_chat?v=current-video', 'about:blank')
 
-    expect(isLiveChatIframe(iframe)).toBe(true)
+    expect(getChatIframeMode(iframe)).toBe('live')
   })
 
   it('selects a valid chat iframe after a chat-like foreign iframe', () => {
@@ -129,11 +125,11 @@ describe('chat iframe source policy', () => {
     document.body.appendChild(watch)
     const iframe = mountIframe('/live_chat_replay?v=current-video')
     markChatIframeObservedForCurrentVideo(iframe)
-    expect(isReplayChatIframe(iframe)).toBe(true)
+    expect(getChatIframeMode(iframe)).toBe('archive')
 
     iframe.src = 'https://attacker.example/live_chat_replay?v=current-video'
 
-    expect(isReplayChatIframe(iframe)).toBe(false)
+    expect(getChatIframeMode(iframe)).toBeNull()
     expect(collectPageObservation().targets.chatIframe).toBeNull()
   })
 })

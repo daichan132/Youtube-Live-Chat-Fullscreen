@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { getCurrentYouTubeVideoId, getVideoIdFromUrl } from './getYouTubeVideoId'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getCurrentYouTubeVideoId } from './getYouTubeVideoId'
 
 const setLocation = (path: string) => {
   const base = window.location.origin
@@ -32,39 +32,19 @@ beforeEach(() => {
   setLocation('/watch?v=initial')
 })
 
-describe('getVideoIdFromUrl', () => {
-  it('returns the v query parameter', () => {
-    setLocation('/watch?v=urlVideo1')
-    expect(getVideoIdFromUrl()).toBe('urlVideo1')
-  })
-
-  it('returns the /live/ path segment', () => {
-    setLocation('/live/urlLive2')
-    expect(getVideoIdFromUrl()).toBe('urlLive2')
-  })
-
-  it('returns null when URL has no video id', () => {
-    setLocation('/channel/someChannel')
-    expect(getVideoIdFromUrl()).toBeNull()
-  })
-
-  it('ignores DOM attributes and only reads the URL', () => {
-    const watchFlexy = document.createElement('ytd-watch-flexy')
-    watchFlexy.setAttribute('video-id', 'domId')
-    document.body.appendChild(watchFlexy)
-
-    setLocation('/watch?v=urlId')
-    expect(getVideoIdFromUrl()).toBe('urlId')
-  })
-})
-
 describe('getCurrentYouTubeVideoId', () => {
-  it('does not fall back to stale DOM ids when the URL has no video id', () => {
-    createChannelLiveSignals('stale-dom-id')
-
-    setLocation('/feed/subscriptions')
-
-    expect(getCurrentYouTubeVideoId()).toBeNull()
+  it.each([
+    ['/watch?v=urlVideo1', 'urlVideo1'],
+    ['/live/urlLive2', 'urlLive2'],
+    ['/watch', null],
+    ['/channel/someChannel', null],
+  ])('uses the URL alone outside channel live pages: %s', (path, expected) => {
+    const { moviePlayer } = createChannelLiveSignals('stale-dom-id')
+    const getVideoData = vi.fn(() => ({ video_id: 'stale-dom-id' }))
+    moviePlayer.getVideoData = getVideoData
+    setLocation(path)
+    expect(getCurrentYouTubeVideoId()).toBe(expected)
+    expect(getVideoData).not.toHaveBeenCalled()
   })
 
   it.each(['/@lofi/live', '/channel/UC123/live', '/c/lofi/live', '/user/lofi/live'])(
@@ -76,13 +56,6 @@ describe('getCurrentYouTubeVideoId', () => {
       expect(getCurrentYouTubeVideoId()).toBe('channel-live-video')
     },
   )
-
-  it('keeps an explicit watch URL id authoritative over conflicting page signals', () => {
-    createChannelLiveSignals('stale-dom-id')
-    setLocation('/watch?v=url-video-id')
-
-    expect(getCurrentYouTubeVideoId()).toBe('url-video-id')
-  })
 
   it('returns null when channel live current-page signals conflict', () => {
     const { watchFlexy } = createChannelLiveSignals('video-a')

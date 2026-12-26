@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { openArchiveNativeChatPanel } from '../../utils/nativeChat'
+import { isNativeChatToggleButton, openArchiveNativeChatPanel } from '../../utils/nativeChat'
 import { collectArchiveChatControls, isChatControl } from './chatControls'
 
 const VIDEO_ID = 'current-video'
@@ -64,6 +64,7 @@ describe('YouTube archive control observation', () => {
 
     const result = collectArchiveChatControls()
 
+    expect(result.canOpen).toBe(true)
     expect(result.native?.element).toBe(visible)
     expect(result.native?.visible).toBe(true)
     expect(result.native?.probeId).toBe('chat.archive.sidebar.v1.1')
@@ -77,7 +78,11 @@ describe('YouTube archive control observation', () => {
     const { button } = playerButton('显示实时聊天')
     button.setAttribute('aria-controls', host.id)
 
+    const click = vi.spyOn(button, 'click')
     expect(collectArchiveChatControls().native?.element).toBe(button)
+    expect(isNativeChatToggleButton(button)).toBe(true)
+    expect(openArchiveNativeChatPanel()).toBe(true)
+    expect(click).toHaveBeenCalledOnce()
   })
 
   it('does not use disabled or stale-video controls as replay evidence', () => {

@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  getChatIframeMode,
   getCurrentLiveChatIframe,
   getLiveChatIframes,
   isChatHostForCurrentVideo,
   isIframeForCurrentVideo,
-  isLiveChatIframe,
-  isReplayChatIframe,
   markChatIframeObservedForCurrentVideo,
 } from './iframeDom'
 
@@ -18,7 +17,6 @@ const createWatchFlexy = (videoId: string) => {
   const watchFlexy = document.createElement('ytd-watch-flexy')
   watchFlexy.setAttribute('video-id', videoId)
   document.body.appendChild(watchFlexy)
-  return watchFlexy
 }
 
 describe('isIframeForCurrentVideo', () => {
@@ -46,6 +44,8 @@ describe('isIframeForCurrentVideo', () => {
     const iframe = document.createElement('iframe')
     iframe.src = 'https://www.youtube.com/live_chat_replay?continuation=current-replay'
     document.body.appendChild(iframe)
+
+    expect(isIframeForCurrentVideo(iframe, 'current-video')).toBe(false)
     markChatIframeObservedForCurrentVideo(iframe, 'current-video')
 
     expect(isIframeForCurrentVideo(iframe, 'current-video')).toBe(true)
@@ -63,7 +63,7 @@ describe('isIframeForCurrentVideo', () => {
     iframe.removeAttribute('src')
 
     expect(isIframeForCurrentVideo(iframe, 'current-video')).toBe(true)
-    expect(isReplayChatIframe(iframe)).toBe(true)
+    expect(getChatIframeMode(iframe)).toBe('archive')
   })
 
   it('carries observed replay identity to a blank replacement iframe in the same host', () => {
@@ -79,7 +79,7 @@ describe('isIframeForCurrentVideo', () => {
     iframe.replaceWith(replacement)
 
     expect(isIframeForCurrentVideo(replacement, 'current-video')).toBe(true)
-    expect(isReplayChatIframe(replacement)).toBe(true)
+    expect(getChatIframeMode(replacement)).toBe('archive')
   })
 
   it('does not retain live identity after YouTube blanks an observed native iframe', () => {
@@ -93,15 +93,7 @@ describe('isIframeForCurrentVideo', () => {
 
     iframe.removeAttribute('src')
 
-    expect(isLiveChatIframe(iframe)).toBe(false)
-  })
-
-  it('rejects unobserved continuation-only iframe URLs even when page DOM points at the current video', () => {
-    createWatchFlexy('current-video')
-    const iframe = document.createElement('iframe')
-    iframe.src = 'https://www.youtube.com/live_chat_replay?continuation=current-replay'
-
-    expect(isIframeForCurrentVideo(iframe, 'current-video')).toBe(false)
+    expect(getChatIframeMode(iframe)).toBeNull()
   })
 
   it('rejects continuation-only iframe URLs when page DOM still points at a stale video', () => {
@@ -159,7 +151,7 @@ describe('isIframeForCurrentVideo', () => {
 
   it('selects the next native iframe while the previous channel-live iframe is still borrowed', () => {
     setLocation('/@lofi/live')
-    const watchFlexy = createWatchFlexy('video-b')
+    createWatchFlexy('video-b')
     const borrowedIframe = document.createElement('iframe')
     borrowedIframe.id = 'chatframe'
     borrowedIframe.src = 'https://www.youtube.com/live_chat?v=video-a'
@@ -172,7 +164,6 @@ describe('isIframeForCurrentVideo', () => {
     nextHost.appendChild(nextIframe)
     document.body.append(borrowedIframe, nextHost)
 
-    expect(watchFlexy.getAttribute('video-id')).toBe('video-b')
     expect(getCurrentLiveChatIframe()).toBe(nextIframe)
   })
 })
@@ -189,21 +180,14 @@ describe('getLiveChatIframes', () => {
     fallbackHost.appendChild(fallback)
     document.body.appendChild(fallbackHost)
 
+    expect(getLiveChatIframes()).toEqual([fallback])
+
     const chatFrame = document.createElement('iframe')
     chatFrame.id = 'chatframe'
-    document.body.appendChild(chatFrame)
+    chatFrame.className = 'ytd-live-chat-frame'
+    fallbackHost.appendChild(chatFrame)
 
     expect(getLiveChatIframes()).toEqual([chatFrame, fallback])
-  })
-
-  it('collects YouTube live chat frame iframe class when #chatframe is absent', () => {
-    const host = document.createElement('ytd-live-chat-frame')
-    const iframe = document.createElement('iframe')
-    iframe.className = 'ytd-live-chat-frame'
-    host.appendChild(iframe)
-    document.body.appendChild(host)
-
-    expect(getLiveChatIframes()).toEqual([iframe])
   })
 
   it('finds the current iframe when a stale #chatframe appears first', () => {

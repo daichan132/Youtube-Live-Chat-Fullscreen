@@ -7,7 +7,6 @@ import {
   commitStylePatchAtom,
   deletePresetAtom,
   reorderPresetsAtom,
-  resetGeometryAtom,
   setThemeModeAtom,
   setYTDLiveChatEnabledAtom,
   updatePresetNameAtom,
@@ -63,7 +62,6 @@ describe('settings persistence through the app runtime', () => {
     runtime.store.set(setThemeModeAtom, 'system')
     runtime.store.set(commitStylePatchAtom, { appearance: { fontSize: 13 } })
     runtime.store.set(commitGeometryAtom, state.geometry)
-    runtime.store.set(resetGeometryAtom)
     runtime.store.set(deletePresetAtom, 'missing')
     runtime.store.set(reorderPresetsAtom, ['saved'])
     runtime.store.set(updatePresetNameAtom, { id: 'saved', name: 'Saved' })

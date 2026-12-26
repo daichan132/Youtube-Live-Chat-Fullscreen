@@ -5,7 +5,6 @@ import type {
   ChatGeometryV2,
   ChatProfile,
   ChatSettings,
-  GlobalSettings,
   LegacyChatGeometry,
   MembershipNameColor,
   PresetEntry,
@@ -25,9 +24,6 @@ export const areRGBAEqual = compareFields<RGBA>({ r: equalValue, g: equalValue, 
 
 export const areMembershipColorsEqual = (left: MembershipNameColor, right: MembershipNameColor) =>
   left.mode === right.mode && (left.mode === 'youtube-default' || (right.mode === 'custom' && areRGBAEqual(left.value, right.value)))
-
-export const areGlobalSettingsEqual = (left: GlobalSettings, right: GlobalSettings) =>
-  left.ytdLiveChat === right.ytdLiveChat && left.themeMode === right.themeMode
 
 const areAppearancesEqual = compareFields<ChatAppearance>({
   backgroundColor: areRGBAEqual,
@@ -89,7 +85,7 @@ export const areChatGeometriesEqual = (left: ChatGeometry, right: ChatGeometry) 
   }
 }
 
-export const arePresetEntriesEqual = (left: PresetEntry, right: PresetEntry) =>
+const arePresetEntriesEqual = (left: PresetEntry, right: PresetEntry) =>
   left.kind === right.kind &&
   left.id === right.id &&
   (left.kind === 'builtin' || (right.kind === 'custom' && left.name === right.name && areChatProfilesEqual(left.profile, right.profile)))
@@ -105,8 +101,3 @@ export const areChatAppearanceSettingsEqual = (
   left: Pick<ChatSettings, 'profile' | 'presets'>,
   right: Pick<ChatSettings, 'profile' | 'presets'>,
 ) => areChatProfilesEqual(left.profile, right.profile) && arePresetListsEqual(left.presets, right.presets)
-
-export const areChatSettingsEqual = (left: ChatSettings, right: ChatSettings) =>
-  areChatProfilesEqual(left.profile, right.profile) &&
-  areChatGeometriesEqual(left.geometry, right.geometry) &&
-  arePresetListsEqual(left.presets, right.presets)

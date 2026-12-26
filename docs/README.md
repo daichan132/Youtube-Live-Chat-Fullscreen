@@ -18,7 +18,8 @@ Reports, ideas, and wording fixes [need no setup](../CONTRIBUTING.md#without-any
 | --- | --- |
 | YouTube navigation, sessions, chat sources, and cleanup | [Content runtime](architecture/content-runtime.md) |
 | Stored preferences, presets, and backups | [Settings and state](architecture/settings-and-state.md) |
-| Panel interactions and chat appearance | [Overlay and iframe styling](architecture/overlay-and-styling.md) |
+| Settings window, pickers, sliders, and preset interactions | [Settings controls](architecture/settings-controls.md) |
+| Chat placement, controls, and appearance | [Overlay and iframe styling](architecture/overlay-and-styling.md) |
 | Translations and right-to-left layouts | [Internationalization](architecture/i18n.md) |
 | Tests, production packages, and CI | [Testing contracts](testing/contracts.md) |
 

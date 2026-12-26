@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CHAT_PROFILE } from '@/shared/settings/defaults'
 import { IFRAME_CHAT_BODY_CLASS } from '../features/YTDLiveChatIframe/constants/styleContract'
-import { YLC_FONT_COLOR_PROPERTIES } from '../hooks/ylcStyleChange/ylcStyleConstants'
 import { applyChatProfileToDocument, applyStylePatch, readYouTubeMembershipDefaultColor } from './applyStylePatch'
+import { YLC_FONT_COLOR_PROPERTIES } from './chatStyleProperties'
 import type { ChatStylePatch } from './compileStylePatch'
 
 const patch = {

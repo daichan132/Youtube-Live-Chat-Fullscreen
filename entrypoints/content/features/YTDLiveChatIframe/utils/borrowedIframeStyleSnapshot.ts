@@ -1,4 +1,4 @@
-import { YLC_DOCUMENT_STYLE_PROPERTIES } from '@/entrypoints/content/hooks/ylcStyleChange/ylcStyleConstants'
+import { YLC_DOCUMENT_STYLE_PROPERTIES } from '@/entrypoints/content/style/chatStyleProperties'
 import { CUSTOM_FONT_STYLE_ID } from '../constants/styleContract'
 
 type InlineStylePropertySnapshot = { value: string; priority: string }

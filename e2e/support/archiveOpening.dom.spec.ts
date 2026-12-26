@@ -3,15 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ensureArchiveNativeChatPlayable } from './diagnostics'
 import { PAGE_HELPERS_INIT_SCRIPT } from './pageHelpers'
 
-// A production selector regression must not make a usable YouTube source look
-// unavailable to the canary. Only the product catalog is broken in this fixture.
-vi.mock('../../entrypoints/content/platform/youtube/selectorCatalog', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../entrypoints/content/platform/youtube/selectorCatalog')>()
-  return {
-    ...actual,
-    archiveSidebarOpenSelectors: ['#broken-production-sidebar'],
-    archivePlayerChatToggleSelectors: ['#broken-production-player-toggle'],
-  }
+// The canary must still find native replay controls when the extension's
+// selectors break. Reject any dependency on the catalog, including new probes.
+vi.mock('../../entrypoints/content/platform/youtube/selectorCatalog', () => {
+  throw new Error('Archive preconditions must be independent of the extension selector catalog')
 })
 
 const originalHelpers = Object.getOwnPropertyDescriptor(window, '__ylcHelpers')

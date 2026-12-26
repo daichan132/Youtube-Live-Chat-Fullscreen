@@ -71,11 +71,12 @@ The extension's manifest CSP restricts every frame ancestor to the extension its
 
 This separation lets a color or size slider update the chat while it is being dragged, then save once when the gesture finishes. Save ordering also affects what the viewer sees: an earlier gesture's delayed save must not make the next preview snap back. [`SettingsFrame.tsx`](../entrypoints/content/settings/SettingsFrame.tsx) retains the final preview until its matching committed value arrives.
 
-Choose the guide for the area you are changing:
+Choose a guide by the area you are changing.
 
-- [Settings and state](architecture/settings-and-state.md): startup compatibility, write ordering, backups, and save failures.
-- [Overlay and iframe styling](architecture/overlay-and-styling.md): panel geometry, interactions, CSS ownership, and restoration.
-- [Internationalization](architecture/i18n.md): authored translations, generated assets, and language loading.
+- [Settings and state](architecture/settings-and-state.md) covers startup compatibility, write ordering, backups, and save failures.
+- [Settings controls](architecture/settings-controls.md) covers the panel, pickers, sliders, and preset interactions.
+- [Overlay and iframe styling](architecture/overlay-and-styling.md) covers chat geometry, controls, CSS ownership, and restoration.
+- [Internationalization](architecture/i18n.md) covers authored translations, generated assets, and language loading.
 
 The popup links to the current browser’s store review page, the other browser’s store listing, and the GitHub repository. The settings panel also offers compact review, GitHub, and donation links in its footer. These links open external pages; starring and reviewing are user actions on those sites.
 

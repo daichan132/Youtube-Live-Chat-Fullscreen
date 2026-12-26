@@ -1,6 +1,6 @@
 const YOUTUBE_ORIGINS = new Set(['https://www.youtube.com', 'https://youtube.com'])
 const DIRECT_LIVE_PATH_PATTERN = /^\/live\/([a-zA-Z0-9_-]+)\/?$/
-export const CHANNEL_LIVE_PATH_PATTERN = /^\/(?:@[^/]+|channel\/[^/]+|c\/[^/]+|user\/[^/]+)\/live\/?$/
+const CHANNEL_LIVE_PATH_PATTERN = /^\/(?:@[^/]+|channel\/[^/]+|c\/[^/]+|user\/[^/]+)\/live\/?$/
 const LEGACY_CHANNEL_LIVE_PATH_PATTERN = /^\/([a-zA-Z0-9_-]+)\/live\/?$/
 const RESERVED_CHANNEL_NAMES = new Set([
   'c',
@@ -67,5 +67,3 @@ export const getYouTubeContentSurface = (href: string): YouTubeContentSurface | 
     return null
   }
 }
-
-export const isYouTubeContentSurface = (href: string) => getYouTubeContentSurface(href) !== null

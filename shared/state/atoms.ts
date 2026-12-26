@@ -4,11 +4,11 @@ import { DEFAULT_LANGUAGE } from '@/shared/i18n/language'
 import { isRTL } from '@/shared/i18n/rtl'
 import { areChatAppearanceSettingsEqual, areChatGeometriesEqual, areChatProfilesEqual } from '@/shared/settings/equality'
 import { DEFAULT_CHAT_SETTINGS } from '@/shared/settings/migrateSettings'
-import type { ChatGeometry, ChatProfile, ChatSettings, GlobalSettings, PresetEntry } from '@/shared/settings/model'
+import type { ChatGeometry, ChatProfile, ChatSettings, GlobalSettings } from '@/shared/settings/model'
 import { normalizeChatSettings } from '@/shared/settings/normalizeSettings'
 import type { ChatAppearanceSettings, PersistenceStatus } from '@/shared/settings/repository'
 
-export type EditorSession = {
+type EditorSession = {
   draftProfile: ChatProfile | null
   past: ChatProfile[]
   future: ChatProfile[]
@@ -60,7 +60,7 @@ export const translatorAtom = atom(get => {
   return (key: TranslationKey) => messages[key] ?? key
 })
 
-export type AppHydration = {
+type AppHydration = {
   global: GlobalSettings
   chat: ChatSettings
   locale: LocaleState
@@ -118,5 +118,3 @@ export const localeStateFromMessages = (code: LocaleState['code'], messages: Loc
   direction: isRTL(code) ? 'rtl' : 'ltr',
   messages,
 })
-
-export type { ChatGeometry, ChatProfile, GlobalSettings, PresetEntry }

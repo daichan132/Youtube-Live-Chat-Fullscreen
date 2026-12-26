@@ -5,9 +5,7 @@ export type { LocaleCode }
 
 export const DEFAULT_LANGUAGE = 'en'
 
-const supportedLanguageCodeList: readonly LocaleCode[] = localeCodes
-const supportedLanguageCodes = new Set<string>(supportedLanguageCodeList)
-const supportedLanguageCodesByCaseFold = new Map(supportedLanguageCodeList.map(code => [code.toLowerCase(), code]))
+const bundlesByCode = new Map(localeCodes.map(code => [code.toLowerCase(), code]))
 
 /**
  * Bundles whose directory name differs from the language subtag browsers report.
@@ -64,59 +62,19 @@ const resolveVariant = ({ language, script, region }: LanguageParts): string | n
   return null
 }
 
-export const normalizeLanguageCode = (languageCode?: string | null) => {
-  if (!languageCode) return ''
-  return languageCode.replaceAll('-', '_')
-}
+export const resolveLanguageCode = (languageCode?: string | null): LocaleCode => {
+  if (!languageCode) return DEFAULT_LANGUAGE
+  const normalizedLanguageCode = languageCode.replaceAll('-', '_')
 
-/**
- * Returns the bundle for a tag, or null when nothing we ship matches it. Callers that need
- * a value use resolveLanguageCode; callers walking a preference list need the null so they
- * can try the next entry instead of stopping at the English default.
- */
-export const matchLanguageCode = (languageCode?: string | null): LocaleCode | null => {
-  const normalizedLanguageCode = normalizeLanguageCode(languageCode)
-
-  if (!normalizedLanguageCode) {
-    return null
-  }
-
-  const exactBundle = supportedLanguageCodesByCaseFold.get(normalizedLanguageCode.toLowerCase())
+  const exactBundle = bundlesByCode.get(normalizedLanguageCode.toLowerCase())
   if (exactBundle) return exactBundle
 
   const parts = maximizeLanguageTag(normalizedLanguageCode) ?? parseLanguageTag(normalizedLanguageCode)
   const language = BUNDLE_ALIASES.get(parts.language) ?? parts.language
 
-  if (!language) {
-    return null
-  }
+  if (!language) return DEFAULT_LANGUAGE
 
   const variant = resolveVariant({ ...parts, language })
-  if (variant && supportedLanguageCodes.has(variant)) {
-    return variant as LocaleCode
-  }
-
-  if (supportedLanguageCodes.has(language)) {
-    return language as LocaleCode
-  }
-
-  const regionalVariant = supportedLanguageCodeList.find(code => code.startsWith(`${language}_`))
-  return (regionalVariant ?? null) as LocaleCode | null
+  const regionalBundle = variant ? bundlesByCode.get(variant.toLowerCase()) : undefined
+  return regionalBundle ?? bundlesByCode.get(language) ?? localeCodes.find(code => code.startsWith(`${language}_`)) ?? DEFAULT_LANGUAGE
 }
-
-export const resolveLanguageCode = (languageCode?: string | null): LocaleCode => matchLanguageCode(languageCode) ?? DEFAULT_LANGUAGE
-
-/**
- * Picks the first bundle that serves any of the user's languages, in their own order of
- * preference. A browser set to a language we do not ship still lands on the user's second
- * choice rather than dropping straight to English.
- */
-export const resolveLanguagePreference = (languageCodes: readonly (string | null | undefined)[]): LocaleCode => {
-  for (const languageCode of languageCodes) {
-    const matched = matchLanguageCode(languageCode)
-    if (matched) return matched
-  }
-  return DEFAULT_LANGUAGE
-}
-
-export const getSupportedLanguageCodes = () => supportedLanguageCodeList

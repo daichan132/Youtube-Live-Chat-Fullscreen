@@ -49,8 +49,6 @@ const revealPlayerControls = (videoId: string) => {
   }
 }
 
-export const hasArchiveNativeOpenControl = () => collectArchiveChatControls().canOpen
-
 export const openArchiveNativeChatPanel = () => {
   // Every candidate is a toggle. Validate identity and open state again after
   // dispatching page events, which can navigate or open chat synchronously.

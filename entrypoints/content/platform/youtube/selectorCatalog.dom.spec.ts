@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   closestProbe,
-  identifyProbeForElement,
   matchesProbe,
   queryAllProbes,
   queryFirstProbe,
@@ -61,15 +60,6 @@ describe('youtubeSelectorCatalog', () => {
     const probe = { probeId: 'host.v1', selectors: ['.primary', '.fallback'] }
     expect(closestProbe(button, probe)).toBe(root.querySelector('.fallback'))
     expect(closestProbe(button, { probeId: 'absent.v1', selectors: ['.absent'] })).toBeNull()
-  })
-
-  it('identifies the exact fallback selector that contains a resolved control', () => {
-    const root = document.createElement('div')
-    root.innerHTML = '<div class="fallback"><button>Open</button></div>'
-
-    expect(
-      identifyProbeForElement(root, { probeId: 'control.v1', selectors: ['.missing', '.fallback'] }, root.querySelector('button')),
-    ).toBe('control.v1.2')
   })
 
   it('keeps live UI nodes inside the runtime boundary after their active class is removed', () => {

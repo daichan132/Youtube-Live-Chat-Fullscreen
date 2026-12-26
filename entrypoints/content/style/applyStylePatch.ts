@@ -1,6 +1,6 @@
 import type { ChatProfile, RGBA } from '@/shared/settings/model'
 import { IFRAME_CHAT_BODY_CLASS, IFRAME_HIDE_POLLS_AND_PINS_CLASS } from '../features/YTDLiveChatIframe/constants/styleContract'
-import { YLC_FONT_COLOR_PROPERTIES } from '../hooks/ylcStyleChange/ylcStyleConstants'
+import { YLC_FONT_COLOR_PROPERTIES } from './chatStyleProperties'
 import { type ChatStyleEnvironment, type ChatStylePatch, compileStylePatch } from './compileStylePatch'
 import { ensureFontLoaded } from './fontLoader'
 import { refreshPinnedMessageEllipsis } from './refreshPinnedMessageEllipsis'

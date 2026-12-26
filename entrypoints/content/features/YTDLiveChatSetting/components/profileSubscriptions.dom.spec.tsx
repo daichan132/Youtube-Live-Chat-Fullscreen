@@ -3,13 +3,7 @@ import { Profiler } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { LEGACY_DEFAULT_MEMBERSHIP_NAME_COLOR } from '@/shared/settings/defaults'
 import { chatSettingsStateAtom, editorSessionStateAtom, replaceExternalAppearanceAtom } from '@/shared/state/atoms'
-import {
-  applyPresetAtom,
-  beginStyleGestureAtom,
-  cancelStyleGestureAtom,
-  finishStyleGestureAtom,
-  previewStylePatchAtom,
-} from '@/shared/state/commands'
+import { applyPresetAtom, beginStyleGestureAtom, finishStyleGestureAtom, previewStylePatchAtom } from '@/shared/state/commands'
 import { createTestStore, renderWithStore } from '@/shared/state/testUtils'
 import { SettingContent } from './SettingContent'
 
@@ -85,15 +79,12 @@ describe('settings control subscriptions', () => {
     expect(Object.fromEntries(commits)).toEqual({ fontColor: 20 })
   })
 
-  it('continues reflecting draft cancellation, external commits and preset application', () => {
+  it('replaces a draft with an external profile and reflects later preset application', () => {
     const store = createTestStore()
     const { getByRole, getByText } = renderWithStore(<SettingContent />, store)
     const original = store.get(chatSettingsStateAtom).profile
     act(() => store.set(previewStylePatchAtom, { id: 'font-size', patch: { appearance: { fontSize: 30 } } }))
     expect(getByRole('slider', { name: 'content.setting.fontSize' })).toHaveValue('30')
-
-    act(() => store.set(cancelStyleGestureAtom))
-    expect(getByRole('slider', { name: 'content.setting.fontSize' })).toHaveValue('13')
 
     const externalProfile = {
       ...original,

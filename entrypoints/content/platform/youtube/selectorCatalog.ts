@@ -273,20 +273,6 @@ export const queryAllProbes = <T extends Element>(root: ParentNode, probe: Selec
   return { elements: [...elements], probeIds }
 }
 
-export const identifyProbeForElement = (root: ParentNode, probe: SelectorProbe, element: Element | null) => {
-  if (!element) return null
-  for (const [index, selector] of probe.selectors.entries()) {
-    const candidates = root.querySelectorAll(selector)
-    if ([...candidates].some(candidate => candidate === element || candidate.contains(element) || element.contains(candidate))) {
-      return candidateProbeId(probe, index)
-    }
-  }
-  return null
-}
-
-export const archiveSidebarOpenSelectors = archiveSidebarOpenControlProbe.selectors
-export const archivePlayerChatToggleSelectors = archivePlayerChatToggleProbe.selectors
-
 export const chatTextRowSelector = 'yt-live-chat-item-list-renderer #items > yt-live-chat-text-message-renderer'
 export const chatAuthorHandleSelector = 'yt-live-chat-author-chip #author-name'
 export const chatComposerSelector = chatMessageInputTag

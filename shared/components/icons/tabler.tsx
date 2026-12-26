@@ -24,13 +24,6 @@ export const TbFilter = (props: IconProps) => (
   </Tabler>
 )
 
-export const TbClock = (props: IconProps) => (
-  <Tabler {...props}>
-    <path d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0' />
-    <path d='M12 7v5l3 3' />
-  </Tabler>
-)
-
 export const TbBlur = (props: IconProps) => (
   <Tabler {...props}>
     <path d='M12 21a9.01 9.01 0 0 0 2.32 -.302a9 9 0 0 0 1.74 -16.733a9 9 0 1 0 -4.06 17.035z' />
@@ -234,12 +227,6 @@ export const TbGripVertical = (props: IconProps) => (
   </Tabler>
 )
 
-export const TbSparkles = (props: IconProps) => (
-  <Tabler {...props}>
-    <path d='M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z' />
-  </Tabler>
-)
-
 export const TbTrash = (props: IconProps) => (
   <Tabler {...props}>
     <path d='M4 7l16 0' />
@@ -272,14 +259,6 @@ export const TbArchive = (props: IconProps) => (
   </Tabler>
 )
 
-export const TbHeartDollar = (props: IconProps) => (
-  <Tabler {...props}>
-    <path d='M13 19l-1 1l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 0 1 8.785 4.444' />
-    <path d='M21 15h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5' />
-    <path d='M19 21v1m0 -8v1' />
-  </Tabler>
-)
-
 export const TbHeart = (props: IconProps) => (
   <Tabler {...props}>
     <path d='M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.572a5 5 0 1 1 7.5 6.572' />
@@ -299,14 +278,6 @@ export const TbLanguage = (props: IconProps) => (
     <path d='M5 9c0 2.144 2.952 3.908 6.7 4' />
     <path d='M12 20l4 -9l4 9' />
     <path d='M19.1 18h-6.2' />
-  </Tabler>
-)
-
-export const TbLink = (props: IconProps) => (
-  <Tabler {...props}>
-    <path d='M9 15l6 -6' />
-    <path d='M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464' />
-    <path d='M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463' />
   </Tabler>
 )
 

@@ -17,6 +17,7 @@
 ## ストア掲載文と画像
 
 - [掲載文](../store-listing/) は各言語の原稿。`yarn store:check` が文字数・必須表記・URL・構成を検査する。このチェックは `yarn verify` に含まれ、`yarn check` には含まれない。
+- [Chrome Web Store の掲載項目](../../CHROMEWEBSTORE.md) で、パッケージに含める文言と管理画面で更新する項目、権限の説明を確認する。
 - [ストア更新のチェックリスト](../store-listing/asset-work-list.md) で、原稿・画像の準備から公開後の確認までをたどれる。
 - [Chrome Web Store の画像資料](../store-assets/chrome-web-store/README.md) に、選択済みの画像6枚と元データ、撮影時の記録がある。画像の選択とストアでの公開状態は別に確認する。
 

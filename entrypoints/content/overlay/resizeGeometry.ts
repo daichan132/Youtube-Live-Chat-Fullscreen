@@ -1,24 +1,4 @@
-import { MIN_CHAT_HEIGHT_PX, MIN_CHAT_WIDTH_PX } from '@/shared/settings/chatGeometry'
-
-export interface LayoutGeometry {
-  coordinates: {
-    x: number
-    y: number
-  }
-  size: {
-    width: number
-    height: number
-  }
-}
-
-export type ControlRailPlacement = {
-  chatHeight: number
-  containerTop: number
-  controlHeight: number
-  gap: number
-  viewportHeight: number
-  viewportPadding: number
-}
+import { MIN_CHAT_HEIGHT_PX, MIN_CHAT_WIDTH_PX, type PixelChatGeometry } from '@/shared/settings/chatGeometry'
 
 type ResizeDelta = {
   width: number
@@ -28,21 +8,6 @@ type ResizeDelta = {
 export type ResizeDirection = 'top' | 'left' | 'topLeft' | 'bottomLeft' | 'topRight' | 'right' | 'bottom' | 'bottomRight'
 
 const ensurePositiveCoordinate = (value: number): number => Math.max(0, value)
-
-export const getControlRailTop = ({
-  chatHeight,
-  containerTop,
-  controlHeight,
-  gap,
-  viewportHeight,
-  viewportPadding,
-}: ControlRailPlacement) => {
-  const desiredTop = chatHeight + gap
-  const minTop = viewportPadding - containerTop
-  const maxTop = viewportHeight - containerTop - controlHeight - viewportPadding
-
-  return Math.max(minTop, Math.min(desiredTop, maxTop))
-}
 
 export const shiftsLeftEdge = (direction: ResizeDirection) => direction === 'left' || direction === 'topLeft' || direction === 'bottomLeft'
 export const shiftsTopEdge = (direction: ResizeDirection) => direction === 'top' || direction === 'topLeft' || direction === 'topRight'
@@ -54,12 +19,12 @@ export const deriveResizedLayout = ({
   delta,
   maxSize,
 }: {
-  startCoordinates: LayoutGeometry['coordinates']
-  currentSize: LayoutGeometry['size']
+  startCoordinates: PixelChatGeometry['coordinates']
+  currentSize: PixelChatGeometry['size']
   direction: ResizeDirection
   delta: ResizeDelta
-  maxSize?: LayoutGeometry['size']
-}): LayoutGeometry => {
+  maxSize?: PixelChatGeometry['size']
+}): PixelChatGeometry => {
   const movesLeftEdge = shiftsLeftEdge(direction)
   const movesTopEdge = shiftsTopEdge(direction)
   const fixedRight = startCoordinates.x + currentSize.width

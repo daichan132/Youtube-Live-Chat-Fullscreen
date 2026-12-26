@@ -20,7 +20,7 @@ import {
   YLC_TEXT_SHADOW_PROPERTY,
   YLC_USER_ICON_DISPLAY_PROPERTY,
   YLC_USER_NAME_DISPLAY_PROPERTY,
-} from '../hooks/ylcStyleChange/ylcStyleConstants'
+} from './chatStyleProperties'
 
 import { getChatLinkColor } from './linkColor'
 

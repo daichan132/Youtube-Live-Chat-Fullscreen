@@ -1,12 +1,11 @@
 import { atom } from 'jotai'
 import { areChatGeometriesEqual, areChatProfilesEqual, arePresetListsEqual } from '@/shared/settings/equality'
-import { DEFAULT_CHAT_SETTINGS } from '@/shared/settings/migrateSettings'
-import type { ChatGeometry, ChatProfile, PresetEntry } from '@/shared/settings/model'
+import type { ChatGeometry, ChatProfile, GlobalSettings, PresetEntry } from '@/shared/settings/model'
 import { normalizeChatGeometry, normalizeChatProfile, normalizePresetEntry } from '@/shared/settings/normalizeSettings'
 import { MAX_CUSTOM_PRESETS, MAX_PRESET_NAME_LENGTH } from '@/shared/settings/persistConfig'
-import { chatSettingsStateAtom, editorSessionStateAtom, type GlobalSettings, globalSettingsStateAtom, profileAtom } from './atoms'
+import { chatSettingsStateAtom, editorSessionStateAtom, globalSettingsStateAtom, profileAtom } from './atoms'
 
-export const HISTORY_LIMIT = 50
+const HISTORY_LIMIT = 50
 
 const createEditorReset = () => ({ draftProfile: null, past: [], future: [], activeGesture: null })
 
@@ -49,7 +48,7 @@ export type ChatProfilePatch = {
   display?: Partial<ChatProfile['display']>
 }
 
-export const applyChatProfilePatch = (profile: ChatProfile, patch: ChatProfilePatch) =>
+const applyChatProfilePatch = (profile: ChatProfile, patch: ChatProfilePatch) =>
   normalizeChatProfile(
     { appearance: { ...profile.appearance, ...patch.appearance }, display: { ...profile.display, ...patch.display } },
     profile,
@@ -91,13 +90,6 @@ export const finishStyleGestureAtom = atom(null, (get, set, gestureId?: string) 
     future: [],
     activeGesture: null,
   })
-  return true
-})
-
-export const cancelStyleGestureAtom = atom(null, (get, set) => {
-  const editor = get(editorSessionStateAtom)
-  if (!editor.activeGesture && !editor.draftProfile) return false
-  set(editorSessionStateAtom, { ...editor, activeGesture: null, draftProfile: null })
   return true
 })
 
@@ -154,14 +146,6 @@ export const updatePresetNameAtom = atom(null, (get, set, input: { id: string; n
   const presets = [...current.presets]
   presets[index] = { ...preset, name }
   set(chatSettingsStateAtom, { ...current, presets })
-  return true
-})
-
-export const resetGeometryAtom = atom(null, (get, set) => {
-  const current = get(chatSettingsStateAtom)
-  const geometry = normalizeChatGeometry(DEFAULT_CHAT_SETTINGS.geometry)
-  if (areChatGeometriesEqual(current.geometry, geometry)) return false
-  set(chatSettingsStateAtom, { ...current, geometry })
   return true
 })
 

@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  areChatAppearanceSettingsEqual,
   areChatGeometriesEqual,
   areChatProfilesEqual,
-  areChatSettingsEqual,
-  areGlobalSettingsEqual,
   areMembershipColorsEqual,
   areRGBAEqual,
 } from './equality'
@@ -22,19 +21,6 @@ import type {
 const copySettings = (): ChatSettings => structuredClone(DEFAULT_CHAT_SETTINGS)
 
 describe('settings equality', () => {
-  it('compares global settings by their model fields', () => {
-    expect(areGlobalSettingsEqual({ ytdLiveChat: true, themeMode: 'dark' }, { ytdLiveChat: true, themeMode: 'dark' })).toBe(true)
-    expect(areGlobalSettingsEqual({ ytdLiveChat: true, themeMode: 'dark' }, { ytdLiveChat: false, themeMode: 'dark' })).toBe(false)
-  })
-
-  it('detects nested profile changes', () => {
-    const left = copySettings()
-    const right = copySettings()
-    expect(areChatProfilesEqual(left.profile, right.profile)).toBe(true)
-    right.profile.appearance.backgroundColor.a = 0.25
-    expect(areChatProfilesEqual(left.profile, right.profile)).toBe(false)
-  })
-
   it('compares each color channel', () => {
     const color: RGBA = { r: 1, g: 2, b: 3, a: 0.5 }
     for (const channel of ['r', 'g', 'b', 'a'] as const satisfies readonly (keyof RGBA)[]) {
@@ -144,16 +130,17 @@ describe('settings equality', () => {
     expect(areChatGeometriesEqual(unknown, unknown)).toBe(false)
   })
 
-  it('compares geometry and ordered presets', () => {
+  it('checks profile and preset order independently of the geometry storage domain', () => {
     const left = copySettings()
     const right = copySettings()
-    expect(areChatSettingsEqual(left, right)).toBe(true)
-    if (right.geometry.reference !== 'player' || left.geometry.reference !== 'player') throw new Error('Expected player geometry')
-    right.geometry.rect.x += 0.01
-    expect(areChatSettingsEqual(left, right)).toBe(false)
+    right.geometry = { reference: 'legacy-viewport-px', coordinates: { x: 20, y: 10 }, size: { width: 300, height: 200 } }
+    expect(areChatAppearanceSettingsEqual(left, right)).toBe(true)
 
-    right.geometry.rect.x = left.geometry.rect.x
+    right.profile.appearance.backgroundColor.a = 0.25
+    expect(areChatAppearanceSettingsEqual(left, right)).toBe(false)
+
+    right.profile = structuredClone(left.profile)
     right.presets.reverse()
-    expect(areChatSettingsEqual(left, right)).toBe(false)
+    expect(areChatAppearanceSettingsEqual(left, right)).toBe(false)
   })
 })
