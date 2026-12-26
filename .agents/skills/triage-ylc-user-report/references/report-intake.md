@@ -2,17 +2,7 @@
 
 Ask only for information that distinguishes the current leading hypotheses. Do not turn every report into a fixed questionnaire.
 
-## Baseline fields
-
-Reuse fields already supplied by the report or repository Issue template:
-
-- observed versus expected behavior;
-- reproduction steps;
-- YouTube video state;
-- browser and version;
-- extension version;
-- operating system;
-- sanitized screenshot or recording.
+Reuse supplied steps, expected behavior, video state, versions, OS and sanitized captures. Check the repository for answers before asking the reporter.
 
 ## Symptom-directed questions
 
@@ -33,7 +23,13 @@ Check the current page mode and native source before interpreting YLC absence. C
 
 Separate user-off from missing capability and settled failure. Controls may be disabled while an iframe loads; use sanitized status, probes, and bounded events to observe convergence or a concrete failure rather than classifying the first fullscreen frame. A blank or not-yet-loaded chat alone does not establish no-chat. Playback failure and readable native chat can coexist, so qualify chat/UI evidence separately from video playback evidence.
 
-When using the repository inspector, select the intended route with `--url-includes` and confirm its returned page locally. Autoplay can advance the video while another surface is inspected; hold the source stable in a disposable profile when comparing states. The default watch match can miss a live-entry route or choose another tab. Its current fullscreen-only DOM expectation makes exit 2 insufficient proof of a missing installation; exit 0 proves DOM presence, not working playback, input, or paint. Its output contains the raw page URL: summarize anonymous fields instead of copying the output into a diagnosis.
+For `yarn verify:overlay`, follow the [target selection rules](../../../../docs/maintainers/verification-browser.md#状態確認). Check the intended tab locally, especially after autoplay. Summarize these fields without copying the URL.
+
+| Observation | Interpretation |
+| --- | --- |
+| `fullscreen: false`, exit 0 | No DOM is required. Repeat in fullscreen on the same source. |
+| `fullscreen: true`, exit 0 | At least one YLC marker exists. A host alone qualifies. Check `switchButtonSlotMounted` and `overlayMounted` separately, then verify actual visibility. |
+| Exit 2 | Fullscreen with no detected marker. Check replay availability, user intent, runtime and loaded build before diagnosing a load failure. |
 
 ## Matched isolation when environment or third-party state is plausible
 
@@ -56,4 +52,4 @@ Prefer the built-in report fields:
 - runtime generation, status, leases, failure code, and failureStage;
 - compatibility state and bounded events.
 
-Do not request or reproduce raw video IDs, private URLs, chat text, usernames, account identifiers, raw exceptions/stacks, or an unbounded console dump. If a supplied artifact contains them, summarize only the minimum anonymous facts needed for diagnosis.
+Do not request or reproduce video IDs, URLs, chat text, usernames, account identifiers, raw exceptions/stacks, or an unbounded console dump. If a supplied artifact contains them, summarize only the minimum anonymous facts needed for diagnosis.

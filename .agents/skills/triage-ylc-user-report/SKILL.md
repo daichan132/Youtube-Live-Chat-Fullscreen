@@ -1,38 +1,26 @@
 ---
 name: triage-ylc-user-report
-description: "Diagnose YouTube Live Chat Fullscreen bug reports and compatibility failures. Use for report triage before a fix."
+description: "Diagnose YouTube Live Chat Fullscreen bug reports, store complaints and compatibility failures. Skip requests solely to verify a patch."
 ---
 
-# YLC user-report triage
+# Diagnose a YLC report
 
-Turn a report into an evidence-backed diagnosis and the next check that can distinguish its likely causes. Reviews establish symptoms and priority; they do not establish root cause.
+Establish what failed, under which conditions, and what evidence distinguishes the likely causes. For diagnosis alone, keep the checkout unchanged. If the user also requested a fix, carry the trigger and expected behavior into implementation and [verification](../verify-ylc-change/SKILL.md) without waiting for a separate handoff. Posting replies or closing issues requires authorization.
 
-## Scope and authority
+## Follow the evidence
 
-Use the current repository and its `AGENTS.md`. Read architecture or testing docs only for the boundary being investigated; use `docs/maintainers/verification-browser.md` when inspecting a real browser and `docs/maintainers/runtime-failure-diagnostics.md` for unexpected-runtime reports. Reuse material already read for this task. Current code and repository docs override historical pattern cards.
+Reconstruct the shortest reported sequence, including relevant video mode and transitions. Group related reports by version, browser, timing and symptom. Treat store reviews as symptom reports. Popularity, issue status and historical matches cannot establish cause. Classify a request, conflict or defect only as far as the evidence allows. Reopen a source when its current contents matter.
 
-Triage is read-only by default. If the user also requested a fix, continue through implementation and verification within that authorization; a diagnosis packet is a handoff, not a mandatory approval stop. Posting replies, closing Issues, or publishing requires authorization for that action.
+Check the leading explanation against the current code, a focused fixture or an observation that could rule it out. For interaction, use real input. For paint, inspect pixels in the affected engine. Run the cheapest available check that separates plausible causes. If evidence is missing, ask only for what would change the diagnosis.
 
-## Diagnose from the supplied evidence
-
-Keep observed facts, inferences, and unknowns distinct. Reopen a referenced Issue or review when its current contents or status matter. Classify only as far as evidence supports: product defect, compatibility, YouTube drift, environment, feature request, insufficient evidence, or spam. For multiple reports, look for shared version, browser, video mode, timing, and symptom boundaries before assuming independent bugs.
-
-Choose a few plausible hypotheses, with a suspected boundary, supporting facts, and a falsifying observation for each. Pick the cheapest check that separates them. For absent or disabled UI, distinguish source availability, user enable intent, runtime readiness, and loaded build identity before attributing a cause; use [report-intake.md](references/report-intake.md) for this branch. Do not ask again for fields already supplied or make every report follow an isolation checklist.
-
-Use the built-in sanitized diagnostics for generation, status, leases, failure codes, probe IDs, and `failureStage`. A code routes investigation; preceding events determine whether pending or retry states are expected. Do not request or copy private URLs, video IDs, chat text, user names, or raw exception/console dumps into a diagnosis.
-
-## Load only the relevant guidance
-
-| Need | Reference |
+| Signal | Where to look |
 | --- | --- |
-| Missing information that separates hypotheses | [report-intake.md](references/report-intake.md): symptom-directed questions and matched isolation |
-| An unresolved cause or several symptoms at one boundary | [failure-patterns.md](references/failure-patterns.md): read the relevant cards, not the whole catalog |
-| Provenance for a historical pattern, or requested evidence maintenance | [source-register.md](references/source-register.md): dated, anonymized evidence; no automatic refresh |
+| Missing switch, disabled UI, profile differences or incomplete report | [Report intake](references/report-intake.md) separates build identity, native source, the user’s on/off choice and readiness. Use the [browser runbook](../../../docs/maintainers/verification-browser.md) for live inspection. |
+| Runtime failure | Match generation, status, leases and probes to preceding events. For `UNEXPECTED_RUNTIME_ERROR`, use the optional `failureStage` in [runtime diagnostics](../../../docs/maintainers/runtime-failure-diagnostics.md) to locate the operation. |
+| Unresolved symptom | Pick the matching [failure pattern](references/failure-patterns.md#contents) to find a check that could rule out the suspected cause. Consult the [source register](references/source-register.md) only for provenance or requested maintenance. |
 
-Choose evidence for the claim: core/DOM checks for state and storage, typed fixture E2E for lifecycle and pointer routing, package contracts for artifacts, and canaries for current YouTube compatibility. Paint or compositor claims require pixels in the affected engine; DOM presence and hit testing do not prove paint. Hardware claims may need reporter-assisted traces.
+Use sanitized fields only. Exclude URLs, video IDs, chat text, usernames, raw exceptions and console dumps from questions and reports.
 
-## Finish with an actionable diagnosis
+## Report the finding
 
-Report the affected scenario, observed facts, leading hypotheses, unresolved uncertainty, and the smallest next check. Include a reproduction sequence and required test/browser evidence when a fix is being planned. Do not infer severity or cause from stars, helpful counts, or Issue state, and do not invent a patch before evidence discriminates causes.
-
-Triage is complete when the next action is justified, or when the missing evidence and why it matters are precise. If a fix was requested, preserve the original trigger and expected behavior for [verify-ylc-change](../verify-ylc-change/SKILL.md) and continue the authorized work.
+Separate observed facts from inference. Give the reproduction, the supported cause or remaining uncertainty, and the result of the distinguishing check. If unresolved, say which observation would change the conclusion and how. For a proposed fix, identify the regression test or browser evidence that would demonstrate recovery.

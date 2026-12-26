@@ -1,36 +1,25 @@
 ---
 name: verify-ylc-change
-description: "Verify a YouTube Live Chat Fullscreen fix or code, configuration, or dependency change. Use during review or implementation."
+description: "Verify YouTube Live Chat Fullscreen code, config or dependency changes during implementation or review. Skip symptom-only reports."
 ---
 
 # Verify a YLC change
 
-Prove behavior affected by the current diff, including the original failure sequence when one exists. Choose evidence for the claim being made; do not expand every change into a release audit.
+Use the requested diff and expected behavior as the target. For a fix, replay the reported sequence, reusing any triage findings. For configuration or dependency changes, identify the contract at risk. Keep an independent expectation when both product and tests change.
 
-## Establish the target and completion
+## Choose checks for this diff
 
-Use the current checkout, `AGENTS.md`, diff, and expected behavior. Preserve unrelated changes. Reuse a triage packet if available; dependency or configuration updates can use the affected contract as their anchor without inventing a bug reproduction.
+Follow [testing contracts](../../../docs/testing/contracts.md#commands) and `AGENTS.md`. Use the relevant [risk table](references/risk-routing.md) rows to choose scenarios, including production checks for asset delivery and settings embedding.
 
-Use `docs/testing/contracts.md` for required gates and commands, architecture docs for changed ownership boundaries, and `docs/maintainers/verification-browser.md` for real-browser procedures. Read only what the task needs and reuse documents already read. Repository requirements take precedence over these references.
+- Code, configuration or dependencies require `yarn verify`. This gate does not run browser scenarios.
+- Runtime behavior also needs focused deterministic `yarn e2e` fixtures. Assert the resulting state across the affected transition. Before accepting absent UI on a no-chat video, prove the content session is running.
+- Package, manifest, locale inventory or build-tool changes need `yarn test:package` for fresh Chrome and Firefox production packages. ZIP startup and real YouTube compatibility are separate claims.
+- Prove interaction with real input and paint with pixels in the affected engine. See [browser evidence](references/browser-evidence.md) for those checks, build identity and authentication. Use [performance and endurance](references/performance-and-endurance.md) for timing, memory or stability claims.
 
-Verification includes local tests, builds, and disposable browser fixtures. Continue through required checks without a separate approval at each step, subject to environment permissions. When implementation is authorized, fix regressions caused by the requested change and rerun affected checks; a review-only request reports failures without silently changing the implementation. Commit, push, external replies, and publication follow the user's existing authorization.
+For [canaries](../../../docs/testing/contracts.md#canary), skip only YouTube-owned prerequisites. With a usable source, YLC enabled and fullscreen settled, missing expected UI is a failure. Check [verification traps](references/verification-traps.md) for skips, retries, stale builds or suspicious passes.
 
-## Select the evidence
+## Decide what the evidence supports
 
-Identify the changed invariant and lifecycle transitions that could invalidate it. Read relevant rows in [risk-routing.md](references/risk-routing.md) when choosing evidence across boundaries. Preserve live/archive/no-chat distinctions, current session generations, and restoration of borrowed YouTube resources where those contracts are affected.
+For a review, report gaps without editing. During implementation, run the applicable gates, fix regressions introduced by the change and rerun affected checks. Reuse valid results for unchanged inputs. If a gate is blocked, complete independent checks and identify what remains unproven. Keep commits, pushes and publication within the user's authorization.
 
-Use focused checks while iterating, then complete the repository gates required for this change (`yarn verify` for ordinary code/dependency changes). Package, manifest, locale inventory, or build-tool changes also require fresh Chrome and Firefox production packages and their contracts. Testing-build success alone does not prove production-package behavior.
-
-For loaded-build identity, authentication, compositor, or engine-specific behavior, use [browser-evidence.md](references/browser-evidence.md). For suspicious greens, skips, retries, stale bundles, or mismatched claims, use [verification-traps.md](references/verification-traps.md). For performance comparisons, memory growth, or long-running stability checks, use [performance-and-endurance.md](references/performance-and-endurance.md). These are conditional references, not extra mandatory suites.
-
-## Evidence that cannot be substituted
-
-- Deterministic fixtures own product behavior; real-YouTube canaries own external compatibility drift. Skip only external preconditions. Missing expected YLC UI is a failure when the source is usable, YLC is enabled, fullscreen is active, and the relevant runtime state has settled. Establish those prerequisites from current evidence; no-chat and user-off have different presentation contracts.
-- Pointer and keyboard interaction claims require real input. Paint claims require pixels in the affected engine; DOM presence, `z-index`, and hit testing are insufficient.
-- An all-skipped run, an unavailable command, another revision's results, or increased retries/timeouts do not prove this change. Keep an independent anchor when modifying both runtime behavior and assertions.
-
-## Complete and report
-
-Continue until applicable required checks pass or a concrete external limitation prevents further verification. Do not add unrelated repairs or repeat successful suites without new changes or unresolved concerns.
-
-Report what was verified, the current diff/artifact, commands and outcomes, and material limitations. Include executed/skipped/failed/retried counts for browser runs and loaded build/profile identity when using a real browser. Distinguish baseline warnings and unrelated failures from regressions. Claim completion only for boundaries with current evidence; name any required boundary still unverified.
+Report the tested diff or artifact, commands, outcomes and limitations. Separate baseline failures from regressions. For browser runs include executed, skipped, failed and retried counts, plus the loaded build and dedicated profile for real-browser checks.

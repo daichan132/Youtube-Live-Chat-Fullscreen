@@ -39,9 +39,9 @@ Use relevant cards to route symptoms to falsifiable boundaries. Candidate checks
 
 - **User symptoms:** native chat does not return; duplicate chat appears; overlay survives fullscreen exit; replay chat loses state after borrowing.
 - **Discriminating conditions:** borrowed versus managed iframe, exact node identity, original slot availability, release order, repeated cleanup.
-- **Suspect boundary:** lease ownership of the exact YouTube node and idempotent release that restores the borrowed resource before dismantling its host and continues cleanup if another owner throws.
-- **Falsification:** the same node returns to the valid source slot and every release remains safe to repeat.
-- **Avoid:** cloning, recreating, or removing a borrowed iframe; storing restoration state in a global map; destroying the presentation host before restoring the resource.
+- **Suspect boundary:** ownership of the exact YouTube node. Check the [lease lifecycle](../../../../docs/architecture/content-runtime.md) when restoration must wait for a free slot. Other owners still need cleanup if one throws.
+- **Falsification:** the node returns when its slot becomes available in the same generation, with no duplicate or cross-video attachment after repeated release.
+- **Avoid:** cloning a borrowed iframe, replacing an occupied native slot, or treating a pending restore as a leaked node without checking generation and ownership.
 - **Candidate checks:** DOM ownership test plus borrow/restore, fullscreen-exit, and replacement fixtures.
 - **Sources:** `COMMIT-a620ea6`.
 

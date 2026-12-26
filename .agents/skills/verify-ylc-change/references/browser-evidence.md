@@ -1,6 +1,6 @@
 # Browser and artifact evidence
 
-Use this when verification depends on the loaded extension, real input, paint, authentication, or a browser engine. Follow the current repository's `docs/maintainers/verification-browser.md` for launch commands, output paths, and profile defaults.
+Use this when verification depends on the loaded extension, real input, paint, authentication, or a browser engine. Follow the [browser runbook](../../../../docs/maintainers/verification-browser.md) for launch commands, output paths, and profile defaults.
 
 ## Identify what is running
 
@@ -22,7 +22,7 @@ Match the intended page, profile, and build first. Missing overlay DOM outside f
 | Incomplete capabilities or loading iframe | Initially disabled controls can be pending. Observe sanitized status, probes, and bounded events until convergence or a concrete failure; persistent pending needs investigation, not indefinite waiting or longer retries. |
 | Settled usable source, YLC enabled, expected presentation missing | Treat the missing UI as an extension failure and investigate the responsible boundary. |
 
-The current `verify:overlay` helper expects DOM from fullscreen alone. Exit 2 is not installation proof, and exit 0 proves only YLC DOM presence. Select the current route explicitly with `--url-includes`; the default watch match can miss live-entry routes or inspect another tab. Confirm its returned page locally and summarize fields because the output includes a raw URL.
+Use the [inspector](../../../../docs/maintainers/verification-browser.md#状態確認) on the intended tab. Select a unique route with `--url-includes` or an exact `--target-id`. Multiple matches stop inspection. Read `fullscreen`, `extensionDomMounted` and `overlayMounted` separately. Exit 0 permits absent DOM outside fullscreen and a host alone in fullscreen. Exit 2 means no marker in fullscreen, which can be correct for no-chat. Omit the raw URL from reports.
 
 Old sample videos can disappear. A replacement source can establish tool operation or current compatibility, but cannot replace the original reported reproduction. Playback errors and readable chat can coexist: qualify video playback, native chat, YLC presentation, and input evidence separately.
 
@@ -51,6 +51,6 @@ yarn playwright test --project=fixture \
   --retries=0 --workers=1
 ```
 
-This uses disposable profiles. Select only relevant scenarios; it is not an extra gate for every change. For an exact-ZIP check, use `yarn prepare:production-smoke` and its extracted `.output/production-smoke/chrome` artifact instead; confirm current repository support before adapting the command.
+This uses disposable profiles. Select only relevant scenarios; it is not an extra gate for every change. For an exact-ZIP check, confirm the production Chrome ZIP belongs to the tested diff. `yarn prepare:production-smoke` extracts the existing ZIP into `.output/production-smoke/chrome` without rebuilding it.
 
 If a required browser, login, source, or hardware is unavailable, state the missing boundary and complete independent deterministic work. Do not convert an extension failure to an external-precondition skip or claim adjacent evidence proves the unavailable case.

@@ -1,4 +1,4 @@
 interface:
   display_name: "YLC Change Verification"
-  short_description: "YLCの変更に必要なテストと実ブラウザ証拠を選定する"
-  default_prompt: "Use $verify-ylc-change to select and run the evidence needed to verify this YLC change."
+  short_description: "YLCの差分に応じたテストを実行し、結果と未検証の範囲を示す"
+  default_prompt: "$verify-ylc-change でこの差分に必要なテストを選んで実行し、確認できた動作と未検証の範囲を報告してください。"
