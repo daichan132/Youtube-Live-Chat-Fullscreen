@@ -9,8 +9,23 @@ import { ChatRuntimeProvider } from '../runtime/ChatRuntimeContext'
 import { createPresentationLease } from '../runtime/resources/PresentationLease'
 import type { ContentSession } from './ContentBootstrap'
 
+// The packaged stylesheet is immutable for this content script. Only the
+// text is shared across SPA activations. Each session owns its own UI.
+const stylesByContext = new WeakMap<ContentScriptContext, Promise<string>>()
+
+const getContentStyles = (ctx: ContentScriptContext) => {
+  const cached = stylesByContext.get(ctx)
+  if (cached) return cached
+  const styles = loadContentStyles().catch(error => {
+    stylesByContext.delete(ctx)
+    throw error
+  })
+  stylesByContext.set(ctx, styles)
+  return styles
+}
+
 export const createContentSession = async (ctx: ContentScriptContext): Promise<ContentSession> => {
-  const contentStyles = await loadContentStyles()
+  const contentStyles = await getContentStyles(ctx)
   const runtime = await createAppRuntime()
   let chatRuntime: ChatRuntimeImpl | null = null
   let root: ReturnType<typeof createRoot> | null = null

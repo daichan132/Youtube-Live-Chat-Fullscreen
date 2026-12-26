@@ -125,6 +125,8 @@ The effective profile reaches [`ResourceReconciler.ts`](../../entrypoints/conten
 2. [`applyStylePatch.ts`](../../entrypoints/content/style/applyStylePatch.ts) writes those properties and delegates font loading to [`fontLoader.ts`](../../entrypoints/content/style/fontLoader.ts).
 3. The ordered modules in [`styles/index.ts`](../../entrypoints/content/features/YTDLiveChatIframe/styles/index.ts) consume the properties. [`iframeInitializer.ts`](../../entrypoints/content/features/YTDLiveChatIframe/utils/iframeInitializer.ts) injects their combined stylesheet once per document using a marker attribute.
 
+For each root or body, the writer remembers the requested property values and the resulting inline style. When both still match, it skips the individual declaration reads. A new element, an edited style, or changed settings trigger a comparison that accounts for browser serialization and `!important` priorities. Native theme colors are still resolved on each application when requested.
+
 The compiler owns color, spacing, font size, display flags, and blur values. YouTube's default membership color is read only when that mode is selected; custom colors compile directly from the profile. Font requests accept only names allowed by [`fontFamilyPolicy.ts`](../../shared/utils/fontFamilyPolicy.ts).
 
 Ordinary text-message typography applies the configured size directly to the renderer, content, message, author chip/name and timestamp. Native child-level sizes must not prevent slider previews or saved settings from reaching the visible text; their line height follows the selected size rather than a fixed native pixel height. These overrides require the extension body class and do not target paid cards or purchase controls. Typography browser checks measure the actual message, author, timestamp and link, not only the renderer or CSS variable.
@@ -173,7 +175,10 @@ During chrome transitions, `ChatScrollAnchor` keeps bottom followers at the late
 
 ## Visual language
 
-The popup, the settings and the overlay controls aim for a low cognitive load: one glance shows what is on, and a control looks like what it does. The rules live in [`controls.css`](../../shared/styles/controls.css), which all of them share; [`main.css`](../../entrypoints/popup/main.css) only lays out the popup.
+The popup, settings, and overlay share typography, theme variables, and accessible utilities in [`controls.css`](../../shared/styles/controls.css). Each entry point imports the controls it renders into the same `components` layer.
+
+- The [popup](../../entrypoints/popup/main.css) and [settings](../../entrypoints/settings/main.css) share [form controls](../../shared/styles/forms.css). Settings adds [panel, picker, and preset styles](../../entrypoints/settings/panel.css).
+- The [content stylesheet](../../entrypoints/content/content.css) adds the [overlay rail and placement controls](../../entrypoints/content/overlay/controls.css). Its Tailwind scan excludes the settings components because they render in the separate settings document.
 
 - **Blue means on, selected or the main action.** Everything else is an indigo-tinted neutral. Apply buttons, reset, grips and bins stay neutral until they are pointed at, so the current state is the only thing that stands out.
 - **Names at the start, controls at the end.** The popup's controls share one column and the settings editors share one width, so names and controls can each be scanned in a straight line.

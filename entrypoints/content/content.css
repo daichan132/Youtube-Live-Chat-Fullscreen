@@ -1,6 +1,9 @@
 @import "../../shared/styles/extension-base.css";
+@import "./overlay/controls.css" layer(components);
 
 @source "./**/*.{ts,tsx}";
+/* These components render in settings.html, outside both content shadow roots. */
+@source not "./features/YTDLiveChatSetting/**";
 @source "../../shared/**/*.{ts,tsx}";
 @source not "../../{entrypoints,shared}/**/*.{spec,test}.{ts,tsx}";
 @source not "../../{entrypoints,shared}/**/__tests__/**";

@@ -1,0 +1,292 @@
+.ylc-overlay-control-icon {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  border-radius: 9px;
+  line-height: 0;
+  transition:
+    background-color 160ms ease,
+    opacity 160ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ylc-overlay-control-rail {
+  padding: 3px;
+  border: none;
+  border-radius: 12px;
+  background: var(--ylc-overlay-control-rail-bg);
+  /* Lifts the controls off a video of the same color. */
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+  color: var(--ylc-overlay-control-ink);
+  transform-origin: top right;
+  will-change: opacity, transform;
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease;
+}
+
+.ylc-overlay-control-icon > svg {
+  flex-shrink: 0;
+}
+
+.ylc-overlay-control-icon:hover {
+  background-color: var(--ylc-overlay-control-hover);
+}
+
+.ylc-overlay-control-icon:active {
+  opacity: 0.7;
+}
+
+.ylc-overlay-control-icon-active {
+  background-color: var(--ylc-overlay-control-hover);
+}
+
+.ylc-overlay-control-icon:focus-visible {
+  outline: 2px solid var(--ylc-overlay-control-ink);
+  outline-offset: 2px;
+}
+
+/* Somebody is about to speak: a small bubble while the chat loads. A quick load finishes before it appears. */
+.ylc-loading-bubble {
+  display: flex;
+  gap: 5px;
+  padding: 11px 14px;
+  border-radius: 16px 16px 16px 5px;
+  background: var(--ylc-overlay-control-rail-bg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+  color: var(--ylc-overlay-control-ink);
+  animation: ylc-loading-appear 180ms ease 250ms both;
+}
+
+.ylc-loading-bubble > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+  animation: ylc-loading-dot 1.2s ease-in-out infinite;
+}
+
+.ylc-loading-bubble > span:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.ylc-loading-bubble > span:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+@keyframes ylc-loading-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ylc-loading-dot {
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+
+  60% {
+    opacity: 0.45;
+    transform: none;
+  }
+}
+
+/* Placement actions mirror the axes of the chat panel. Keep the surface
+   legible even when the chat itself uses transparent or custom text colors. */
+.ylc-placement-panel {
+  padding: 12px;
+  border: 1px solid var(--ylc-border);
+  border-radius: 16px;
+  background: var(--ylc-bg-surface);
+  color: var(--ylc-text-primary);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ylc-text-secondary) transparent;
+  overscroll-behavior: contain;
+}
+
+.ylc-placement-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding-inline-start: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ylc-placement-title {
+  flex: 1;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.ylc-placement-step {
+  flex-shrink: 0;
+  color: var(--ylc-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ylc-placement-directions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: ". up ." "left center right" ". down .";
+  gap: 4px;
+}
+
+.ylc-placement-center {
+  grid-area: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ylc-icon-quiet);
+}
+
+.ylc-placement-dimensions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.ylc-placement-action {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  /* The three direction columns leave a two-word label barely enough room for one line. */
+  padding: 6px 1px;
+  border: 1px solid transparent;
+  border-radius: var(--ylc-radius-lg);
+  background: var(--ylc-control-surface);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.ylc-placement-icon {
+  flex-shrink: 0;
+}
+
+/* The negative margin lines the glyph, not its hit area, up with the buttons below. */
+.ylc-placement-close {
+  appearance: none;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-block: -4px;
+  margin-inline-end: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ylc-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.ylc-placement-close:hover {
+  background: var(--ylc-hover-surface);
+  color: var(--ylc-text-primary);
+}
+
+.ylc-placement-restore {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--ylc-radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.ylc-placement-action:disabled,
+.ylc-placement-restore:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.ylc-placement-action:hover:not(:disabled),
+.ylc-placement-restore:hover:not(:disabled) {
+  background: var(--ylc-control-surface-hover);
+}
+
+/* The press itself turns blue: holding an arrow keeps moving the chat. */
+.ylc-placement-action:active:not(:disabled) {
+  background: var(--ylc-accent-soft);
+  color: var(--ylc-accent-text);
+}
+
+@media (pointer: coarse) {
+  .ylc-overlay-control-icon,
+  .ylc-placement-close,
+  .ylc-placement-restore {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .ylc-placement-action {
+    border-color: var(--ylc-border);
+  }
+}
+
+@media (forced-colors: active) {
+  .ylc-overlay-control-rail,
+  .ylc-loading-bubble {
+    --ylc-overlay-control-rail-bg: Canvas !important;
+    --ylc-overlay-control-ink: CanvasText !important;
+    --ylc-overlay-control-hover: ButtonFace !important;
+  }
+  .ylc-overlay-control-icon {
+    border: 1px solid ButtonText;
+  }
+  .ylc-loading-bubble {
+    border: 1px solid CanvasText;
+  }
+  .ylc-loading-bubble > span {
+    background: CanvasText;
+  }
+}

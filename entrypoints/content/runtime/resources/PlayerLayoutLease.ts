@@ -1,4 +1,5 @@
 import type { SessionScope } from '../../bootstrap/SessionScope'
+import { fullscreenLayoutSelectors as layout } from '../../platform/youtube/selectorCatalog'
 
 const styleId = 'ylc-fullscreen-chat-layout-fix'
 const className = 'ylc-fullscreen-chat-fix'
@@ -6,50 +7,19 @@ const hiddenChatWidthPx = 400
 const hiddenChatHeightPx = 600
 const fullscreenPlayerLayer = 1
 const parkedNativeChatLayer = -9999
-const fullscreenRootSelector = `:is(${[
-  'ytd-watch-flexy',
-  'ytd-watch-flexy[fullscreen]',
-  'ytd-watch-flexy.fullscreen',
-  'ytd-watch-flexy[is-fullscreen]',
-  'ytd-watch-flexy.is-fullscreen',
-  'ytd-watch-grid',
-  'ytd-watch-grid[fullscreen]',
-  'ytd-watch-grid.fullscreen',
-  'ytd-watch-grid[is-fullscreen]',
-  'ytd-watch-grid.is-fullscreen',
-].join(', ')})`
+const watch = `html.${className} ${layout.watch}`
 const fullscreenFixCss = `
-html.${className} .html5-video-player.ytp-fullscreen {
+html.${className} ${layout.player} {
   width: 100vw !important;
   height: 100vh !important;
   z-index: ${fullscreenPlayerLayer} !important;
 }
-html.${className} ${fullscreenRootSelector} {
+${watch} {
   width: 100vw !important;
   max-width: 100vw !important;
   margin: 0 !important;
 }
-html.${className} ${fullscreenRootSelector} #secondary {
-  position: fixed !important;
-  top: -200vh !important;
-  left: 0 !important;
-  width: ${hiddenChatWidthPx}px !important;
-  height: ${hiddenChatHeightPx}px !important;
-  min-height: ${hiddenChatHeightPx}px !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-  z-index: ${parkedNativeChatLayer} !important;
-}
-html.${className} ${fullscreenRootSelector} #secondary-inner,
-html.${className} ${fullscreenRootSelector} #chat-container,
-html.${className} ${fullscreenRootSelector} ytd-live-chat-frame {
-  width: ${hiddenChatWidthPx}px !important;
-  min-width: ${hiddenChatWidthPx}px !important;
-  max-width: ${hiddenChatWidthPx}px !important;
-  height: ${hiddenChatHeightPx}px !important;
-  min-height: ${hiddenChatHeightPx}px !important;
-}
-html.${className} ${fullscreenRootSelector} #panels-full-bleed-container {
+${watch} ${layout.parkedAreas} {
   position: fixed !important;
   top: -200vh !important;
   left: 0 !important;
@@ -59,59 +29,47 @@ html.${className} ${fullscreenRootSelector} #panels-full-bleed-container {
   pointer-events: none !important;
   z-index: ${parkedNativeChatLayer} !important;
 }
-html.${className} ${fullscreenRootSelector} #panels-full-bleed-container #chat-container,
-html.${className} ${fullscreenRootSelector} #panels-full-bleed-container ytd-live-chat-frame {
+${watch} ${layout.secondary} {
+  min-height: ${hiddenChatHeightPx}px !important;
+}
+${watch} ${layout.chatContainers},
+${watch} ${layout.chatHost},
+${watch} ${layout.fullBleedChatContainer},
+${watch} ${layout.fullBleedChatHost} {
   width: ${hiddenChatWidthPx}px !important;
   min-width: ${hiddenChatWidthPx}px !important;
   max-width: ${hiddenChatWidthPx}px !important;
   height: ${hiddenChatHeightPx}px !important;
   min-height: ${hiddenChatHeightPx}px !important;
 }
-html.${className} ${fullscreenRootSelector} #panels {
-  position: fixed !important;
-  top: -200vh !important;
-  left: 0 !important;
-  width: ${hiddenChatWidthPx}px !important;
-  height: ${hiddenChatHeightPx}px !important;
+${watch} ${layout.panels} {
   min-width: ${hiddenChatWidthPx}px !important;
   max-width: ${hiddenChatWidthPx}px !important;
-  visibility: hidden !important;
-  z-index: ${parkedNativeChatLayer} !important;
   margin: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
-  pointer-events: none !important;
 }
-html.${className} ${fullscreenRootSelector} #columns,
-html.${className} ${fullscreenRootSelector} #primary,
-html.${className} ${fullscreenRootSelector} #primary-inner,
-html.${className} ${fullscreenRootSelector} #full-bleed-container {
+${watch} ${layout.primaryAreas} {
   width: 100% !important;
   max-width: 100% !important;
   flex: 1 1 auto !important;
   margin: 0 !important;
   padding: 0 !important;
 }
-html.${className} ${fullscreenRootSelector} #columns {
+${watch} ${layout.columns} {
   display: block !important;
 }
-html.${className} ${fullscreenRootSelector} #full-bleed-container,
-html.${className} ${fullscreenRootSelector} #player,
-html.${className} ${fullscreenRootSelector} #player-container-outer,
-html.${className} ${fullscreenRootSelector} #player-container-inner,
-html.${className} ${fullscreenRootSelector} #movie_player {
+${watch} ${layout.fullWidth} {
   width: 100vw !important;
   max-width: 100vw !important;
   margin: 0 !important;
   padding: 0 !important;
 }
-html.${className} ${fullscreenRootSelector} #player-container-outer,
-html.${className} ${fullscreenRootSelector} #player-container-inner,
-html.${className} ${fullscreenRootSelector} #movie_player {
+${watch} ${layout.fullHeight} {
   height: 100vh !important;
   max-height: 100vh !important;
 }
-html.${className} ${fullscreenRootSelector} #full-bleed-container {
+${watch} ${layout.fullBleed} {
   left: 0 !important;
   right: 0 !important;
 }

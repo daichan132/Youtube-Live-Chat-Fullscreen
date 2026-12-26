@@ -29,6 +29,12 @@ const MOVEMENT_MS = 310
 const MOVEMENT_CHECK_MS = 50
 /** A page that is not painted never ends its transitions. */
 const MOVEMENT_LIMIT_MS = 2000
+const CHROME_CLASSES = [
+  IFRAME_CHAT_ONLY_CLASS,
+  IFRAME_CHAT_ONLY_MODE_CLASS,
+  IFRAME_CHAT_ONLY_TRANSITION_CLASS,
+  IFRAME_CHAT_ONLY_MEASURING_CLASS,
+]
 
 const isMoving = (body: HTMLElement) =>
   [...body.querySelectorAll<HTMLElement>(`${chatRendererProbe.selectors[0]}, ${chatChromeSelector}`)].some(element =>
@@ -173,7 +179,8 @@ export const createChatChromeLease = (): ChatChromeLease => {
   }
 
   const disconnectTargetObserver = () => {
-    targetObserver?.disconnect()
+    if (!targetObserver) return
+    targetObserver.disconnect()
     targetObserver = null
     if (isAccessibleNode(body)) {
       body.removeEventListener('transitionend', settleLayout)
@@ -193,12 +200,9 @@ export const createChatChromeLease = (): ChatChromeLease => {
     stopScrollAnchor()
     clearTimer()
     const accessibleTarget = isAccessibleNode(target) ? target : null
-    accessibleTarget?.classList.remove(
-      IFRAME_CHAT_ONLY_CLASS,
-      IFRAME_CHAT_ONLY_MODE_CLASS,
-      IFRAME_CHAT_ONLY_TRANSITION_CLASS,
-      IFRAME_CHAT_ONLY_MEASURING_CLASS,
-    )
+    if (accessibleTarget && CHROME_CLASSES.some(name => accessibleTarget.classList.contains(name))) {
+      accessibleTarget.classList.remove(...CHROME_CLASSES)
+    }
     clearMeasurements(elements)
     elements = []
     expandedPadding = { top: 12, bottom: 12 }
@@ -267,8 +271,6 @@ export const createChatChromeLease = (): ChatChromeLease => {
       )
     }
     if (targetObserver || requestedIntent === 'inactive') return
-    body.addEventListener('transitionend', settleLayout)
-    body.addEventListener('animationend', settleLayout)
     targetObserver = new MutationObserver(mutations => {
       if (!body) return
       if (
@@ -302,6 +304,8 @@ export const createChatChromeLease = (): ChatChromeLease => {
       attributes: true,
       attributeFilter: ['class', 'style', 'hidden', 'aria-hidden', 'inert'],
     })
+    body.addEventListener('transitionend', settleLayout)
+    body.addEventListener('animationend', settleLayout)
   }
 
   const bind = (nextIframe: HTMLIFrameElement | null) => {
@@ -382,8 +386,9 @@ export const createChatChromeLease = (): ChatChromeLease => {
     const targetBody = body
     if (!targetBody || requestedIntent === 'inactive' || requestedIntent === 'hold') return
     const candidates = [...targetBody.querySelectorAll<HTMLElement>(chatItemListRendererProbe.selectors[0])]
-    const nextContent = candidates.find(element => hasNativeVisibleAncestry(element, targetBody, true)) ?? candidates[0] ?? null
-    const nextVisible = nextContent !== null && hasNativeVisibleAncestry(nextContent, targetBody, true)
+    const visibleContent = candidates.find(element => hasNativeVisibleAncestry(element, targetBody, true))
+    const nextContent = visibleContent ?? candidates[0] ?? null
+    const nextVisible = visibleContent !== undefined
     knownChrome = [...targetBody.querySelectorAll<HTMLElement>(chatChromeSelector)]
     const nextChrome = resolveChatOnlyChromeElements(targetBody, knownChrome)
     if (content !== nextContent || contentVisible !== nextVisible) {

@@ -147,6 +147,34 @@ describe('applyStylePatch DOM writes', () => {
     expect(bodyWrite).not.toHaveBeenCalled()
   })
 
+  it('skips declaration reads for an unchanged profile but rechecks a modified root', () => {
+    const doc = document.implementation.createHTMLDocument('')
+    const root = doc.documentElement
+    applyChatProfileToDocument(doc, DEFAULT_CHAT_PROFILE)
+    const rootPriority = vi.spyOn(root.style, 'getPropertyPriority')
+    const bodyPriority = vi.spyOn(doc.body.style, 'getPropertyPriority')
+
+    applyChatProfileToDocument(doc, structuredClone(DEFAULT_CHAT_PROFILE))
+    expect(rootPriority).not.toHaveBeenCalled()
+    expect(bodyPriority).not.toHaveBeenCalled()
+
+    root.style.setProperty('font-family', 'serif', 'important')
+    rootPriority.mockClear()
+    applyChatProfileToDocument(doc, DEFAULT_CHAT_PROFILE)
+    expect(rootPriority).toHaveBeenCalledWith('font-family')
+    expect(root.style.fontFamily).toBe('Roboto, Arial, sans-serif')
+    expect(bodyPriority).not.toHaveBeenCalled()
+  })
+
+  it('does not treat a reused properties object as an unchanged patch', () => {
+    const doc = document.implementation.createHTMLDocument('')
+    const mutable = { ...patch, bodyProperties: { opacity: '0.8' } }
+    applyStylePatch(doc, mutable)
+    mutable.bodyProperties.opacity = '0.4'
+    applyStylePatch(doc, mutable)
+    expect(doc.body.style.opacity).toBe('0.4')
+  })
+
   it('uses CSSOM serialization while still repairing changed values and priority', () => {
     const doc = document.implementation.createHTMLDocument('')
     const normalizedPatch = { ...patch, bodyProperties: { opacity: '0.80' } }

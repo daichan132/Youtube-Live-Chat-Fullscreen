@@ -47,38 +47,49 @@ export const readYouTubeMembershipDefaultColor = (document: Document): RGBA | nu
 }
 
 type AppliedProperty = { requested: string; serialized: string; priority: string }
-const appliedProperties = new WeakMap<CSSStyleDeclaration, Map<string, AppliedProperty>>()
+type AppliedStyle = {
+  attribute: string | null
+  requested: Readonly<Record<string, string>>
+  normalized: Map<string, AppliedProperty>
+}
+const appliedStyles = new WeakMap<HTMLElement, AppliedStyle>()
 const refreshedPrimaryColors = new WeakMap<HTMLElement, string>()
 
-const applyProperties = (style: CSSStyleDeclaration, properties: Readonly<Record<string, string>>) => {
-  let applied = appliedProperties.get(style)
-  if (!applied) {
-    applied = new Map()
-    appliedProperties.set(style, applied)
+const applyProperties = (element: HTMLElement, properties: Readonly<Record<string, string>>) => {
+  const applied = appliedStyles.get(element)
+  // A fresh patch can request the same values. The inline attribute also
+  // reflects CSSOM edits and priorities, including those made by YouTube.
+  if (
+    applied &&
+    element.getAttribute('style') === applied.attribute &&
+    Object.keys(properties).every(key => properties[key] === applied.requested[key])
+  ) {
+    return
   }
+  const style = element.style
+  const normalized = applied?.normalized ?? new Map<string, AppliedProperty>()
   for (const [property, value] of Object.entries(properties)) {
     const currentValue = style.getPropertyValue(property)
     const currentPriority = style.getPropertyPriority(property)
     if (currentValue === value && currentPriority === '') continue
-    // CSSOM may normalize values or ignore an unsupported alias. Compare the
-    // actual declaration on every pass so external edits still get repaired.
-    const previous = applied.get(property)
+    // CSSOM may normalize values or ignore an unsupported alias.
+    const previous = normalized.get(property)
     if (previous?.requested === value && previous.serialized === currentValue && previous.priority === currentPriority) continue
     style.setProperty(property, value)
-    applied.set(property, {
-      requested: value,
-      serialized: style.getPropertyValue(property),
-      priority: style.getPropertyPriority(property),
-    })
+    const serialized = style.getPropertyValue(property)
+    const priority = style.getPropertyPriority(property)
+    if (serialized === value && priority === '') normalized.delete(property)
+    else normalized.set(property, { requested: value, serialized, priority })
   }
+  appliedStyles.set(element, { attribute: element.getAttribute('style'), requested: { ...properties }, normalized })
 }
 
 export const applyStylePatch = (document: Document, patch: ChatStylePatch) => {
   const primaryColorProperty = YLC_FONT_COLOR_PROPERTIES[0]
   const previousPrimaryColor = document.documentElement.style.getPropertyValue(primaryColorProperty)
-  applyProperties(document.documentElement.style, patch.documentProperties)
+  applyProperties(document.documentElement, patch.documentProperties)
   if (document.body) {
-    applyProperties(document.body.style, patch.bodyProperties)
+    applyProperties(document.body, patch.bodyProperties)
   }
   ensureFontLoaded(document, patch.fontFamily)
   const primaryColor = patch.documentProperties[primaryColorProperty]

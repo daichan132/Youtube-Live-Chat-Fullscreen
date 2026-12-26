@@ -11,7 +11,7 @@ import {
   watchSurfaceProbe,
 } from '@/entrypoints/content/platform/youtube/selectorCatalog'
 import { getYouTubeContentSurface } from '@/entrypoints/content/platform/youtube/youtubeSurface'
-import { getCurrentYouTubeVideoId } from '@/entrypoints/content/utils/getYouTubeVideoId'
+import { getCurrentYouTubeVideoId, getVideoIdFromHref } from '@/entrypoints/content/utils/getYouTubeVideoId'
 
 export const YLC_OWNED_ATTR = 'data-ylc-owned'
 export const YLC_CHAT_ATTR = 'data-ylc-chat'
@@ -35,35 +35,6 @@ const hasCurrentPageVideoMarker = (currentVideoId: string) => {
 
 const getChatHost = (iframe: HTMLIFrameElement) => closestProbe<HTMLElement>(iframe, nativeChatHostProbe)
 
-const getDeclaredIframeVideoId = (iframe: HTMLIFrameElement) => {
-  const declaredVideoId = iframe.getAttribute('video-id')
-  if (declaredVideoId) return declaredVideoId
-
-  try {
-    const docHref = getIframeDocumentHref(iframe)
-    if (docHref) {
-      const url = new URL(docHref, window.location.origin)
-      const videoId = url.searchParams.get('v')
-      if (videoId) return videoId
-    }
-  } catch {
-    // Ignore CORS/DOM access errors and fall back to src.
-  }
-
-  try {
-    const src = getIframeHrefFromSrc(iframe)
-    if (src) {
-      const url = new URL(src, window.location.origin)
-      const videoId = url.searchParams.get('v')
-      if (videoId) return videoId
-    }
-  } catch {
-    // Ignore malformed src and fall back to host markers.
-  }
-
-  return getChatHost(iframe)?.getAttribute('video-id') ?? null
-}
-
 const getObservedVideoId = (element: Element | null | undefined) => element?.getAttribute(YLC_OBSERVED_VIDEO_ATTR) ?? null
 const hasObservedArchiveMode = (element: Element | null | undefined) => element?.getAttribute(YLC_OBSERVED_MODE_ATTR) === 'archive'
 
@@ -86,6 +57,7 @@ const readChatUrl = (href: string) => {
 type ParsedIframeSource = {
   documentUrl: ReturnType<typeof readChatUrl>
   iframeUrl: ReturnType<typeof readChatUrl>
+  declaredUrlVideoId: string | null
   referrerVideoId: string | null
   referrerIsChannelLive: boolean
 }
@@ -100,9 +72,16 @@ const parsedIframeSources = new WeakMap<HTMLIFrameElement, CachedIframeSource>()
 
 const parseIframeSource = (documentHref: string, iframeHref: string, referrer: string): ParsedIframeSource => {
   const referrerSurface = getYouTubeContentSurface(referrer)
+  const documentUrl = readChatUrl(documentHref)
+  const iframeUrl = readChatUrl(iframeHref)
   return {
-    documentUrl: readChatUrl(documentHref),
-    iframeUrl: readChatUrl(iframeHref),
+    documentUrl,
+    iframeUrl,
+    // A non-chat URL can still declare a conflicting ID, but never authorizes a chat mode.
+    declaredUrlVideoId:
+      (documentUrl ? documentUrl.videoId : getVideoIdFromHref(documentHref)) ||
+      (iframeUrl ? iframeUrl.videoId : getVideoIdFromHref(iframeHref)) ||
+      null,
     referrerVideoId: referrerSurface?.videoId ?? null,
     referrerIsChannelLive: referrerSurface?.route === 'live' && referrerSurface.activationKey.startsWith('channel-live:'),
   }
@@ -110,14 +89,15 @@ const parseIframeSource = (documentHref: string, iframeHref: string, referrer: s
 
 const readIframeSource = (iframe: HTMLIFrameElement) => {
   let doc: Document | null = null
+  let documentHref = ''
   let referrer = ''
   try {
     doc = iframe.contentDocument
+    documentHref = doc?.location?.href ?? ''
     referrer = doc?.referrer ?? ''
   } catch {
     // Cross-origin or detached documents cannot establish a new identity.
   }
-  const documentHref = getIframeDocumentHref(iframe)
   const iframeHref = getIframeHrefFromSrc(iframe)
   const cached = parsedIframeSources.get(iframe)
   const unchanged =
@@ -145,8 +125,12 @@ const readIframeSource = (iframe: HTMLIFrameElement) => {
   }
 }
 
-export const getChatIframeMode = (iframe: HTMLIFrameElement) => {
-  const source = readIframeSource(iframe)
+type IframeSource = ReturnType<typeof readIframeSource>
+
+const getDeclaredIframeVideoId = (iframe: HTMLIFrameElement, source: IframeSource) =>
+  iframe.getAttribute('video-id') || source.declaredUrlVideoId || (source.host?.getAttribute('video-id') ?? null)
+
+const resolveChatIframeMode = (iframe: HTMLIFrameElement, source: IframeSource) => {
   if (!source.document || !source.documentHref) return null
   // A loaded document is authoritative. A chat-looking src cannot authorize a
   // different loaded page, and observed markers are only a blank-frame fallback.
@@ -155,17 +139,19 @@ export const getChatIframeMode = (iframe: HTMLIFrameElement) => {
   return hasObservedArchiveMode(iframe) || hasObservedArchiveMode(source.host) ? 'archive' : null
 }
 
-type ObservedIframeSource = Omit<ReturnType<typeof readIframeSource>, 'document' | 'host'> & {
+export const getChatIframeMode = (iframe: HTMLIFrameElement) => resolveChatIframeMode(iframe, readIframeSource(iframe))
+
+type ObservedIframeSource = Omit<IframeSource, 'document' | 'host'> & {
   document: WeakRef<Document> | null
   host: WeakRef<HTMLElement> | null
   videoId: string
 }
 const observedIframeSources = new WeakMap<HTMLIFrameElement, ObservedIframeSource>()
 
-const hasCurrentDocumentReferrer = (currentVideoId: string, source: ReturnType<typeof readIframeSource>) =>
+const hasCurrentDocumentReferrer = (currentVideoId: string, source: IframeSource) =>
   source.referrerVideoId === currentVideoId || (source.referrerIsChannelLive && source.documentUrl?.videoId === currentVideoId)
 
-const isCurrentNativeIframe = (iframe: HTMLIFrameElement, currentVideoId: string, source: ReturnType<typeof readIframeSource>) => {
+const isCurrentNativeIframe = (iframe: HTMLIFrameElement, currentVideoId: string, source: IframeSource) => {
   const host = source.host
   if (!host || !iframe.isConnected || !host.isConnected) return false
   if (iframe.getAttribute(YLC_CHAT_ATTR) === 'true' || iframe.getAttribute(YLC_OWNED_ATTR) === 'true') return false
@@ -190,7 +176,7 @@ const isCurrentNativeIframe = (iframe: HTMLIFrameElement, currentVideoId: string
   return true
 }
 
-const canReassignNativeIframe = (iframe: HTMLIFrameElement, currentVideoId: string, source: ReturnType<typeof readIframeSource>) => {
+const canReassignNativeIframe = (iframe: HTMLIFrameElement, currentVideoId: string, source: IframeSource) => {
   const previous = observedIframeSources.get(iframe)
   const host = source.host
   if (
@@ -213,7 +199,7 @@ const canReassignNativeIframe = (iframe: HTMLIFrameElement, currentVideoId: stri
   )
 }
 
-const canObserveFreshNativeIframe = (iframe: HTMLIFrameElement, currentVideoId: string, source: ReturnType<typeof readIframeSource>) =>
+const canObserveFreshNativeIframe = (iframe: HTMLIFrameElement, currentVideoId: string, source: IframeSource) =>
   !observedIframeSources.has(iframe) &&
   !getObservedVideoId(iframe) &&
   source.document?.readyState === 'complete' &&
@@ -228,8 +214,8 @@ const setObservedMode = (element: Element | null, isReplay: boolean) => {
   } else if (element.hasAttribute(YLC_OBSERVED_MODE_ATTR)) element.removeAttribute(YLC_OBSERVED_MODE_ATTR)
 }
 
-const markObservedElementForCurrentVideo = (element: Element | null | undefined, currentVideoId: string | null) => {
-  if (!element || !currentVideoId || !hasCurrentPageVideoMarker(currentVideoId)) return false
+const markObservedElementForCurrentVideo = (element: Element | null, currentVideoId: string) => {
+  if (!element) return false
   const observedVideoId = getObservedVideoId(element)
   if (observedVideoId) return observedVideoId === currentVideoId
   element.setAttribute(YLC_OBSERVED_VIDEO_ATTR, currentVideoId)
@@ -238,9 +224,9 @@ const markObservedElementForCurrentVideo = (element: Element | null | undefined,
 
 export const markChatIframeObservedForCurrentVideo = (iframe: HTMLIFrameElement, currentVideoId = getCurrentYouTubeVideoId()) => {
   if (!currentVideoId) return
-  const mode = getChatIframeMode(iframe)
-  if (!mode) return
   const source = readIframeSource(iframe)
+  const mode = resolveChatIframeMode(iframe, source)
+  if (!mode) return
   const observedVideoIds = [getObservedVideoId(iframe), getObservedVideoId(source.host)]
   const hasObservedConflict = observedVideoIds.some(videoId => videoId !== null && videoId !== currentVideoId)
   const reassign =
@@ -254,11 +240,12 @@ export const markChatIframeObservedForCurrentVideo = (iframe: HTMLIFrameElement,
     source.host?.setAttribute(YLC_OBSERVED_VIDEO_ATTR, currentVideoId)
   }
   const isReplay = mode === 'archive'
-  const declaredVideoId = getDeclaredIframeVideoId(iframe)
+  const declaredVideoId = getDeclaredIframeVideoId(iframe, source)
   if (declaredVideoId && declaredVideoId !== currentVideoId) return
+  if (!hasCurrentPageVideoMarker(currentVideoId)) return
   if (!markObservedElementForCurrentVideo(iframe, currentVideoId)) return
   setObservedMode(iframe, isReplay)
-  const host = getChatHost(iframe)
+  const host = source.host
   if (markObservedElementForCurrentVideo(host, currentVideoId)) setObservedMode(host, isReplay)
   const previous = observedIframeSources.get(iframe)
   const completedReload =
@@ -280,17 +267,20 @@ export const markChatIframeObservedForCurrentVideo = (iframe: HTMLIFrameElement,
   }
 }
 
+const isChatHostForVideo = (host: HTMLElement, currentVideoId: string) => {
+  const hostVideoId = host.getAttribute('video-id') ?? getObservedVideoId(host)
+  if (hostVideoId === currentVideoId) return true
+  // The iframe can be updated before its host during SPA navigation.
+  for (const iframe of host.querySelectorAll('iframe')) {
+    if (getIframeVideoId(iframe) === currentVideoId) return true
+  }
+  return false
+}
+
 export const isChatHostForCurrentVideo = (host: HTMLElement | null | undefined) => {
   if (!host) return false
-  const currentVideoId = getCurrentYouTubeVideoId()
-  if (!currentVideoId) return false
-  const hasCurrentIframe = Array.from(host.querySelectorAll<HTMLIFrameElement>('iframe')).some(iframe =>
-    isIframeForCurrentVideo(iframe, currentVideoId),
-  )
-  const hostVideoId = host.getAttribute('video-id') ?? getObservedVideoId(host)
-  if (hostVideoId) return hostVideoId === currentVideoId || hasCurrentIframe
-
-  return hasCurrentIframe
+  const videoId = getCurrentYouTubeVideoId()
+  return videoId !== null && isChatHostForVideo(host, videoId)
 }
 
 export const getIframeDocumentHref = (iframe: HTMLIFrameElement) => {
@@ -325,10 +315,9 @@ export const isLiveChatIframe = (iframe: HTMLIFrameElement | null | undefined) =
   return Boolean(iframe && getChatIframeMode(iframe) === 'live')
 }
 
-export const getIframeVideoId = (iframe: HTMLIFrameElement) => {
-  const source = readIframeSource(iframe)
+const resolveIframeVideoId = (iframe: HTMLIFrameElement, source: IframeSource) => {
   const observedVideoIds = [getObservedVideoId(iframe), getObservedVideoId(source.host)]
-  const videoId = getDeclaredIframeVideoId(iframe) ?? observedVideoIds[0] ?? observedVideoIds[1]
+  const videoId = getDeclaredIframeVideoId(iframe, source) ?? observedVideoIds[0] ?? observedVideoIds[1]
   if (!videoId) return null
   // Declared URLs cannot bypass a rejected native-source reassignment. A host's
   // video-id remains a fallback, since YouTube may update its child first.
@@ -336,6 +325,8 @@ export const getIframeVideoId = (iframe: HTMLIFrameElement) => {
   if (iframeVideoIds.some(id => id && id !== videoId) || observedVideoIds.some(id => id && id !== videoId)) return null
   return videoId
 }
+
+export const getIframeVideoId = (iframe: HTMLIFrameElement) => resolveIframeVideoId(iframe, readIframeSource(iframe))
 
 export const isIframeForCurrentVideo = (iframe: HTMLIFrameElement, currentVideoId: string | null) => {
   const pageVideoId = getCurrentYouTubeVideoId()
@@ -346,8 +337,27 @@ export const isIframeForCurrentVideo = (iframe: HTMLIFrameElement, currentVideoI
   return iframeVideoId === pageVideoId
 }
 
-export const getCurrentLiveChatIframe = (currentVideoId = getCurrentYouTubeVideoId()) =>
-  getLiveChatIframes().find(iframe => getChatIframeMode(iframe) !== null && isIframeForCurrentVideo(iframe, currentVideoId)) ?? null
+/** Mode, video and host must describe the same document, even for a live-to-replay handoff. */
+export const findChatIframeForVideo = (iframes: readonly HTMLIFrameElement[], videoId: string | null) => {
+  if (!videoId) return null
+  for (const iframe of iframes) {
+    const source = readIframeSource(iframe)
+    const mode = resolveChatIframeMode(iframe, source)
+    if (mode && resolveIframeVideoId(iframe, source) === videoId) return { iframe, mode, host: source.host }
+  }
+  return null
+}
+
+export const getCurrentLiveChatIframe = (expectedVideoId?: string | null) => {
+  const videoId = getCurrentYouTubeVideoId()
+  if (!videoId || (expectedVideoId && videoId !== expectedVideoId)) return null
+  return findChatIframeForVideo(getLiveChatIframes(), videoId)?.iframe ?? null
+}
+
+export const findChatHostForVideo = (hosts: readonly HTMLElement[], videoId: string | null) => {
+  if (!videoId) return null
+  return hosts.find(host => isChatHostForVideo(host, videoId)) ?? null
+}
 
 export const getCurrentLiveChatHost = () =>
-  queryAllProbes<HTMLElement>(document, nativeChatHostProbe).elements.find(host => isChatHostForCurrentVideo(host)) ?? null
+  findChatHostForVideo(queryAllProbes<HTMLElement>(document, nativeChatHostProbe).elements, getCurrentYouTubeVideoId())

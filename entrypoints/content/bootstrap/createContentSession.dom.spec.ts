@@ -176,6 +176,29 @@ describe('content session UI invalidation ownership', () => {
 
   afterEach(() => vi.mocked(createShadowRootUi).mockReset())
 
+  const styleRequests = () =>
+    vi
+      .mocked(browser.runtime.sendMessage)
+      .mock.calls.filter(([request]) => isExtensionAssetRequest(request) && request.asset === 'content-style')
+
+  it('retries a failed stylesheet request and never passes cached styles between contexts', async () => {
+    const ctx = new ContentScriptContext('content', { cssInjectionMode: 'manual' })
+    const next = new ContentScriptContext('content', { cssInjectionMode: 'manual' })
+    try {
+      vi.mocked(browser.runtime.sendMessage).mockImplementationOnce(async () => ({ ok: true, value: '' }))
+      await expect(createContentSession(ctx)).rejects.toThrow('Invalid content stylesheet')
+      for (const context of [ctx, ctx, next]) {
+        vi.mocked(createRoot).mockReturnValueOnce({ render: vi.fn(), unmount: vi.fn() })
+        const session = await createContentSession(context)
+        session.dispose()
+      }
+      expect(styleRequests()).toHaveLength(3)
+    } finally {
+      ctx.abort('test complete')
+      next.abort('test complete')
+    }
+  })
+
   it('unregisters each removed UI from the still-active content context', async () => {
     const ctx = new ContentScriptContext('content', { cssInjectionMode: 'manual' })
     const added = vi.spyOn(ctx.signal, 'addEventListener')
@@ -198,6 +221,7 @@ describe('content session UI invalidation ownership', () => {
         expect(ctx.signal.aborted).toBe(false)
         for (const [, callback] of callbacks) expect(removed).toHaveBeenCalledWith('abort', callback)
       }
+      expect(styleRequests()).toHaveLength(1)
       ctx.abort('extension invalidated after all sessions were removed')
       for (const removeHost of hostRemovals) expect(removeHost).toHaveBeenCalledOnce()
     } finally {

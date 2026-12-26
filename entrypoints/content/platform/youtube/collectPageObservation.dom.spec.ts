@@ -1,10 +1,58 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { YLC_OWNED_ATTR, YLC_SOURCE_ATTR, YLC_SOURCE_LIVE } from '@/entrypoints/content/chat/shared/iframeDom'
 import { collectPageObservation } from './collectPageObservation'
+import { archivePlayerChatToggleProbe, archiveSidebarOpenControlProbe, nativeChatHostProbe, nativeChatIframeProbe } from './selectorCatalog'
 
 describe('collectPageObservation', () => {
   afterEach(() => {
+    vi.restoreAllMocks()
     document.body.replaceChildren()
+  })
+
+  it('shares channel-live identity and native probes within a pass, then reads them again after replacement', () => {
+    window.history.replaceState({}, '', '/@channel/live')
+    document.body.innerHTML = `
+      <ytd-watch-flexy video-id="first">
+        <div id="movie_player"></div>
+        <ytd-live-chat-frame video-id="first">
+          <iframe id="chatframe" src="/live_chat?v=first"></iframe>
+          <div id="show-hide-button"><button>Chat</button></div>
+        </ytd-live-chat-frame>
+      </ytd-watch-flexy>`
+    const player = document.getElementById('movie_player')
+    const watch = document.querySelector('ytd-watch-flexy')
+    if (!player || !watch) throw new Error('Missing player')
+    const getVideoData = vi.fn(() => ({ video_id: watch.getAttribute('video-id'), isLive: true }))
+    Object.assign(player, { getVideoData })
+    const query = vi.spyOn(document, 'querySelectorAll')
+    const first = collectPageObservation()
+    expect(first.evidence).toMatchObject({ videoId: 'first', sourceKind: 'native-live' })
+    expect(first.targets.archiveOpenControl).toBe(document.querySelector('button'))
+    expect(getVideoData).toHaveBeenCalledOnce()
+    for (const selector of [...nativeChatHostProbe.selectors, ...nativeChatIframeProbe.selectors]) {
+      expect(query.mock.calls.filter(([value]) => value === selector)).toHaveLength(1)
+    }
+
+    watch.setAttribute('video-id', 'next')
+    expect(collectPageObservation().evidence.videoId).toBeNull()
+    watch.querySelector('ytd-live-chat-frame')?.remove()
+    const next = collectPageObservation()
+    expect(next.evidence).toMatchObject({ videoId: 'next', sourceKind: null })
+    expect(next.targets.archiveOpenControl).toBeNull()
+    expect(getVideoData).toHaveBeenCalledTimes(3)
+  })
+
+  it('skips archive button searches without a matching chat host, even with a stale replay button', () => {
+    window.history.replaceState({}, '', '/watch?v=current')
+    document.body.innerHTML = `
+      <ytd-live-chat-frame video-id="previous">
+        <div id="show-hide-button"><button aria-label="Show chat replay"></button></div>
+      </ytd-live-chat-frame>`
+    const query = vi.spyOn(document, 'querySelectorAll')
+    expect(collectPageObservation().targets.archiveOpenControl).toBeNull()
+    for (const selector of [...archiveSidebarOpenControlProbe.selectors, ...archivePlayerChatToggleProbe.selectors]) {
+      expect(query).not.toHaveBeenCalledWith(selector)
+    }
   })
 
   it('does not reuse a managed iframe from the previous video after SPA navigation', () => {

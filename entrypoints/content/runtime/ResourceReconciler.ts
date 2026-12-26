@@ -203,7 +203,8 @@ export class ResourceReconciler {
     }
     if (lease.ownership === 'borrowed') lease.captureDocumentStyle()
     ensureStyleInjected(doc, iframeStyles)
-    doc.body.classList.add(IFRAME_CHAT_BODY_CLASS)
+    // add() writes the class attribute even when present, waking both chat observers.
+    doc.body.classList.toggle(IFRAME_CHAT_BODY_CLASS, true)
     const applied = this.applyProfile(lease)
     this.syncChatChrome()
     return applied

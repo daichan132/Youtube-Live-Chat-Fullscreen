@@ -1,4 +1,6 @@
 @import "../../shared/styles/extension-base.css";
+@import "../../shared/styles/forms.css" layer(components);
+@import "./panel.css" layer(components);
 @import "../../shared/styles/react-colorful.css";
 
 @source "../content/features/YTDLiveChatSetting/**/*.{ts,tsx}";

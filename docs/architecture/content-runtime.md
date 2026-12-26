@@ -50,6 +50,8 @@ Session creation tracks the React root before rendering because WXT inserts the 
 
 The content-script context lives for the page, while content sessions can be destroyed and recreated when navigating away from and back to video surfaces. Session creation passes WXT a context view that tracks the UI's invalidation subscriptions. Session cleanup unregisters those callbacks, including after a failed mount, so the page's abort signal cannot retain removed shadow trees. Invalidating the parent context still removes an active UI and disposes its runtime through the same cleanup path.
 
+[`createContentSession`](../../entrypoints/content/bootstrap/createContentSession.tsx) shares one request for the packaged stylesheet per content-script context. A failed or invalid response clears the entry so the next activation can retry. Each activation creates its own UI, runtime, and subscriptions.
+
 ## One reconcile pass
 
 ```text
@@ -77,6 +79,8 @@ Chat availability uses structural error renderers first. When both the normal ch
 ## Selectors and page observation
 
 YouTube selectors used for runtime compatibility live in `platform/youtube/selectorCatalog.ts` as named probes. A probe has a stable diagnostic ID and an ordered fallback list. `queryFirstProbe` reports the first matched fallback; `queryAllProbes` deduplicates nodes found by multiple candidates.
+
+[`collectPageObservation`](../../entrypoints/content/platform/youtube/collectPageObservation.ts) shares the route, player data, native hosts, and iframe candidates within one pass. Archive controls need a host for the current video. The next observation and any action after a page event read fresh evidence. For each iframe, the document, its URL and referrer, and the frame source must still match before the adapter can reuse parsed URL data. The host and declared video attributes remain live.
 
 Compatibility fingerprints identify each probe using its catalog ID followed by the candidate suffix. A live-time or live-badge probe is separate evidence and cannot stand in for a missing player probe. Fingerprint code derives these IDs from the catalog rather than maintaining broader prefix strings.
 
@@ -158,6 +162,8 @@ Firefox can revoke DOM wrappers when an iframe document is destroyed during navi
 Resource reconciliation uses a fixed order. An incompatible iframe is released before another is acquired. If a ready live or replay source uses the same borrowed iframe for the same video, its lease and original restoration snapshot remain in place while its diagnostic kind follows the source. On teardown, the chat iframe is restored before layout and presentation are removed.
 
 Profile and chat-chrome updates wait until the lease is attached; selecting a native iframe does not authorize changing it before borrowing. Before applying a profile to a borrowed document, the reconciler captures that document's original styles even if its load event has not arrived. Capture remains once per document, so later profile changes and load notifications cannot replace the native snapshot with extension styles.
+
+Revisiting a settled iframe leaves its attributes and presentation classes untouched. A changed inline style triggers a fresh application of the owned frame properties. The purchase check groups native controls in one query and includes loading indicators only while a purchase is already open. This keeps the extension's own mutations from triggering repeated scans of the message history.
 
 The shared `chatPurchaseActivity.ts` observes native purchase visibility at the catalogued picker/offer/loading boundaries. The chat-chrome lease and the overlay independently bind this observer to their current document; neither owns the other's lifecycle. The lease keeps a requested collapse pending while a purchase is open, then resumes the requested intent when the native UI closes. Its purchase-active body class is extension-owned and cleared on document replacement or release. The overlay separately observes the current carrier document to keep presentation visible and temporarily fit purchase content without committing geometry. If the same frame becomes inaccessible or returns a revoked document after an open offer, its previous document observer is released while the presentation remains held until an accessible document returns or the frame is removed/replaced. This does not inspect or style a cross-origin payment destination. Neither observer activates a paid action or modifies native event routing.
 

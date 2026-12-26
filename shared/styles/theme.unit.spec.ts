@@ -2,7 +2,14 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const themeStyles = readFileSync(resolve(process.cwd(), 'shared/styles/controls.css'), 'utf8')
+const themeStyles = [
+  'shared/styles/controls.css',
+  'shared/styles/forms.css',
+  'entrypoints/content/overlay/controls.css',
+  'entrypoints/settings/panel.css',
+]
+  .map(path => readFileSync(resolve(process.cwd(), path), 'utf8'))
+  .join('\n')
 
 describe('theme layer scale', () => {
   it('defines ordered local surface layers', () => {

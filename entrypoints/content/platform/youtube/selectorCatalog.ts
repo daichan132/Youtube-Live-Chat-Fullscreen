@@ -64,6 +64,21 @@ export const chatPurchaseLoadingProbe = {
   probeId: 'chat.purchase-loading.v1',
   selectors: ['#panel-pages > #loading.yt-live-chat-renderer'],
 } as const
+
+// Detection requires an open picker. Observation also covers closed inputs
+// and panels which just lost an attribute such as live-chat.
+export const chatPurchasePickerOpenAttribute = 'product-picker-open'
+export const chatPurchaseControlSelector = [
+  ...chatPurchaseInputProbe.selectors.map(selector => `${selector}[${chatPurchasePickerOpenAttribute}]`),
+  ...chatPurchasePanelProbe.selectors,
+].join(', ')
+export const chatPurchaseOrLoadingSelector = [chatPurchaseControlSelector, ...chatPurchaseLoadingProbe.selectors].join(', ')
+const chatPurchaseBoundaries = [...chatPurchaseInputProbe.selectors, ...chatPurchasePanelProbe.selectors]
+export const chatPurchaseBoundarySelector = [...chatPurchaseBoundaries, ...chatPurchaseLoadingProbe.selectors].join(', ')
+const chatPurchaseBoundaryTags = new Set<string>(chatPurchaseBoundaries.flatMap(selector => selector.match(/^[a-z][a-z0-9-]*/)?.[0] ?? []))
+export const isChatPurchaseBoundary = (element: Element) =>
+  chatPurchaseBoundaryTags.has(element.localName) || (element.id === 'loading' && element.matches(chatPurchaseLoadingProbe.selectors[0]))
+
 export const nativeChatIframeProbe = {
   probeId: 'chat.iframe.v2',
   selectors: ['#chatframe', 'ytd-live-chat-frame iframe.ytd-live-chat-frame'],
@@ -130,6 +145,35 @@ export const playerObstacleSources = [
   { kind: 'end-screen', probe: endScreenObstacleProbe, boundary: endScreenObstacleProbe },
 ] as const
 export const playerObstacleBoundarySelector = playerObstacleSources.flatMap(({ boundary }) => boundary.selectors).join(', ')
+
+const fullBleedPanels = '#panels-full-bleed-container'
+const playerContainers = `#player-container-outer, #player-container-inner, ${playerProbe.selectors[0]}`
+// Keep the fullscreen variants for their specificity even when YouTube
+// toggles the marker later than the player. Group only equally specific IDs.
+const watchVariants = watchSurfaceProbe.selectors.flatMap(tag => [
+  tag,
+  `${tag}[fullscreen]`,
+  `${tag}.fullscreen`,
+  `${tag}[is-fullscreen]`,
+  `${tag}.is-fullscreen`,
+])
+export const fullscreenLayoutSelectors = {
+  player: '.html5-video-player.ytp-fullscreen',
+  watch: `:is(${watchVariants.join(', ')})`,
+  parkedAreas: `:is(${secondaryPanelProbe.selectors[0]}, ${fullBleedPanels}, #panels)`,
+  secondary: secondaryPanelProbe.selectors[0],
+  panels: '#panels',
+  chatContainers: `:is(#secondary-inner, ${chatContainerProbe.selectors[0]})`,
+  chatHost: nativeChatHostProbe.selectors[0],
+  fullBleedChatContainer: `${fullBleedPanels} ${chatContainerProbe.selectors[0]}`,
+  fullBleedChatHost: `${fullBleedPanels} ${nativeChatHostProbe.selectors[0]}`,
+  primaryAreas: ':is(#columns, #primary, #primary-inner, #full-bleed-container)',
+  columns: '#columns',
+  fullWidth: `:is(#full-bleed-container, #player, ${playerContainers})`,
+  fullHeight: `:is(${playerContainers})`,
+  fullBleed: '#full-bleed-container',
+} as const
+
 export const runtimeBoundarySelector = [
   ...watchSurfaceProbe.selectors,
   ...playerProbe.selectors,
@@ -139,7 +183,7 @@ export const runtimeBoundarySelector = [
   ...chatContainerProbe.selectors,
   ...nativeChatOpenSlotProbe.selectors,
   ...secondaryPanelProbe.selectors,
-  '#panels-full-bleed-container',
+  fullBleedPanels,
   ...playerLiveUiBoundaryProbe.selectors,
 ].join(', ')
 export const archiveSidebarOpenControlProbe = {

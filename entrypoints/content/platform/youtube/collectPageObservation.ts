@@ -1,17 +1,14 @@
 import {
-  getChatIframeMode,
-  getIframeVideoId,
-  isLiveChatIframe,
+  findChatHostForVideo,
+  findChatIframeForVideo,
   isManagedLiveIframe,
-  isReplayChatIframe,
   markChatIframeObservedForCurrentVideo,
 } from '@/entrypoints/content/chat/shared/iframeDom'
-import { getCurrentYouTubeVideoId } from '@/entrypoints/content/utils/getYouTubeVideoId'
+import { resolveYouTubeVideoId } from '@/entrypoints/content/utils/getYouTubeVideoId'
 import { collectArchiveChatControls } from './chatControls'
 import { getLiveChatDocument, observeLiveChatDocument } from './chatDocument'
-import { getYouTubePlayerVideoId, readYouTubePlayerVideoData, type YouTubeMoviePlayer } from './playerVideoData'
+import { getYouTubePlayerVideoId, readYouTubePlayerVideoData, type YouTubeMoviePlayer, type YouTubeVideoData } from './playerVideoData'
 import {
-  closestProbe,
   liveHeadBadgeProbe,
   liveTimeDisplayProbe,
   nativeChatHostProbe,
@@ -27,16 +24,13 @@ import { getYouTubeContentSurface } from './youtubeSurface'
 
 type PlayerLiveState = 'live' | 'ended-live' | 'vod' | 'unknown'
 
-const getRoute = (): PageEvidence['route'] => getYouTubeContentSurface(window.location.href)?.route ?? 'other'
-
 const getPlayerLiveState = (
-  player: YouTubeMoviePlayer | null,
+  data: YouTubeVideoData | null,
+  playerVideoId: string | null,
   videoId: string | null,
   watch: HTMLElement | null,
   probeIds: Set<string>,
 ): PlayerLiveState => {
-  const data = readYouTubePlayerVideoData(player)
-  const playerVideoId = getYouTubePlayerVideoId(player, data)
   if (videoId && playerVideoId && playerVideoId !== videoId) return 'unknown'
   if (data?.isLive === true) return 'live'
   if (data?.isLive === false) return data.isLiveContent === true ? 'ended-live' : 'vod'
@@ -55,11 +49,6 @@ const getPlayerLiveState = (
   return 'unknown'
 }
 
-const iframeMatchesVideo = (iframe: HTMLIFrameElement, videoId: string | null) => {
-  if (!videoId) return false
-  return getIframeVideoId(iframe) === videoId
-}
-
 const getVideoMode = (sourceKind: PageEvidence['sourceKind'], playerLiveState: PlayerLiveState): PageEvidence['videoMode'] => {
   if (sourceKind === 'native-replay' || playerLiveState === 'ended-live') return 'archive'
   if (sourceKind === 'native-live' || sourceKind === 'managed-live' || playerLiveState === 'live') return 'live'
@@ -69,7 +58,7 @@ const getVideoMode = (sourceKind: PageEvidence['sourceKind'], playerLiveState: P
 
 export const collectPageObservation = (leasedIframe: HTMLIFrameElement | null = null, generation = 0): PageObservation => {
   const probeIds = new Set<string>()
-  const videoId = getCurrentYouTubeVideoId()
+  const surface = getYouTubeContentSurface(window.location.href)
   const watchProbe = queryFirstProbe<HTMLElement>(document, watchSurfaceProbe)
   if (watchProbe.probeId) probeIds.add(watchProbe.probeId)
   const playerResult = queryFirstProbe<YouTubeMoviePlayer>(document, playerProbe)
@@ -80,6 +69,9 @@ export const collectPageObservation = (leasedIframe: HTMLIFrameElement | null = 
 
   const chatHostProbes = queryAllProbes<HTMLElement>(document, nativeChatHostProbe)
   const iframeProbes = queryAllProbes<HTMLIFrameElement>(document, nativeChatIframeProbe)
+  const playerData = readYouTubePlayerVideoData(player)
+  const playerVideoId = getYouTubePlayerVideoId(player, playerData)
+  const videoId = resolveYouTubeVideoId(surface, { playerVideoId, iframes: iframeProbes.elements })
   for (const probeId of chatHostProbes.probeIds) probeIds.add(probeId)
   for (const probeId of iframeProbes.probeIds) probeIds.add(probeId)
 
@@ -87,29 +79,19 @@ export const collectPageObservation = (leasedIframe: HTMLIFrameElement | null = 
     markChatIframeObservedForCurrentVideo(iframe, videoId)
   }
 
-  const nativeChatIframe =
-    iframeProbes.elements.find(iframe => getChatIframeMode(iframe) !== null && iframeMatchesVideo(iframe, videoId)) ?? null
-  const currentLeaseMatches =
-    leasedIframe !== null &&
-    getChatIframeMode(leasedIframe) !== null &&
-    iframeMatchesVideo(leasedIframe, videoId) &&
-    leasedIframe.isConnected
-  const candidateChatIframe = nativeChatIframe ?? (currentLeaseMatches ? leasedIframe : null)
-  const nativeChatHost =
-    (nativeChatIframe ? closestProbe<HTMLElement>(nativeChatIframe, nativeChatHostProbe) : null) ??
-    chatHostProbes.elements.find(host => host.getAttribute('video-id') === videoId) ??
-    null
-  const candidateSourceKind: PageEvidence['sourceKind'] = candidateChatIframe
-    ? isReplayChatIframe(candidateChatIframe)
+  const nativeChat = findChatIframeForVideo(iframeProbes.elements, videoId)
+  const nativeChatIframe = nativeChat?.iframe ?? null
+  const candidate = nativeChat ?? (leasedIframe?.isConnected ? findChatIframeForVideo([leasedIframe], videoId) : null)
+  const nativeChatHost = nativeChat?.host ?? chatHostProbes.elements.find(host => host.getAttribute('video-id') === videoId) ?? null
+  const candidateSourceKind: PageEvidence['sourceKind'] = candidate
+    ? candidate.mode === 'archive'
       ? 'native-replay'
-      : isManagedLiveIframe(candidateChatIframe)
+      : isManagedLiveIframe(candidate.iframe)
         ? 'managed-live'
-        : isLiveChatIframe(candidateChatIframe)
-          ? 'native-live'
-          : null
+        : 'native-live'
     : null
-  const playerLiveState = getPlayerLiveState(player, videoId, watchProbe.element, probeIds)
-  const archiveControls = collectArchiveChatControls()
+  const playerLiveState = getPlayerLiveState(playerData, playerVideoId, videoId, watchProbe.element, probeIds)
+  const archiveControls = collectArchiveChatControls(findChatHostForVideo(chatHostProbes.elements, videoId))
   const selectedArchiveControl = archiveControls.replay ?? archiveControls.native
   const archiveOpenControl = selectedArchiveControl?.element ?? null
   if (selectedArchiveControl) probeIds.add(selectedArchiveControl.probeId)
@@ -123,7 +105,7 @@ export const collectPageObservation = (leasedIframe: HTMLIFrameElement | null = 
   const liveSourceSupersededByArchive =
     (candidateSourceKind === 'managed-live' || candidateSourceKind === 'native-live') &&
     (playerLiveState === 'ended-live' || playerLiveState === 'vod' || archiveControls.replay !== null)
-  const chatIframe = liveSourceSupersededByArchive ? null : candidateChatIframe
+  const chatIframe = liveSourceSupersededByArchive ? null : (candidate?.iframe ?? null)
   const sourceKind = liveSourceSupersededByArchive ? null : candidateSourceKind
   const chatDocument = chatIframe ? getLiveChatDocument(chatIframe) : null
   const chatDocumentState = chatDocument ? observeLiveChatDocument(chatDocument) : null
@@ -147,7 +129,7 @@ export const collectPageObservation = (leasedIframe: HTMLIFrameElement | null = 
     evidence: {
       generation,
       videoId,
-      route: getRoute(),
+      route: surface?.route ?? 'other',
       fullscreen: fullscreenRoot !== null,
       videoMode,
       chatAvailability,

@@ -34,8 +34,11 @@ const metadataElements = (element: HTMLElement) => {
   return elements
 }
 
-const getButtonLabelText = (element: HTMLElement) =>
-  metadataElements(element)
+const getControlMetadata = (element: HTMLElement) => {
+  const elements = metadataElements(element)
+  const owner = elements.find(target => target.getAttribute('aria-controls')?.trim())
+  const controlledIds = (owner?.getAttribute('aria-controls') ?? '').split(/\s+/).filter(Boolean)
+  const label = elements
     .map(target =>
       ['aria-label', 'title', 'data-title-no-tooltip', 'data-tooltip-text']
         .map(attribute => target.getAttribute(attribute) ?? '')
@@ -43,16 +46,21 @@ const getButtonLabelText = (element: HTMLElement) =>
     )
     .join(' ')
     .toLowerCase()
+  return { controlledIds, label }
+}
 
 const isChatLabel = (label: string) => label.includes('chat') || label.includes('チャット')
 const isReplayLabel = (label: string) => label.includes('replay') || label.includes('リプレイ')
 
 // An explicit relationship is authoritative. A familiar label must not turn
 // a stale or unrelated aria-controls target into the current video's chat.
-export const isChatControl = (element: HTMLElement, host = getCurrentLiveChatHost()) => {
-  const owner = metadataElements(element).find(target => target.getAttribute('aria-controls')?.trim())
-  const controlledIds = (owner?.getAttribute('aria-controls') ?? '').split(/\s+/).filter(Boolean)
-  if (controlledIds.length === 0) return isChatLabel(getButtonLabelText(element))
+const matchesControl = (
+  element: HTMLElement,
+  host: HTMLElement | null,
+  { controlledIds, label }: ReturnType<typeof getControlMetadata>,
+  requireChatLabel: boolean,
+) => {
+  if (controlledIds.length === 0) return !requireChatLabel || isChatLabel(label)
   if (!host) return false
   return controlledIds.some(id => {
     const controlled = element.ownerDocument.getElementById(id)
@@ -60,13 +68,16 @@ export const isChatControl = (element: HTMLElement, host = getCurrentLiveChatHos
   })
 }
 
+export const isChatControl = (element: HTMLElement, host = getCurrentLiveChatHost()) =>
+  matchesControl(element, host, getControlMetadata(element), true)
+
 const isControlVisible = (element: HTMLElement) => {
   if (element.hasAttribute('hidden') || element.getAttribute('aria-hidden') === 'true') return false
   const style = window.getComputedStyle(element)
   return style.display !== 'none' && style.visibility !== 'hidden' && element.getClientRects().length > 0
 }
 
-const collectControls = (probe: SelectorProbe, host: HTMLElement | null, requireChatLabel: boolean) => {
+const collectControls = (probe: SelectorProbe, host: HTMLElement, requireChatLabel: boolean) => {
   const seen = new Set<HTMLElement>()
   const controls: ArchiveChatControl[] = []
   let hasDisabledControl = false
@@ -80,9 +91,9 @@ const collectControls = (probe: SelectorProbe, host: HTMLElement | null, require
       if (!element || seen.has(element)) continue
       seen.add(element)
       const parentHost = closestProbe<HTMLElement>(element, nativeChatHostProbe)
-      if (parentHost ? !isChatHostForCurrentVideo(parentHost) : !host) continue
-      const hasExplicitTarget = metadataElements(element).some(owner => owner.getAttribute('aria-controls')?.trim())
-      if ((requireChatLabel || hasExplicitTarget) && !isChatControl(element, host)) continue
+      if (parentHost && parentHost !== host && !isChatHostForCurrentVideo(parentHost)) continue
+      const metadata = getControlMetadata(element)
+      if (!matchesControl(element, host, metadata, requireChatLabel)) continue
       if (element.matches(':disabled') || element.closest('[disabled], [aria-disabled="true"], [inert]')) {
         hasDisabledControl = true
         continue
@@ -91,7 +102,7 @@ const collectControls = (probe: SelectorProbe, host: HTMLElement | null, require
         element,
         probeId: `${probe.probeId}.${index + 1}`,
         visible: isControlVisible(element),
-        replay: isReplayLabel(getButtonLabelText(element)),
+        replay: isReplayLabel(metadata.label),
       })
     }
   }
@@ -101,8 +112,9 @@ const collectControls = (probe: SelectorProbe, host: HTMLElement | null, require
 const preferVisible = (controls: readonly ArchiveChatControl[]) => controls.find(control => control.visible) ?? controls[0] ?? null
 
 /** One observation of controls, including selector provenance and replay evidence. Never cache across page signals. */
-export const collectArchiveChatControls = () => {
-  const host = getCurrentLiveChatHost() as YouTubeLiveChatFrameElement | null
+export const collectArchiveChatControls = (host: YouTubeLiveChatFrameElement | null = getCurrentLiveChatHost()) => {
+  // Neither sidebar nor player controls are actionable without a current native host.
+  if (!host) return { sidebar: null, player: null, native: null, replay: null, fallbackHost: null, canOpen: false }
   const sidebarResult = collectControls(archiveSidebarOpenControlProbe, host, false)
   const playerResult = collectControls(archivePlayerChatToggleProbe, host, true)
   const sidebar = preferVisible(sidebarResult.controls)
@@ -111,12 +123,11 @@ export const collectArchiveChatControls = () => {
   const replay =
     preferVisible(sidebarResult.controls.filter(control => control.replay)) ??
     preferVisible(playerResult.controls.filter(control => control.replay))
-  const slots = host ? queryAllProbes<HTMLElement>(host, nativeChatOpenSlotProbe).elements : []
+  const slots = queryAllProbes<HTMLElement>(host, nativeChatOpenSlotProbe).elements
   const hasSlotControl = slots.some(slot => slot.matches(clickableSelector) || slot.querySelector(clickableSelector) !== null)
   // A host method supports text-only/unfinished YouTube UI. It is not a way
   // to bypass a known disabled control that the adapter deliberately rejected.
   const fallbackHost =
-    host &&
     typeof host.onShowHideChat === 'function' &&
     !hasSlotControl &&
     !sidebarResult.hasDisabledControl &&

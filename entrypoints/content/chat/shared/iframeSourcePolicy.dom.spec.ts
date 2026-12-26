@@ -65,6 +65,26 @@ describe('chat iframe source policy', () => {
     expect(isReplayChatIframe(iframe)).toBe(false)
   })
 
+  it('rechecks conflicting URL identities when src or a loaded continuation changes', () => {
+    const host = document.createElement('ytd-live-chat-frame')
+    host.setAttribute('video-id', 'current-video')
+    document.body.append(host)
+    const iframe = mountIframe('/watch?v=previous', 'https://www.youtube.com/live_chat?continuation=native')
+    host.append(iframe)
+    expect(getCurrentLiveChatIframe()).toBeNull()
+
+    iframe.removeAttribute('src')
+    expect(getCurrentLiveChatIframe()).toBe(iframe)
+
+    const doc = iframe.contentDocument
+    if (!doc) throw new Error('Missing chat document')
+    doc.location.href = 'https://www.youtube.com/live_chat?v=previous'
+    expect(getCurrentLiveChatIframe()).toBeNull()
+    doc.location.href = 'https://www.youtube.com/live_chat_replay?v=current-video'
+    expect(getCurrentLiveChatIframe()).toBe(iframe)
+    expect(isReplayChatIframe(iframe)).toBe(true)
+  })
+
   it.each(['null', 'inaccessible', 'inaccessible URL'] as const)('rejects a %s document even when src still points at chat', state => {
     const iframe = mountIframe('/live_chat?v=current-video')
     Object.defineProperty(iframe, 'contentDocument', {

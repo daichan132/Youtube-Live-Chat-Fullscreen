@@ -109,7 +109,6 @@ const applyChatIframeStyle = (iframe: HTMLIFrameElement) => {
   iframe.style.position = 'relative'
   iframe.style.zIndex = String(CHAT_PANEL_LAYER.iframe)
   iframe.style.backgroundColor = 'transparent'
-  iframe.setAttribute('allowtransparency', 'true')
 }
 
 const syncBorrowedIframeSrcWithDocumentHref = (iframe: HTMLIFrameElement) => {
@@ -180,6 +179,7 @@ const ensureNativeChatVisible = () => {
 export const createIframeAttachment = (iframe: HTMLIFrameElement, videoId: string): IframeAttachment => {
   const managed = isManagedIframe(iframe)
   let state: IframeAttachmentState = 'created'
+  let appliedStyle: string | null = null
   let restore: BorrowedRestoreState | null = null
   let parkingHost: HTMLElement | null = null
 
@@ -312,13 +312,19 @@ export const createIframeAttachment = (iframe: HTMLIFrameElement, videoId: strin
     },
     attach(nextContainer) {
       if (state === 'released' || state === 'restoring') return
-      iframe.setAttribute(YLC_CHAT_ATTR, 'true')
+      if (iframe.getAttribute(YLC_CHAT_ATTR) !== 'true') iframe.setAttribute(YLC_CHAT_ATTR, 'true')
       captureRestoreState(nextContainer)
       if (iframe.parentElement !== nextContainer) {
         if (managed) nextContainer.appendChild(iframe)
         else moveBorrowedIframe(iframe, nextContainer, null, true)
       }
-      applyChatIframeStyle(iframe)
+      // An ordinary page signal revisits the same frame. Still repair native
+      // edits, including changes to individual border longhands and priorities.
+      if (state !== 'attached' || iframe.getAttribute('style') !== appliedStyle) {
+        applyChatIframeStyle(iframe)
+        appliedStyle = iframe.getAttribute('style')
+      }
+      if (iframe.getAttribute('allowtransparency') !== 'true') iframe.setAttribute('allowtransparency', 'true')
       state = 'attached'
     },
     captureDocumentStyle() {

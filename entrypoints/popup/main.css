@@ -1,4 +1,5 @@
 @import "../../shared/styles/extension-base.css";
+@import "../../shared/styles/forms.css" layer(components);
 
 @source "./**/*.{ts,tsx}";
 @source "../../shared/**/*.{ts,tsx}";

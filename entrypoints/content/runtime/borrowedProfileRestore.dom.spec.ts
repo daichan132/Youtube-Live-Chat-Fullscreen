@@ -1,6 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   CUSTOM_FONT_STYLE_ID,
+  IFRAME_CHAT_BODY_CLASS,
   IFRAME_CHAT_ONLY_CLASS,
   IFRAME_CHAT_ONLY_TARGET_HEIGHT_VAR,
 } from '@/entrypoints/content/features/YTDLiveChatIframe/constants/styleContract'
@@ -89,6 +90,45 @@ afterEach(() => {
 })
 
 describe('borrowed document restoration after profile updates', () => {
+  it.each(['full-chat', 'messages-only'] as const)('keeps a settled %s attachment free of redundant DOM mutations', async contentMode => {
+    const { reconciler, iframe, native, attach } = borrow()
+    const { doc } = native
+    reconciler.setProfile({ ...DEFAULT_CHAT_PROFILE, display: { ...DEFAULT_CHAT_PROFILE.display, contentMode } })
+    await Promise.resolve()
+    const mutations = new MutationObserver(() => {})
+    mutations.observe(iframe, { attributes: true })
+    mutations.observe(doc.documentElement, { attributes: true, childList: true, subtree: true })
+    const scans = vi.spyOn(doc.body, 'querySelectorAll')
+    try {
+      for (let i = 0; i < 5; i++) {
+        expect(attach()).toBe(true)
+        expect(mutations.takeRecords().map(record => record.attributeName)).toEqual([])
+        await Promise.resolve()
+      }
+      // Check purchases once per pass. Messages-only also checks the message list and the chrome.
+      expect(scans.mock.calls.length).toBeLessThanOrEqual(contentMode === 'full-chat' ? 5 : 15)
+    } finally {
+      mutations.disconnect()
+      scans.mockRestore()
+    }
+
+    iframe.removeAttribute('data-ylc-chat')
+    iframe.setAttribute('allowtransparency', 'false')
+    iframe.style.setProperty('width', '50%', 'important')
+    iframe.style.setProperty('--native', 'untouched')
+    doc.body.classList.remove(IFRAME_CHAT_BODY_CLASS)
+    expect(attach()).toBe(true)
+    expect(iframe.getAttribute('data-ylc-chat')).toBe('true')
+    expect(iframe.getAttribute('allowtransparency')).toBe('true')
+    expect(iframe.style.width).toBe('100%')
+    expect(iframe.style.getPropertyPriority('width')).toBe('')
+    expect(doc.body.classList.contains(IFRAME_CHAT_BODY_CLASS)).toBe(true)
+    reconciler.releaseIframe(null)
+    expect(iframe.style.width).toBe('')
+    expect(iframe.style.getPropertyValue('--native')).toBe('untouched')
+    expectNativeStyles(native)
+  })
+
   it('keeps messages-only chrome expanded for native input focus independently of pointer hover', () => {
     const { reconciler, native } = borrow()
     expect(native.doc.body.classList.contains(IFRAME_CHAT_ONLY_CLASS)).toBe(false)

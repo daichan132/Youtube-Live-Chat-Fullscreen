@@ -1,6 +1,5 @@
-import { getCurrentLiveChatHost, getCurrentLiveChatIframe, getNonBlankIframeHref, isIframeForCurrentVideo } from '../chat/shared/iframeDom'
+import { getCurrentLiveChatHost, getCurrentLiveChatIframe, getNonBlankIframeHref } from '../chat/shared/iframeDom'
 import { chatContainerProbe, nativeChatHostProbe, queryFirstProbe } from '../platform/youtube/selectorCatalog'
-import { getCurrentYouTubeVideoId } from './getYouTubeVideoId'
 
 const isChatHiddenByAttribute = (chatContainer: HTMLElement | null, chatFrameHost: HTMLElement | null) =>
   chatContainer?.hasAttribute('hidden') ||
@@ -16,14 +15,11 @@ const isChatHiddenByStyle = (containerStyle: CSSStyleDeclaration, hostStyle: CSS
 
 /** Checks whether the current video's loaded native chat is visible, regardless of its interactive size. */
 export const isNativeChatOpen = () => {
+  const chatFrame = getCurrentLiveChatIframe()
+  if (!chatFrame || !getNonBlankIframeHref(chatFrame)) return false
+
   const chatContainer = queryFirstProbe<HTMLElement>(document, chatContainerProbe).element
   const chatFrameHost = getCurrentLiveChatHost() ?? queryFirstProbe<HTMLElement>(document, nativeChatHostProbe).element
-  const chatFrame = getCurrentLiveChatIframe(getCurrentYouTubeVideoId())
-
-  if (!chatFrame) return false
-
-  if (!isIframeForCurrentVideo(chatFrame, getCurrentYouTubeVideoId())) return false
-  if (!getNonBlankIframeHref(chatFrame)) return false
 
   if (chatContainer && chatFrameHost) {
     const isHiddenAttr = isChatHiddenByAttribute(chatContainer, chatFrameHost)

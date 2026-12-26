@@ -1,0 +1,439 @@
+.ylc-action-fill {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.ylc-theme-select-wrap.ylc-action-fill {
+  width: 100%;
+}
+
+.ylc-theme-select.ylc-action-fill {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Labeled button (icon + text) — backup export/import, support, etc. */
+.ylc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: var(--ylc-radius-lg);
+  background: var(--ylc-control-surface);
+  color: var(--ylc-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.ylc-btn > svg {
+  flex-shrink: 0;
+}
+
+.ylc-btn:hover {
+  background: var(--ylc-control-surface-hover);
+}
+
+.ylc-btn:focus-visible {
+  outline: 2px solid var(--ylc-focus-ring);
+  outline-offset: 2px;
+}
+
+.ylc-btn-primary {
+  background: var(--ylc-accent);
+  color: var(--ylc-accent-contrast);
+}
+
+.ylc-btn-primary:hover {
+  background: var(--ylc-accent-hover);
+}
+
+.ylc-btn-danger {
+  background: var(--ylc-danger-fill);
+  color: var(--ylc-danger-contrast);
+}
+
+.ylc-btn-danger:hover {
+  background: var(--ylc-danger-fill-hover);
+}
+
+/* Native <input type="checkbox" role="switch"> */
+.ylc-theme-toggle {
+  --ylc-switch-width: 40px;
+  --ylc-switch-height: 24px;
+  --ylc-switch-inset: 3px;
+  --ylc-switch-thumb: calc(var(--ylc-switch-height) - 6px);
+  --ylc-switch-travel: calc(var(--ylc-switch-width) - var(--ylc-switch-height));
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  position: relative;
+  width: var(--ylc-switch-width);
+  height: var(--ylc-switch-height);
+  margin: 0;
+  padding: 0;
+  border-radius: 9999px;
+  box-sizing: border-box;
+  background: var(--ylc-switch-track-off-bg);
+  border: 0;
+  cursor: pointer;
+  vertical-align: middle;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.ylc-theme-toggle::before {
+  content: "";
+  position: absolute;
+  top: var(--ylc-switch-inset);
+  inset-inline-start: var(--ylc-switch-inset);
+  width: var(--ylc-switch-thumb);
+  height: var(--ylc-switch-thumb);
+  border-radius: 50%;
+  background: var(--ylc-switch-thumb-off-bg);
+  border: 0;
+  box-sizing: border-box;
+  box-shadow: none;
+  transition: transform 200ms cubic-bezier(0.2, 0.9, 0.28, 1);
+}
+
+.ylc-theme-toggle:checked {
+  background: var(--ylc-switch-track-on-bg);
+}
+
+.ylc-theme-toggle:checked::before {
+  background: var(--ylc-switch-thumb-bg);
+  transform: translateX(var(--ylc-switch-travel));
+}
+
+[dir="rtl"] .ylc-theme-toggle:checked::before {
+  transform: translateX(calc(-1 * var(--ylc-switch-travel)));
+}
+
+.ylc-theme-toggle:focus-visible {
+  outline: 2px solid var(--ylc-focus-ring);
+  outline-offset: 2px;
+}
+
+.ylc-theme-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  border-style: dashed;
+}
+
+.ylc-theme-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.ylc-theme-select-wrap::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--ylc-text-secondary);
+  border-bottom: 1.5px solid var(--ylc-text-secondary);
+  transform: translateY(-60%) rotate(45deg);
+  pointer-events: none;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.ylc-theme-select-wrap:hover::after {
+  border-color: var(--ylc-text-primary);
+}
+
+.ylc-theme-select {
+  appearance: none;
+  width: 148px;
+  max-width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding-inline-start: 12px;
+  padding-inline-end: 34px;
+  border: var(--ylc-border-width) solid transparent;
+  border-radius: var(--ylc-radius-lg);
+  background: var(--ylc-control-surface);
+  color: var(--ylc-text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.ylc-theme-select:hover {
+  background: var(--ylc-control-surface-hover);
+}
+
+.ylc-theme-select:focus-visible {
+  outline: 2px solid var(--ylc-focus-ring);
+  outline-offset: 2px;
+}
+
+.ylc-theme-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* One look for every "pick one of these": a groove with the current choice raised out of it.
+   Theme choices are native radios wrapped in labels; the settings tabs are buttons. */
+.ylc-theme-segment,
+.ylc-theme-tablist {
+  display: inline-flex;
+  box-sizing: border-box;
+  gap: 2px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 3px;
+  border: var(--ylc-border-width) solid transparent;
+  border-radius: 12px;
+}
+
+.ylc-theme-segment {
+  width: 100%;
+  background: var(--ylc-control-surface);
+}
+
+.ylc-theme-tablist {
+  background: var(--ylc-bg-well);
+}
+
+.ylc-theme-segment-option,
+.ylc-theme-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-sizing: border-box;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: var(--ylc-radius-md);
+  background: transparent;
+  color: var(--ylc-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease;
+}
+
+/* Every choice gets the room its own word needs, and an equal share of what is left. */
+.ylc-theme-segment-option {
+  flex: 1 1 auto;
+  padding-inline: 7px;
+}
+
+.ylc-theme-segment-option:hover,
+.ylc-theme-tab:hover {
+  color: var(--ylc-text-primary);
+}
+
+.ylc-theme-segment-option:has(input:checked),
+.ylc-theme-tab-active {
+  background: var(--ylc-bg-raised);
+  box-shadow: var(--ylc-shadow-raised);
+  color: var(--ylc-accent-text);
+  cursor: default;
+}
+
+.ylc-theme-segment-option:has(input:focus-visible),
+.ylc-theme-tab:focus-visible {
+  outline: 2px solid var(--ylc-focus-ring);
+  outline-offset: 2px;
+}
+
+.ylc-theme-segment-option > input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+/* Row (shared by popup + settings) */
+.ylc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--ylc-radius-lg);
+  box-sizing: border-box;
+}
+
+/* Line a dependent setting's icon up with the title of the setting that reveals it. */
+.ylc-row--dependent {
+  margin-inline-start: 32px;
+}
+
+label.ylc-row {
+  cursor: pointer;
+}
+
+label.ylc-row:hover {
+  background: var(--ylc-hover-surface);
+}
+
+label.ylc-row:has(:focus-visible) {
+  background: var(--ylc-hover-surface);
+}
+
+.ylc-row-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ylc-row-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ylc-icon-quiet);
+}
+
+.ylc-row-title {
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ylc-text-primary);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.ylc-row-action {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: min(100%, var(--ylc-action-width-setting));
+  min-width: 0;
+}
+
+.ylc-row-action--auto {
+  width: auto;
+  max-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* スイッチのホバー変形を無効化 */
+  .ylc-theme-toggle:hover {
+    transform: none !important;
+  }
+
+  .ylc-theme-toggle:active {
+    transform: none !important;
+  }
+}
+
+/* Larger pointer targets when the primary input is touch. Keep the desktop
+   controls compact and expand labels as well as their visual controls. */
+@media (pointer: coarse) {
+  .ylc-btn,
+  .ylc-theme-select,
+  .ylc-theme-segment-option,
+  .ylc-theme-tab {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .ylc-theme-select,
+  .ylc-theme-segment,
+  .ylc-theme-tablist {
+    border-color: var(--ylc-border);
+  }
+
+  .ylc-btn {
+    outline: 1px solid var(--ylc-border);
+    outline-offset: -1px;
+  }
+}
+
+@media (forced-colors: active) {
+  /* System colors flatten every fill, so a button that is only a filled shape needs an edge. */
+  .ylc-btn {
+    border: 1px solid ButtonText;
+  }
+
+  .ylc-theme-select,
+  .ylc-theme-segment,
+  .ylc-theme-tablist {
+    border-color: ButtonText;
+    background: Canvas;
+  }
+
+  .ylc-theme-toggle {
+    background: Canvas;
+    border: 1px solid ButtonText;
+  }
+
+  .ylc-theme-toggle::before {
+    /* The border now takes one pixel of the inset. */
+    --ylc-switch-inset: 2px;
+    background: ButtonText;
+    border-color: ButtonText;
+  }
+
+  .ylc-theme-toggle:checked {
+    background: Highlight;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .ylc-theme-toggle:checked::before {
+    background: HighlightText;
+    border-color: HighlightText;
+  }
+
+  .ylc-theme-segment-option:has(input:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .ylc-theme-segment-option:has(input:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

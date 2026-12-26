@@ -1,10 +1,10 @@
 import { getYouTubeMoviePlayer, getYouTubePlayerVideoId, readYouTubePlayerVideoData } from '../platform/youtube/playerVideoData'
 import { nativeChatIframeProbe, queryAllProbes, watchSurfaceProbe } from '../platform/youtube/selectorCatalog'
-import { getYouTubeContentSurface } from '../platform/youtube/youtubeSurface'
+import { getYouTubeContentSurface, type YouTubeContentSurface } from '../platform/youtube/youtubeSurface'
 
 export const getVideoIdFromUrl = () => getYouTubeContentSurface(window.location.href)?.videoId ?? null
 
-const getVideoIdFromHref = (href: string | null | undefined) => {
+export const getVideoIdFromHref = (href: string | null | undefined) => {
   if (!href) return null
   try {
     return new URL(href, window.location.origin).searchParams.get('v')
@@ -17,20 +17,29 @@ const addCandidate = (candidates: Set<string>, videoId: string | null | undefine
   if (videoId) candidates.add(videoId)
 }
 
-const collectChannelLiveVideoIdCandidates = () => {
-  const candidates = new Set<string>()
+type VideoSources = { playerVideoId: string | null; iframes: readonly HTMLIFrameElement[] }
 
-  const moviePlayer = getYouTubeMoviePlayer()
-  addCandidate(candidates, getYouTubePlayerVideoId(moviePlayer, readYouTubePlayerVideoData(moviePlayer)))
+const readVideoSources = (): VideoSources => {
+  const player = getYouTubeMoviePlayer()
+  return {
+    playerVideoId: getYouTubePlayerVideoId(player, readYouTubePlayerVideoData(player)),
+    iframes: queryAllProbes<HTMLIFrameElement>(document, nativeChatIframeProbe).elements,
+  }
+}
+
+/** Reuse the current observation's candidates only while resolving that observation. */
+export const resolveYouTubeVideoId = (surface: YouTubeContentSurface | null, sources?: VideoSources) => {
+  if (surface?.route !== 'live' || surface.videoId !== null) return surface?.videoId ?? null
+  const { playerVideoId, iframes } = sources ?? readVideoSources()
+  const candidates = new Set<string>()
+  addCandidate(candidates, playerVideoId)
 
   for (const watchElement of queryAllProbes<HTMLElement>(document, watchSurfaceProbe).elements) {
     addCandidate(candidates, watchElement.getAttribute('video-id'))
   }
 
-  const nativeIframes = queryAllProbes<HTMLIFrameElement>(document, nativeChatIframeProbe).elements.filter(
-    iframe => iframe.dataset.ylcChat !== 'true',
-  )
-  for (const iframe of nativeIframes) {
+  for (const iframe of iframes) {
+    if (iframe.dataset.ylcChat === 'true') continue
     try {
       addCandidate(candidates, getVideoIdFromHref(iframe.contentDocument?.location?.href))
     } catch {
@@ -39,19 +48,7 @@ const collectChannelLiveVideoIdCandidates = () => {
     addCandidate(candidates, getVideoIdFromHref(iframe.getAttribute('src') ?? iframe.src))
   }
 
-  return candidates
-}
-
-const isChannelLiveEntryUrl = () => {
-  const surface = getYouTubeContentSurface(window.location.href)
-  return surface?.route === 'live' && surface.videoId === null
-}
-
-export const getCurrentYouTubeVideoId = () => {
-  const urlVideoId = getVideoIdFromUrl()
-  if (urlVideoId) return urlVideoId
-  if (!isChannelLiveEntryUrl()) return null
-
-  const candidates = collectChannelLiveVideoIdCandidates()
   return candidates.size === 1 ? (candidates.values().next().value ?? null) : null
 }
+
+export const getCurrentYouTubeVideoId = () => resolveYouTubeVideoId(getYouTubeContentSurface(window.location.href))
