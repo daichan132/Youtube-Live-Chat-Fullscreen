@@ -1,89 +1,106 @@
+<p align="center">
+  <a href="../../README.md">English</a> &nbsp;·&nbsp; <strong>日本語</strong> &nbsp;·&nbsp; <a href="README.zh-TW.md">繁體中文</a>
+</p>
+
 <h1 align="center">
-  <img src="../assets/readme/icon.png" alt="" width="72" /><br />
+  <img src="../assets/readme/icon.png" alt="" width="64" /><br />
   YouTube Live Chat Fullscreen
 </h1>
 
 <p align="center">
-  <strong>全画面のまま、YouTube のチャットに参加できます。</strong><br />
-  <a href="../../README.md">English</a> &nbsp;·&nbsp; <strong>日本語</strong> &nbsp;·&nbsp; <a href="README.zh-TW.md">繁體中文</a>
+  <strong>全画面でも、みんなの反応がすぐそばに。</strong><br />
+  チャットを映像に重ねて、好きな位置へ。
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd"><img src="https://img.shields.io/badge/Add_to_Chrome-4285F4?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="Chrome にインストール" /></a>
+  <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd"><img src="../assets/readme/chrome.svg" alt="Chrome に追加" /></a>
   &nbsp;
-  <a href="https://addons.mozilla.org/ja/firefox/addon/youtube-live-chat-fullscreen/"><img src="https://img.shields.io/badge/Get_for_Firefox-FF7139?style=for-the-badge&amp;logo=firefoxbrowser&amp;logoColor=white" alt="Firefox にインストール" /></a>
+  <a href="https://addons.mozilla.org/ja/firefox/addon/youtube-live-chat-fullscreen/"><img src="../assets/readme/firefox.svg" alt="Firefox に追加" /></a><br />
+  <sub>PC 向けの無料拡張機能 · オープンソース · 55 言語対応</sub>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="../assets/readme/demo-poster.jpg" />
     <source type="image/avif" srcset="../assets/readme/demo.avif" />
-    <img src="../assets/readme/demo-poster.jpg" alt="地球の上を飛ぶ赤いラインの入ったロケットに合わせて、チャットを左へ移動。下端を引いて表示するコメントを増やし、元のサイズに戻して右へ移動します。" width="960" />
+    <img src="../assets/readme/demo-poster.jpg" alt="地球の上を飛ぶロケットに重ならないよう、チャットを左へ移します。下端を引いて表示するコメントを増やし、元の位置と大きさに戻します。" width="960" />
   </picture><br />
-  <sub>実際の拡張機能を使ったデモです。映像と会話は架空のものです。 <a href="../assets/readme/README.md">デモの制作について（英語）</a></sub>
+  <sub>配信とコメントは架空のものです。<a href="../assets/readme/README.md">デモの制作過程（英語）</a></sub>
 </p>
 
-## 使い方
+<p align="center">
+  <a href="user-guide.ja.md">使い方</a> &nbsp;·&nbsp; <a href="troubleshooting.ja.md">困ったときは</a> &nbsp;·&nbsp; <a href="#チャットが移動する仕組み">開発者向け</a>
+</p>
 
-拡張機能を追加したら、配信を開いて YouTube プレイヤーの**全画面ボタン**を押します。チャットは自動で表示されます。映像だけを見たいときは、プレイヤーのチャットボタンで表示を切り替えられます。
+## いつもの配信で試す
 
-**ライブ配信**では、チャンネルの参加条件に応じて、いつもの YouTube アカウントで投稿できます。
+配信を開いて YouTube プレイヤーの**全画面ボタン**を押すと、チャットが表示されます。右下の**チャットボタン**でいつでも表示を切り替えられます。
 
-**アーカイブ**では、映像に合わせて当時のコメントが流れます。チャットを再生できない動画では、通常の全画面表示になります。
+- **ライブ配信**では、チャンネルの参加条件に応じて、いつもの YouTube アカウントで投稿できます。
+- **アーカイブ**では、好きな場面に飛ぶと、当時のコメントもそこから流れます。チャットを再生できない動画は通常どおり全画面で見られます。
 
-[詳しい使い方](user-guide.ja.md) · [チャットが出ないときは](troubleshooting.ja.md)
+## 入力欄は書くときだけ
 
-## チャットの見た目と配置
+チャットにポインターを重ね、スライダーのアイコンから設定を開きます。「操作していないときも表示」「チャットのみ表示」の順にオンにすると、入力欄が隠れます。ライブ中はポインターを戻すと、そのまま書き込めます。
 
-| ライブ | 背景透過 | カスタム |
-| :---: | :---: | :---: |
-| [![風真いろはの配信に、入力欄と未送信のメッセージを含むチャットを重ねた画面。視聴者名などはぼかし処理済み](../store-assets/chrome-web-store/source/captures/default-chat.png)](../store-assets/chrome-web-store/source/captures/default-chat.png) | [![背景を完全に透過し、視聴者の情報を保護したチャットのみを重ねた CohhCarnage のアーカイブ](../store-assets/chrome-web-store/source/captures/transparent-chat.png)](../store-assets/chrome-web-store/source/captures/transparent-chat.png) | [![紺色の背景、Inter フォント、背景のぼかしを設定し、視聴者の情報を保護した DrLupo のアーカイブ](../store-assets/chrome-web-store/source/captures/custom-style.png)](../store-assets/chrome-web-store/source/captures/custom-style.png) |
+<p align="center">
+  <img src="../assets/readme/reading.webp" width="49%" alt="見出しと入力欄が隠れ、6 件のコメントが見える状態。" />
+  <img src="../assets/readme/typing.webp" width="49%" alt="同じチャットにポインターを重ね、直近の 3 件の下に入力欄と操作ボタンが戻った状態。" />
+</p>
 
-<sub>左は入力欄付きのライブ、中央と右はアーカイブのリプレイです。画像を選ぶと拡大できます。風真いろは / hololive、CohhCarnage、DrLupo の配信から撮影しました。視聴者名などはぼかすか非表示にしています。入力途中のメッセージは送信していません。<a href="../store-assets/chrome-web-store/README.md#sources-and-privacy">出典とプライバシー処理（英語）</a>。</sub>
-
-- **字幕やスコアに重なるときは**、チャットにポインターを合わせ、点が並んだつまみをドラッグします。枠を引いてサイズを変えたり、ボタンで位置を微調整したりできます。
-- **コメントだけを読みたいときは**、「チャットのみ表示」をオンにします。チャットにポインターを合わせると、見出しと入力欄が戻ります。
-- **文字が読みにくいときは**、[7 種類のプリセット](user-guide.ja.md#プリセットを保存する)から選べます。映像を見ながらフォントや透明度、ぼかしを調整し、変更を元に戻したり、好みの設定を保存したりできます。
-
-**図で見る**　[表示の比較](../assets/illustrations/together.ja.webp) · [位置とサイズ](../assets/illustrations/move.ja.webp) · [プリセット](../assets/illustrations/style.ja.webp) · [絞り込み](../assets/illustrations/filter.ja.webp) · [始め方](../assets/illustrations/start.ja.webp)
-
-## 対応ブラウザとプライバシー
-
-**パソコン向けの拡張機能です。** 公開前に Chrome と Firefox で実際の YouTube を使って確認しています。Edge、Brave、Opera には Chrome 版、Zen、Waterfox には Firefox 版を使用できます。これらは公開前の確認対象外です。
-
-設定はお使いのブラウザ内に保存します。拡張機能用のアカウントは不要です。アクセス解析は行わず、閲覧履歴やチャット本文を開発者に送りません。チャットは YouTube と通信し、ログイン、投稿、バッジ、Super Chat には YouTube とチャンネルのルールが適用されます。選んだフォントによっては Google Fonts に接続します。
-
-配布版が要求する権限は `storage` のみです。ページ上で動くスクリプトや、ページから利用できる拡張機能のリソースは YouTube に限定しています。[権限とリソースの設定](../../config/packagePolicy.ts)と[パッケージの検証コード](../../scripts/verify/check-package-contracts.mjs)で確認できます。
-
-## ご意見・ご要望
-
-日本語で気軽にご相談ください。
-
-[機能を提案する](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=feature.yml) · [不具合を報告する](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=bug.yml) · [翻訳を直す](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=translation.yml) · [質問する](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/discussions/new?category=q-a) · [開発に参加する（英語）](../../CONTRIBUTING.md)
+- **スコアに重なったら**、点が並んだつまみをドラッグして移動します。枠を引いてサイズを変えたり、[矢印ボタンで位置を微調整](user-guide.ja.md#パネルの位置とサイズを変える)したりできます。
+- **明るい場面で読みにくければ**、[7 種類のプリセット](user-guide.ja.md#プリセットを保存する)から「ダーク」を試してみてください。文字の大きさや背景の透明度、ぼかしも調整して保存できます。
 
 <details>
-<summary>視聴者の声から生まれた機能</summary>
+<summary>実際の YouTube 配信で 3 つの表示例を見る</summary>
 
-- [チャットを右端まで動かしたい](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/345) → プレイヤーの端にぴったり寄せられるようになりました。
-- [アンケートと固定コメントを隠したい](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/332) → 「アンケートと固定コメントを表示」をオフにできます。
-- [メンバーのチャットだけを残したい](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/343) → 「メンバーのコメントのみ表示」をオンにできます。
+| ライブ | 背景透過 | ぼかし |
+| :---: | :---: | :---: |
+| [![風真いろはの配信に、入力途中のメッセージを含むチャットを表示](../store-assets/chrome-web-store/source/captures/default-chat.png)](../store-assets/chrome-web-store/source/captures/default-chat.png) | [![CohhCarnage のゲーム配信に背景を完全に透過してコメントを表示](../store-assets/chrome-web-store/source/captures/transparent-chat.png)](../store-assets/chrome-web-store/source/captures/transparent-chat.png) | [![DrLupo の配信に紺色の背景とぼかし、Inter フォントを使ったチャットを表示](../store-assets/chrome-web-store/source/captures/custom-style.png)](../store-assets/chrome-web-store/source/captures/custom-style.png) |
+
+<sub>左は風真いろは / hololive のライブ（入力内容は未送信）、中央と右は CohhCarnage と DrLupo のリプレイです。視聴者名などはぼかすか非表示にしています。<a href="../store-assets/chrome-web-store/README.md#sources-and-privacy">出典とプライバシー処理（英語）</a></sub>
+
+[背景を完全に透明にする](user-guide.ja.md#見た目を調整する)
+
+**図で見る**　[始め方](../assets/illustrations/start.ja.webp) · [表示の比較](../assets/illustrations/together.ja.webp) · [位置とサイズ](../assets/illustrations/move.ja.webp) · [プリセット](../assets/illustrations/style.ja.webp) · [絞り込み](../assets/illustrations/filter.ja.webp)
 
 </details>
 
-役に立ったら、このリポジトリへの Star や、[Chrome ウェブストア](https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd/reviews)・[Firefox アドオン](https://addons.mozilla.org/ja/firefox/addon/youtube-live-chat-fullscreen/)のレビューで応援してもらえると嬉しいです。[Ko-fi での支援](https://ko-fi.com/daichan132)も受け付けています。
+<details>
+<summary>どのブラウザで使えますか？</summary>
+
+リリース前の動作確認はパソコン版の Chrome と Firefox で行っています。Edge、Brave、Opera では Chrome 版を、Zen、Waterfox では Firefox 版をお試しください。
+
+</details>
+
+## プライバシーと権限
+
+専用アカウントは不要です。設定はブラウザ内に保存します。アクセス解析は行わず、閲覧履歴やチャット本文を開発者に送りません。チャットと Super Chat は YouTube が提供します。フォントによっては Google Fonts に接続します。
+
+要求する[権限](../../config/packagePolicy.ts)は `storage` のみです。[ページ上でスクリプトが動く範囲](../../scripts/verify/check-package-contracts.mjs)は `www.youtube.com` に限られます。
+
+## チャットが移動する仕組み
+
+YouTube のページにチャットがあるときは、[その `iframe` をプレイヤーの中へ移します](../../entrypoints/content/features/YTDLiveChatIframe/utils/iframeAttachment.ts)。全画面を終了すると、同じ `iframe` を元の位置とスタイルに戻します。
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd"><img src="https://img.shields.io/chrome-web-store/users/dlnjcbkmomenmieechnmgglgcljhoepd?label=Chrome%20%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC&amp;color=4873CC" alt="Chrome ウェブストアのユーザー数" /></a>
-  <a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd/reviews"><img src="https://img.shields.io/chrome-web-store/rating/dlnjcbkmomenmieechnmgglgcljhoepd?label=Chrome%20%E3%82%A6%E3%82%A7%E3%83%96%E3%82%B9%E3%83%88%E3%82%A2&amp;color=4873CC" alt="Chrome ウェブストアの平均評価" /></a>
-  <a href="https://addons.mozilla.org/ja/firefox/addon/youtube-live-chat-fullscreen/reviews/"><img src="https://img.shields.io/amo/rating/youtube-live-chat-fullscreen?label=Firefox%20%E3%82%A2%E3%83%89%E3%82%AA%E3%83%B3&amp;color=4873CC" alt="Firefox アドオンの平均評価" /></a>
+  <img src="../assets/readme/chat-lifecycle.svg" alt="動画の横にある YouTube のチャットが、全画面では映像に重なり、全画面を終了すると元の位置に戻ります。" width="960" />
 </p>
 
-## 仕組みを知る
+**なぜ移動するのか？** YouTube では、動画が切り替わってもチャットの URL が前の配信を指していることがあります。そこで、対応ブラウザでは `moveBefore()` を使い、今のチャットを再読み込みせずに移します。
 
-WXT、React、TypeScript、Jotai、Tailwind CSS で作っています。[YouTube のチャットを借りて元に戻す仕組み](../architecture/content-runtime.md)、[編集中の設定をプレビューする仕組み](../architecture/settings-and-state.md)、[ライブ・リプレイ・チャットなしの各ページのテスト](../testing/contracts.md)を、開発資料（英語）で説明しています。
+[Playwright のテスト](../../e2e/scenarios/session/borrowedChat.fixture.spec.ts)で、全画面を出入りしても同じチャットが残ることを確認できます。[Node.js 26、Yarn、Playwright の準備（英語）](../../CONTRIBUTING.md#run-a-development-build)が済めば、配信やログインは不要です。
 
-[技術概要](../engineering.md)や[貢献の始め方](../../CONTRIBUTING.md#choose-a-starting-point)からご覧ください。
+```bash
+yarn e2e borrowedChat
+```
 
-<sub>イラストは画面を簡略化したものです（<a href="../assets/illustrations/README.md">画像について・英語</a>）。脆弱性の非公開報告：<a href="../../SECURITY.md">SECURITY.md（英語）</a> · <a href="../../LICENSE">GPL-3.0</a> ライセンス。</sub>
+開発資料（英語）　[参加方法](../../CONTRIBUTING.md) · [WXT・React・TypeScript の構成](../engineering.md) · [ライブとリプレイの判定](../architecture/content-runtime.md#decision-and-model) · [設定のプレビュー](../architecture/settings-and-state.md#editing-state-is-not-a-save-acknowledgement) · [ブラウザテストの書き方](../testing/contracts.md#writing-a-browser-test)
 
-<p align="center"><sub>無料・オープンソース · 55 言語に対応</sub></p>
+## 視聴者の声から生まれた機能
+
+「[チャットをもっと右に寄せたい](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/345)」という声をきっかけに、プレイヤーの端まで動かせるようにしました。どんな配信を見ていて、どこが気になったか、日本語で気軽に教えてください。
+
+[機能を提案する](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=feature.yml) · [不具合を報告する](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=bug.yml) · [翻訳を直す](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/issues/new?template=translation.yml) · [質問する](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/discussions/new?category=q-a)
+
+<sub><a href="https://chromewebstore.google.com/detail/youtube-live-chat-fullscr/dlnjcbkmomenmieechnmgglgcljhoepd/reviews">Chrome ウェブストア</a>・<a href="https://addons.mozilla.org/ja/firefox/addon/youtube-live-chat-fullscreen/reviews/">Firefox アドオン</a>でレビューを書く · <a href="https://ko-fi.com/daichan132">Ko-fi で応援する</a> · <a href="../../SECURITY.md">脆弱性を非公開で報告する（英語）</a> · <a href="../../LICENSE">GPL-3.0</a></sub>

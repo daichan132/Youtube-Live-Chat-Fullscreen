@@ -18,6 +18,18 @@ The [guide figures](../guide/README.md) and [control diagram](../illustrations/R
 
 When the controls change, review the demo and poster together. Use 8-bit AVIF with a keyframe at least every 12 frames to keep decoding work low. Check playback in Chrome, Firefox and Safari.
 
+## Chat close-ups
+
+[Reading](reading.webp) and [ready to type](typing.webp) show the same panel before and after the pointer enters it. Both are 800 × 620 captures of the [v2.3.24 Chrome build](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/releases/tag/v2.3.24) on a local [YouTube test page](../../../e2e/support/youtubeScenario/). The extension handles the layout and controls. The video frame and fictional conversation come from the rocket demo. The capture script draws the pointer and hides partially clipped messages.
+
+To reproduce the layout, enable **Show When Idle** and **Chat-Only Mode**. Use a 312 × 224 px panel, 15 px white text, 4 px message spacing, a background of `#121923` at 69% opacity and 14 px blur. Keep the panel fixed between captures.
+
+## Diagrams and links
+
+[The three-panel diagram](chat-lifecycle.svg) follows one native YouTube chat iframe into fullscreen and back. The red outline identifies the same iframe in each panel. This diagram shows the [borrowed chat path](../../architecture/content-runtime.md#resource-ownership). A live stream can also use an extension-created iframe.
+
+The [Chrome](chrome.svg) and [Firefox](firefox.svg) buttons link to the stores. All three SVGs are self-contained. Keep the descriptions and link text in each README's alt attributes.
+
 ## Icon
 
 [icon.blend](icon.blend) contains the red tile, white speech bubble, studio lighting and two cameras. Open it in Blender 5.3.1 or later. Both views render with a transparent background.

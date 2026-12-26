@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="184" viewBox="0 0 960 184">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#080f19"/>
+      <stop offset="1" stop-color="#123057"/>
+    </linearGradient>
+    <linearGradient id="earth" x2=".16" y2="1">
+      <stop stop-color="#8bbde4"/>
+      <stop offset=".65" stop-color="#315982"/>
+      <stop offset="1" stop-color="#192c49"/>
+    </linearGradient>
+    <linearGradient id="flame" x2="0" y2="1">
+      <stop stop-color="#fff8d9"/>
+      <stop offset="1" stop-color="#ff944f" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="frame">
+      <rect width="320" height="180" rx="14"/>
+    </clipPath>
+    <g id="booster">
+      <path fill="#c2d0e0" d="M-23 44V-6q0-10 5-15 5 5 5 15v50Z"/>
+      <path fill="#ef4045" d="M-23-3h10v5h-10z"/>
+      <path fill="#ffd49b" d="M-23 48h10l-5 26Z"/>
+    </g>
+    <g id="stream" clip-path="url(#frame)">
+      <rect width="320" height="180" fill="url(#sky)"/>
+      <g fill="#b4d9f9">
+        <circle cx="46" cy="27" r="1.5"/>
+        <circle cx="175" cy="71" r="1.3"/>
+        <circle cx="197" cy="31" r="1"/>
+        <circle cx="281" cy="90" r="1.5"/>
+      </g>
+      <path fill="url(#earth)" stroke="#b4e3ff" stroke-width="2" d="M-5 36Q125 121 325 133v52H-5Z"/>
+      <g transform="translate(102 83) rotate(40)">
+        <use href="#booster"/>
+        <use href="#booster" transform="scale(-1 1)"/>
+        <path fill="url(#flame)" d="M-12 47h24L0 109Z"/>
+        <path fill="#fff9eb" d="M-13 46v-81q0-20 13-28 13 8 13 28v81Z"/>
+        <path fill="#192636" d="M-8-40H8v5H-8ZM-13-26h26v11h-26ZM-13 42h26v6h-26Z"/>
+        <path fill="#ef4045" d="M-13-12h26v4h-26ZM-13 32h26v10h-26Z"/>
+        <path fill="#ef4045" d="M-7 1h14v10H1l-4 4v-4h-4Z"/>
+      </g>
+      <rect x="1" y="1" width="318" height="178" rx="13" fill="none" stroke="#93b0d1" stroke-opacity=".45" stroke-width="2"/>
+    </g>
+    <g id="chat">
+      <rect x="1.5" y="1.5" width="81" height="127" rx="10" fill="#161d27" fill-opacity=".96" stroke="#ff4c51" stroke-width="3"/>
+      <path fill="#ff4c51" d="M16 12h13q3 0 3 3v8q0 3-3 3h-6l-6 5v-5h-1q-3 0-3-3v-8q0-3 3-3Z"/>
+      <path d="M57 19h.1m6 0h.1m6 0h.1" stroke="#9aa7b8" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="18" cy="45" r="6" fill="#4acaba"/>
+      <circle cx="18" cy="66" r="6" fill="#f7ac57"/>
+      <circle cx="18" cy="87" r="6" fill="#ec7290"/>
+      <path d="M33 45h34M33 66h24M33 87h31" stroke="#dfe7f1" stroke-width="5" stroke-linecap="round"/>
+      <rect x="12" y="103" width="60" height="15" rx="7.5" fill="#394452"/>
+    </g>
+    <g id="watch-page">
+      <use href="#stream" transform="scale(.525)"/>
+      <path d="M4 111h135M4 127h80" stroke="#8a99ac" stroke-width="7" stroke-linecap="round" opacity=".65"/>
+      <use href="#chat" x="180"/>
+    </g>
+    <path id="arrow" d="M0 0h26m-10-10L26 0 16 10" fill="none" stroke="#8290a2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <use href="#watch-page" y="27"/>
+  <use href="#arrow" x="279" y="92"/>
+  <use href="#stream" x="320" y="2"/>
+  <use href="#chat" x="534" y="27"/>
+  <use href="#arrow" x="655" y="92"/>
+  <use href="#watch-page" x="696" y="27"/>
+</svg>
