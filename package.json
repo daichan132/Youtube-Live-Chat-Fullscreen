@@ -63,7 +63,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.2",
