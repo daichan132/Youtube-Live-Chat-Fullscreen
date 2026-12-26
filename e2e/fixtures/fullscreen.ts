@@ -124,7 +124,7 @@ export const fullscreenTest = base.extend<ExtensionTestFixtures, FullscreenWorke
         await use(undefined)
       } finally {
         try {
-          await attachFailureDiagnostics(page, testInfo, logs.buffer)
+          await attachFailureDiagnostics(page, testInfo, logs.counts)
         } finally {
           logs.dispose()
         }

@@ -51,6 +51,14 @@ jobs:
         run: yarn build:e2e
       - name: Run browser tests
         run: xvfb-run --auto-servernum yarn playwright test --project=fixture --retries=0
+      - name: Check anonymous overlay inspection and tab selection
+        run: yarn verify:overlay-cli
+      - name: Check production behavior on local pages
+        run: |
+          yarn build
+          node scripts/verify/connection-policy.browser-test.mjs
+          node scripts/verify/settings-embedding.browser-test.mjs
+          node scripts/verify/capture-background.browser-test.mjs
       - name: Upload browser diagnostics
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

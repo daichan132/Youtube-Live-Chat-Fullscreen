@@ -146,6 +146,7 @@ test('hides and shows the parts of the chat with their switches, and remembers t
   await settings.switch('Chat-Only Mode').check()
   await expect(chat.locator('body')).toHaveClass(/chat-only-display/)
   await settings.closeButton().click()
+  await expect(overlay.settingsWindow()).toHaveCount(0)
 
   settings = await overlay.openSettings()
   await expect(settings.switch('Chat-Only Mode')).toBeChecked()
@@ -156,6 +157,7 @@ test('hides and shows the parts of the chat with their switches, and remembers t
   }
   await settings.switch('Show When Idle').uncheck()
   await settings.closeButton().click()
+  await expect(overlay.settingsWindow()).toHaveCount(0)
   await page.mouse.click(1100, 600)
   await expect(overlay.chatViewport(), 'the viewer went back to the video').toHaveCSS('opacity', '0')
 })

@@ -21,8 +21,8 @@ export function parseOptions(args) {
   }
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--help') return { help: true }
-    const key = names[args[i]],
-      value = args[++i]
+    const key = names[args[i]]
+    const value = args[++i]
     if (!key || !value) throw new Error('Unknown or incomplete option')
     result[key] = ['minutes', 'cycles', 'slowMs'].includes(key) ? Number(value) : value
   }
@@ -58,9 +58,9 @@ async function freePort() {
   return port
 }
 export async function record(options) {
-  const firefox = await realpath(resolve(options.firefox)),
-    extension = await realpath(resolve(options.extension)),
-    output = resolve(options.out)
+  const firefox = await realpath(resolve(options.firefox))
+  const extension = await realpath(resolve(options.extension))
+  const output = resolve(options.out)
   const roots = await Promise.all([tmpdir(), '/private/tmp'].map(p => realpath(p).catch(() => p)))
   if (!isTemporaryBinary(firefox, roots)) throw new Error('Use a separate Firefox copy under the system temporary directory')
   // Refuse a previous capture directory rather than overwrite its journal or profile.
@@ -86,8 +86,8 @@ export async function record(options) {
     cleanup: null,
   }
   const journal = new NetworkJournal(join(out, 'network.jsonl'))
-  let api,
-    stopped = false
+  let api
+  let stopped = false
   const onInterrupt = () => {
     stopped = true
   }
@@ -205,7 +205,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       )
     }
   } catch {
-    console.error('Firefox capture could not start; check arguments, paths and the new output directory.')
+    process.stderr.write('Firefox capture could not start. Check arguments, paths and the new output directory.\n')
     process.exitCode = 1
   }
 }

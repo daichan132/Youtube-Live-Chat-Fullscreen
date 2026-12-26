@@ -128,23 +128,34 @@ yarn verify:screenshots --background --video-only --require-composer --viewport 
 
 ## 状態確認
 
-別ターミナルで次を実行する。
+検証用ブラウザを開いたまま、別ターミナルで匿名の要約を取得する。オプション一覧は `yarn verify:overlay --help` で確認できる。
 
 ```bash
-yarn verify:overlay --port 9335
+yarn verify:overlay --summary --port 9335
 ```
 
-非フルスクリーンでは overlay が未生成でも正常。フルスクリーンに入ったあとに再実行すると、`data-ylc-resizable`、`data-ylc-control-rail`、drag handle、settings button の座標と表示状態を JSON で確認できる。
-フルスクリーン中に拡張 DOM が見つからない場合は `extensionDomMounted: false` を出して非ゼロ終了する。このコマンドの `extensionDomExpected` は fullscreen だけで決まり、チャットの利用可否を判定しない。チャットなし動画や replay が使えないアーカイブでは、拡張 DOM がなくても正常なため、この結果だけで読み込み失敗とは判断しない。チャットが使える対象で期待した UI がない場合に、読み込んだ拡張と path、ページの reload、診断を確認する。非フルスクリーンでは `extensionDomExpected: false` なので、拡張 DOM が無くても正常。
+標準出力は1行の JSON。全画面かどうか、拡張のホストまたはスイッチの有無、オーバーレイの有無を `fullscreen`、`extensionDomMounted`、`overlayMounted` に分ける。`enabled` はスイッチの状態で、読めなければ `null` になる。URL、動画 ID、チャットの内容、ユーザー名は出力しない。
+
+| 終了値 | `assessment` | 判断と次の確認 |
+| --- | --- | --- |
+| 0 | `overlay-mounted` | オーバーレイの DOM がある。見え方や操作は別に確認する。 |
+| 0 | `expected-absence` | 非全画面、明示的なオフ、チャット利用不可のいずれかでオーバーレイがない。拡張の起動は別に確認する。 |
+| 1 | `error` のみ | `arguments`、`connection`、`target-selection`、`observation` のどこで止まったか確認する。 |
+| 2 | `missing-overlay` | 全画面でスイッチがオン、チャットが準備済みでもオーバーレイがない。遷移完了後に再確認し、続く場合はビルドと[ランタイムの診断](runtime-failure-diagnostics.md)を調べる。 |
+| 3 | `unknown` | 根拠の不足や状態の矛盾がある。対象タブ、ネイティブチャット、読み込み状態を確認する。 |
+
+`chatAvailability` は現在の動画に対応する一意な iframe 内の構造から判定する。レンダラーとメッセージ一覧があれば `ready`、利用不可の専用要素があれば `unavailable`。フレームなし、読み込み中、動画の対応が曖昧な場合は `unknown` とする。チャット本文の文言は使わない。1回の観測で正常起動や恒常的な不具合は確定できない。
 
 `verify:overlay` は既定で URL に `youtube.com/watch` を含むタブを探す。候補が1件だけの場合に検査し、複数ある場合は停止する。`--target-id <target_id>` を指定すると、その CDP target ID のタブを検査する。明示した ID が空または欠落していれば接続前に停止し、URL による選択へ戻らない。`/live` 入口を確認するときは `--url-includes youtube.com/live/` などで対象を明示し、実際の URL と動画が意図したものか確認する。検査は既存タブを前面に移したり閉じたりしない。
 
-対象選択だけをオフラインで確認するには `node scripts/verify/inspect-overlay.browser-test.mjs` を使う。一時プロファイルと複数の合成ページで、単一候補、複数候補の拒否、ID 指定、既存タブとフォーカスの保全を確認する。拡張のインストールや描画を確認するテストではない。
+座標やスタイルをローカルで見る場合だけ `--summary` を外す。詳細 JSON は URL を含むのでそのまま共有しない。詳細モードの `extensionDomExpected` は全画面かどうかだけで決まる。終了値 2 は全画面で拡張 DOM がないことを表し、チャットが利用できない動画でも起こる。終了値 0 でもホストしかない場合がある。
+
+`yarn verify:overlay-cli` は一時プロファイルと合成ページで匿名性、判定、終了値、対象選択、タブとフォーカスの保全をオフラインで確認する。本番拡張での表示確認には `yarn verify:background-capture` を使う。
 
 ログイン済み UI を通常 Google Chrome で見ている場合は、同じ検証 Chrome の CDP port を指定する。
 
 ```bash
-yarn verify:overlay --port 9336
+yarn verify:overlay --summary --port 9336
 ```
 
 ## スクリーンショット検証

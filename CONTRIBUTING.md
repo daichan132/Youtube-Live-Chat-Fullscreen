@@ -57,7 +57,7 @@ yarn playwright install --with-deps chromium
 
 ## Try a focused test
 
-After installing dependencies, run the appearance compiler's tests:
+Use the [behavior and test map](docs/engineering.md#find-a-focused-test) to find the owning code and a focused check. For example, after installing dependencies, run the appearance compiler's tests:
 
 ```bash
 yarn test:core entrypoints/content/style/compileStylePatch.unit.spec.ts
@@ -65,14 +65,13 @@ yarn test:core entrypoints/content/style/compileStylePatch.unit.spec.ts
 
 Follow a setting such as `fontSize` from the input profile to the expected CSS property. This is a small path through the code before working on the UI or YouTube's DOM.
 
-To try a browser test, build the testing extension and run the test of the borrowed chat:
+To try a browser test, build the testing extension and run the borrowed chat test in one command:
 
 ```bash
-yarn build:e2e
-yarn playwright test --project=fixture e2e/scenarios/session/borrowedChat.fixture.spec.ts
+yarn e2e e2e/scenarios/session/borrowedChat.fixture.spec.ts
 ```
 
-This uses a synthetic YouTube page and the actual extension. It enters fullscreen, borrows the chat of YouTube, then checks that leaving fullscreen puts it back in its place with its own styles. It needs no active stream or YouTube login. To watch the browser, put `YLC_E2E_HEADED=1` before the Playwright command and `--workers=1` after it.
+This uses a synthetic YouTube page and the actual extension. It enters fullscreen, borrows the chat of YouTube, then checks that leaving fullscreen puts it back in its place with its own styles. It needs no active stream or YouTube login. To watch the browser, put `YLC_E2E_HEADED=1` before the command and `--workers=1` after it. The [browser results](docs/testing/contracts.md#browser-results) show the tested build, counts and where to find failing steps.
 
 The [test file](e2e/scenarios/session/borrowedChat.fixture.spec.ts) describes what YouTube shows and what the viewer gets; the shared [scenario tools](e2e/support/youtubeScenario/) create the page. [Writing a browser test](docs/testing/contracts.md#writing-a-browser-test) explains how to add a case for a bug fix. These focused checks help during development; complete the required checks below before opening the pull request.
 
@@ -99,7 +98,7 @@ yarn e2e
 
 While iterating, run only the tests for your topic, for example `yarn e2e e2e/scenarios/settings`. The [testing guide](docs/testing/contracts.md) explains the projects and additional gates. The real-YouTube canary is reserved for compatibility checks and release preparation; it is not a substitute for deterministic fixtures.
 
-For documentation-only changes, check links, commands, and the diff. You do not need to run the complete source suite. For interface-string translations, use the generation and locale checks below.
+For documentation-only changes, run `yarn docs:check` and review the diff, instructions and images. The [documentation check](docs/testing/contracts.md#documentation-checks) also runs with `node scripts/verify/check-docs.mjs` in a Git checkout without installing dependencies. For interface-string translations, use the generation and locale checks below.
 
 Pull requests and pushes to `main` automatically run source/coverage/contracts, production package checks, and the browser tests on local pages. Release candidate and publication workflows remain manual.
 
@@ -133,7 +132,7 @@ yarn check
 yarn fix
 ```
 
-Biome owns source formatting and linting; TypeScript runs with `tsc --noEmit`. `yarn check` does not replace `yarn verify`. Do not suppress errors to make checks pass.
+Biome checks the source and tests and also lints `scripts/verify/`. TypeScript runs with `tsc --noEmit`. `yarn check` is part of `yarn verify`. Do not suppress errors to make checks pass.
 
 ## Translations
 

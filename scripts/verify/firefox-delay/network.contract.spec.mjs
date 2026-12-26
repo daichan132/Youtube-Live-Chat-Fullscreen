@@ -63,8 +63,8 @@ describe('natural Firefox network capture', () => {
     f.journal.receive(event('network.responseCompleted', { response: { status: 200, bytesReceived: 12345 } }))
     expect(f.journal.snapshot().pending).toHaveLength(0)
     await f.journal.close()
-    const rows = await f.rows(),
-      serialized = JSON.stringify({ rows, pending })
+    const rows = await f.rows()
+    const serialized = JSON.stringify({ rows, pending })
     expect(rows.find(x => x.event === 'responseCompleted')).toMatchObject({
       kind: 'lottie-script',
       elapsedMs: 8100,

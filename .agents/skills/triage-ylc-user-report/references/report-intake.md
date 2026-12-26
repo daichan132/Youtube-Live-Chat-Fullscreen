@@ -23,13 +23,7 @@ Check the current page mode and native source before interpreting YLC absence. C
 
 Separate user-off from missing capability and settled failure. Controls may be disabled while an iframe loads; use sanitized status, probes, and bounded events to observe convergence or a concrete failure rather than classifying the first fullscreen frame. A blank or not-yet-loaded chat alone does not establish no-chat. Playback failure and readable native chat can coexist, so qualify chat/UI evidence separately from video playback evidence.
 
-For `yarn verify:overlay`, follow the [target selection rules](../../../../docs/maintainers/verification-browser.md#状態確認). Check the intended tab locally, especially after autoplay. Summarize these fields without copying the URL.
-
-| Observation | Interpretation |
-| --- | --- |
-| `fullscreen: false`, exit 0 | No DOM is required. Repeat in fullscreen on the same source. |
-| `fullscreen: true`, exit 0 | At least one YLC marker exists. A host alone qualifies. Check `switchButtonSlotMounted` and `overlayMounted` separately, then verify actual visibility. |
-| Exit 2 | Fullscreen with no detected marker. Check replay availability, user intent, runtime and loaded build before diagnosing a load failure. |
+On the intended tab, use [`yarn verify:overlay --summary`](../../../../docs/maintainers/verification-browser.md#状態確認). Check the target again after autoplay. `unknown` needs more evidence. `expected-absence` alone cannot establish that the extension ran. For `missing-overlay`, confirm that the transition has settled before assigning a cause. Detailed mode includes the page URL and uses different exit codes. Keep that output local.
 
 ## Matched isolation when environment or third-party state is plausible
 

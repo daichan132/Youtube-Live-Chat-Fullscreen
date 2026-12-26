@@ -4,7 +4,8 @@ import { coverageConfig } from './vitest.coverage.ts'
 
 // The word before `.spec` decides where a test runs. `docs/testing/contracts.md` lists them.
 export default defineConfig({
-  plugins: [WxtVitest()],
+  // WXT resolves its dev URL for Vitest but never starts a server. Skip the localhost port probe in restricted environments.
+  plugins: [WxtVitest({ dev: { server: { port: 3000, strictPort: true } } })],
   test: {
     clearMocks: true,
     restoreMocks: true,

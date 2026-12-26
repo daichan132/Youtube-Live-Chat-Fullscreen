@@ -1,24 +1,24 @@
 import fs from 'node:fs'
-import os from 'node:os'
-import path from 'node:path'
 import { getE2ETestTargets } from '@e2e/config/testTargets'
 import { TIMING } from '@e2e/support/constants'
 import { meetsExternalYouTubePrecondition } from '@e2e/support/externalYouTubePreconditions'
 import { errors, type Page } from '@playwright/test'
 
-const SHARED_LIVE_URL_PATH = path.join(os.tmpdir(), 'ylc-e2e-live-url.txt')
-
 const readSharedLiveUrl = (): string | null => {
+  const file = process.env.YLC_LIVE_CACHE_FILE
+  if (!file) return null
   try {
-    return fs.readFileSync(SHARED_LIVE_URL_PATH, 'utf8').trim() || null
+    return fs.readFileSync(file, 'utf8').trim() || null
   } catch {
     return null
   }
 }
 
 const writeSharedLiveUrl = (url: string) => {
+  const file = process.env.YLC_LIVE_CACHE_FILE
+  if (!file) return
   try {
-    fs.writeFileSync(SHARED_LIVE_URL_PATH, url)
+    fs.writeFileSync(file, url, { mode: 0o600 })
   } catch {
     /* best-effort */
   }
@@ -160,10 +160,10 @@ export const findLiveUrlWithChat = async (page: Page, options: { limit?: number;
   // 1. ワーカー間キャッシュ
   const cached = readSharedLiveUrl()
   if (cached) {
-    log(`cache hit: ${cached}`)
+    log('cache hit')
     const cacheReady = await isPlayableLiveCandidate(page, cached, deadline)
     if (cacheReady) {
-      log(`found: ${cached} (${((Date.now() - start) / 1000).toFixed(1)}s)`)
+      log(`found cached stream (${((Date.now() - start) / 1000).toFixed(1)}s)`)
       return cached
     }
     log('cache stale, continuing search')
@@ -173,11 +173,11 @@ export const findLiveUrlWithChat = async (page: Page, options: { limit?: number;
 
   // 2. preferred URL
   if (targets.live.preferredUrl) {
-    log(`preferred: ${targets.live.preferredUrl}`)
+    log('checking preferred stream')
     const preferredReady = await isPlayableLiveCandidate(page, targets.live.preferredUrl, deadline)
     if (preferredReady) {
       writeSharedLiveUrl(targets.live.preferredUrl)
-      log(`found: ${targets.live.preferredUrl} (${((Date.now() - start) / 1000).toFixed(1)}s)`)
+      log(`found preferred stream (${((Date.now() - start) / 1000).toFixed(1)}s)`)
       return targets.live.preferredUrl
     }
   }
@@ -212,7 +212,7 @@ export const findLiveUrlWithChat = async (page: Page, options: { limit?: number;
       const ready = await isPlayableLiveCandidate(page, candidate, deadline)
       if (ready) {
         writeSharedLiveUrl(candidate)
-        log(`found: ${candidate} (${((Date.now() - start) / 1000).toFixed(1)}s)`)
+        log(`found playable stream (${((Date.now() - start) / 1000).toFixed(1)}s)`)
         return candidate
       }
     }

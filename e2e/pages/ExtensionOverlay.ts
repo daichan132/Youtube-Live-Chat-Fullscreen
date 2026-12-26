@@ -208,7 +208,9 @@ export class ExtensionOverlay {
   }
 
   async revealControls() {
-    await this.frame().hover({ force: true })
+    // A closing settings iframe can still receive the pointer. The hidden rail keeps its buttons in the layout.
+    await this.frame().hover()
+    await expect(this.controls()).toHaveCSS('pointer-events', 'auto')
     await expect(this.moveButton()).toBeVisible()
     await expect(this.moveButton()).toBeEnabled()
   }

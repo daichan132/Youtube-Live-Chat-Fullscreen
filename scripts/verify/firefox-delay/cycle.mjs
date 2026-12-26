@@ -2,8 +2,9 @@ import { writeFile, rename } from 'node:fs/promises'
 import { startSlowWatchdog } from './watchdog.mjs'
 
 export async function saveJson(path, value) {
-  await writeFile(path + '.tmp', JSON.stringify(value, null, 2) + '\n', { mode: 0o600 })
-  await rename(path + '.tmp', path)
+  const temporary = `${path}.tmp`
+  await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 })
+  await rename(temporary, path)
 }
 export async function mainWorld(api, expression) {
   const contexts = (await api.cmd('browsingContext.getTree', { maxDepth: 0 })).contexts
@@ -35,9 +36,9 @@ export async function clickVisible(api, selector) {
     ],
   })
   await api.delay(100)
-  const next = await wait(api, expression, 3000),
-    x = Math.round(next.x + next.width / 2),
-    y = Math.round(next.y + next.height / 2)
+  const next = await wait(api, expression, 3000)
+  const x = Math.round(next.x + next.width / 2)
+  const y = Math.round(next.y + next.height / 2)
   if (!(await api.execute(`return !!document.elementFromPoint(${x},${y})?.closest(${JSON.stringify(selector)})`)))
     throw new Error('Native control is obstructed')
   await api.click(x, y)
@@ -91,9 +92,9 @@ export async function runCycle(api, journal, { url, out, index, entry, slowMs = 
     networkStartSequence: journal.sequence,
   }
   const path = `${out}/trial-${String(index).padStart(3, '0')}.json`
-  let writes = Promise.resolve(),
-    watchdog = null,
-    latest = null
+  let writes = Promise.resolve()
+  let watchdog = null
+  let latest = null
   const persist = () => {
     const snapshot = structuredClone(record)
     writes = writes.then(() => saveJson(path, snapshot))
@@ -138,8 +139,8 @@ export async function runCycle(api, journal, { url, out, index, entry, slowMs = 
     record.exitStartedEpochMs = Date.now()
     watchdog = startSlowWatchdog({ record, journal, latest: () => latest, save: persist })
     await api.key('\uE00C')
-    let stableSince = null,
-      generation = null
+    let stableSince = null
+    let generation = null
     while (Date.now() - record.exitStartedEpochMs < 30000) {
       if (journal.fatal) throw new Error('Network recording integrity failed')
       const value = await mainWorld(api, state)

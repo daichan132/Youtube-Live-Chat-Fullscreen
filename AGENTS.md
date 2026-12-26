@@ -8,7 +8,7 @@ YouTube の全画面にライブチャットを重ねる Chrome / Firefox 拡張
 
 ## 変更箇所ごとの指針
 
-[設計概要](docs/engineering.md)や以下の資料は、変更に関係する箇所だけを参照する。
+[挙動別の実装とテスト](docs/engineering.md#find-a-focused-test)から該当する入口を選び、以下の資料も変更に関係する箇所だけを参照する。
 
 - [Content runtime](docs/architecture/content-runtime.md) ではリソースを session ごとに管理し、古い generation からの更新を防ぐ。借りた DOM・iframe は同じノードを元の場所に戻せるようにする。
 - 拡張が使う YouTube のセレクタは `entrypoints/content/platform/youtube/selectorCatalog.ts` に集約する。[実サイトテスト](docs/testing/contracts.md#canary)では、YouTube 側の前提条件を独立したセレクタで判定する。
@@ -18,13 +18,13 @@ YouTube の全画面にライブチャットを重ねる Chrome / Firefox 拡張
 
 ## 調査と検証
 
-不具合報告・互換性問題の切り分けには [triage-ylc-user-report](.agents/skills/triage-ylc-user-report/SKILL.md) を使う。診断レポートに URL、動画 ID、チャット本文、ユーザー名を含めない。
+不具合報告・互換性問題の切り分けには [triage-ylc-user-report](.agents/skills/triage-ylc-user-report/SKILL.md) を使う。検証用ブラウザでは [`yarn verify:overlay --summary`](docs/maintainers/verification-browser.md#状態確認) から始める。診断レポートに URL、動画 ID、チャット本文、ユーザー名を含めない。
 
-文書だけの変更はリンク・画像・記載コマンドと差分を確認する。振る舞いを変えたら関連テストと文書も更新する。
+文書だけの変更は `yarn docs:check` と差分を確認し、変更した手順と画像の内容も確かめる。振る舞いを変えたら関連テストと文書も更新する。
 
 コード・設定・依存関係の変更は `yarn verify` が必須。[verify-ylc-change](.agents/skills/verify-ylc-change/SKILL.md) と[テスト契約](docs/testing/contracts.md)に従い、該当する検証を追加する。
 
-- runtime の動作は `yarn e2e` の該当シナリオで確認する。ブラウザ固有の挙動や実サイトとの互換性には[実ブラウザ検証](docs/maintainers/verification-browser.md)も使う。
+- runtime の動作は `yarn e2e` の該当シナリオで確認し、[結果と証跡](docs/testing/contracts.md#browser-results)を読む。ブラウザ固有の挙動や実サイトとの互換性には[実ブラウザ検証](docs/maintainers/verification-browser.md)も使う。
 - ビルドの変更は `yarn test:package` で Chrome / Firefox の本番 ZIP を生成・検査する。
 - [パッケージ・manifest・Firefox ソース配布物・リリース工程の変更](CONTRIBUTING.md#verify-your-change)は `yarn test:package` に続けて `yarn verify:firefox-source` で再構築を確認する。
 

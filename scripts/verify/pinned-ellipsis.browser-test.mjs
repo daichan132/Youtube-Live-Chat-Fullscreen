@@ -40,7 +40,7 @@ const stages = [
   ['dark', 'rgb(15, 15, 15)'],
 ]
 const html = (referenceColor = null) => `<!doctype html>
-  <html style="--yt-live-chat-primary-text-color:rgb(15,15,15);
+  <html style="--yt-live-chat-primary-text-color:rgb(15,15,15);--extension-yt-live-chat-font-size:32px;
     --extension-yt-live-secondary-font-color:rgb(255,255,255);--extension-yt-live-link-color:rgb(9,95,212);
     --extension-yt-live-control-background-color:transparent">
   <head><meta charset="utf-8"><style>
@@ -53,7 +53,8 @@ const html = (referenceColor = null) => `<!doctype html>
     html,body { margin:0!important;padding:0!important;background:rgb(80,90,105)!important; }
     yt-live-chat-banner-renderer,yt-live-chat-text-message-renderer { display:block; }
     yt-live-chat-banner-renderer { position:absolute;left:16px;top:16px;background:transparent!important; }
-    #content { width:344px;height:40px;box-sizing:content-box;font:32px/40px Arial;letter-spacing:0; }
+    /* Match message-layout.css before and after the production rules are loaded. */
+    #content { width:344px;height:40px;box-sizing:content-box;font:32px/normal Arial;letter-spacing:0; }
     #message { color:${referenceColor ?? 'rgb(255,255,255)'}; }
     a { color:rgb(9,95,212); }
     [data-badge] { color:rgb(128,0,255); }
@@ -140,6 +141,7 @@ try {
       return {
         sameOwner: owner === window.pinnedEllipsisOwner,
         sameText: owner.textContent === window.pinnedEllipsisText,
+        typography: [style.fontSize, style.lineHeight, getComputedStyle(owner.querySelector('#message')).fontSize],
         bounds: { x, y, width, height },
         color: style.color,
         clipping: [style.overflow, style.whiteSpace, style.textOverflow],
@@ -149,6 +151,7 @@ try {
     })
     assert(state.sameOwner && state.sameText, 'Never recreate or replace the target to make its paint pass.')
     assert.deepEqual(state.bounds, initial, 'Do not resize the target to clear its cache.')
+    assert.deepEqual(state.typography, ['32px', 'normal', '32px'], 'The message and ellipsis must match the reference typography.')
     assert.deepEqual(state.clipping, ['hidden', 'nowrap', 'ellipsis'])
     assert(state.overflow, 'The same long text must still require an ellipsis.')
     assert.equal(state.color, color)

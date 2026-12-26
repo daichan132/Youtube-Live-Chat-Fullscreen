@@ -1,23 +1,24 @@
+import { writeFile } from 'node:fs/promises'
 import { switchButtonContainerSelector, switchButtonSelector } from '@e2e/utils/selectors'
 import type { Page, TestInfo } from '@playwright/test'
 
-export type BrowserLogBuffer = {
-  console: string[]
-  pageErrors: string[]
+type BrowserLogCounts = {
+  consoleCount: number
+  pageErrorCount: number
 }
 
 export const observeBrowserLogs = (page: Page) => {
-  const buffer: BrowserLogBuffer = { console: [], pageErrors: [] }
-  const onConsole = (message: { type(): string; text(): string }) => {
-    buffer.console.push(`[${message.type()}] ${message.text()}`)
+  const counts: BrowserLogCounts = { consoleCount: 0, pageErrorCount: 0 }
+  const onConsole = () => {
+    counts.consoleCount++
   }
-  const onPageError = (error: Error) => {
-    buffer.pageErrors.push(error.stack ?? error.message)
+  const onPageError = () => {
+    counts.pageErrorCount++
   }
   page.on('console', onConsole)
   page.on('pageerror', onPageError)
   return {
-    buffer,
+    counts,
     dispose() {
       page.off('console', onConsole)
       page.off('pageerror', onPageError)
@@ -31,6 +32,7 @@ const readExtensionDiagnostics = (selectors: { switchContainer: string; switchBu
   const extensionIframe = helpers.getExtensionIframe()
   const host = document.getElementById('shadow-root-live-chat')
   const root = host?.shadowRoot ?? null
+  const controls = root?.querySelector('[data-ylc-control-rail]')
   return {
     fullscreen: document.fullscreenElement !== null,
     runtime: {
@@ -44,10 +46,11 @@ const readExtensionDiagnostics = (selectors: { switchContainer: string; switchBu
       overlayContainers: root?.querySelectorAll('[data-ylc-overlay-container]').length ?? 0,
       switchContainers: document.querySelectorAll(selectors.switchContainer).length,
       switchButtons: document.querySelectorAll(selectors.switchButton).length,
+      controlsAcceptPointer: controls ? getComputedStyle(controls).pointerEvents === 'auto' : null,
+      settingsFrame: Boolean(root?.querySelector('iframe[data-ylc-settings-frame]')),
     },
     nativeIframe: nativeIframe
       ? {
-          id: nativeIframe.id,
           documentReady: Boolean(helpers.readIframeHref(nativeIframe)),
           connected: nativeIframe.isConnected,
           unavailable: helpers.isDocUnavailable(nativeIframe.contentDocument),
@@ -55,10 +58,9 @@ const readExtensionDiagnostics = (selectors: { switchContainer: string; switchBu
       : null,
     extensionIframe: extensionIframe
       ? {
-          id: extensionIframe.id,
           documentReady: Boolean(helpers.readIframeHref(extensionIframe)),
-          owned: extensionIframe.getAttribute('data-ylc-owned'),
-          source: extensionIframe.getAttribute('data-ylc-source'),
+          owned: extensionIframe.getAttribute('data-ylc-owned') === 'true',
+          directLive: extensionIframe.getAttribute('data-ylc-source') === 'live_direct',
           connected: extensionIframe.isConnected,
           unavailable: helpers.isDocUnavailable(extensionIframe.contentDocument),
         }
@@ -66,28 +68,15 @@ const readExtensionDiagnostics = (selectors: { switchContainer: string; switchBu
   }
 }
 
-export const attachFailureDiagnostics = async (page: Page, testInfo: TestInfo, logs: BrowserLogBuffer) => {
+export const attachFailureDiagnostics = async (page: Page, testInfo: TestInfo, logs: BrowserLogCounts) => {
   if (testInfo.status === testInfo.expectedStatus) return
   const pageState = await page
     .evaluate(readExtensionDiagnostics, {
       switchContainer: switchButtonContainerSelector,
       switchButton: switchButtonSelector,
     })
-    .catch(error => ({
-      captureError: error instanceof Error ? error.message : String(error),
-    }))
-  await testInfo.attach('extension-diagnostics', {
-    body: JSON.stringify(
-      {
-        page: pageState,
-        logs: {
-          consoleCount: logs.console.length,
-          pageErrorCount: logs.pageErrors.length,
-        },
-      },
-      null,
-      2,
-    ),
-    contentType: 'application/json',
-  })
+    .catch(() => ({ captureError: 'unavailable' }))
+  const path = testInfo.outputPath('extension-diagnostics.json')
+  await writeFile(path, JSON.stringify({ page: pageState, logs }, null, 2))
+  await testInfo.attach('extension-diagnostics', { path, contentType: 'application/json' })
 }

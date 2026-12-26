@@ -159,7 +159,7 @@ if (snapshotMode) {
 }
 
 if (failures.length > 0) {
-  for (const message of failures) console.error(`store-listing check failed: ${message}`)
+  for (const message of failures) process.stderr.write(`store-listing check failed: ${message}\n`)
   process.exit(1)
 }
 console.log(`Checked store listing sources for ${localeCodes.length} locales`)

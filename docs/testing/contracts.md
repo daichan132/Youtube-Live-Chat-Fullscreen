@@ -82,7 +82,7 @@ These helpers answer questions that are easy to get wrong:
 | [`contrastInside`, `expectStyles`](../../e2e/utils/styles.ts) | Can it be told apart from what lies behind it? Do all of these parts have this style? |
 | [`tabThrough`](../../e2e/utils/tabThrough.ts) | Does every control show that the keyboard has reached it? |
 
-When a test fails, `yarn playwright show-report` shows every step of it with pictures of the page. Add `--trace on` to see the same for a test that passes. To watch the browser, set `YLC_E2E_HEADED=1` and add `--workers=1`.
+For a failure, start with the [browser results](#browser-results). Add `--trace on` to inspect passing tests too. To watch the browser, set `YLC_E2E_HEADED=1` and add `--workers=1`.
 
 All of this runs in Chromium. What depends on the browser needs a look in Firefox too: see [Browser verification](../maintainers/verification-browser.md).
 
@@ -102,17 +102,40 @@ Requests that no local page answers are blocked in `fixture` and `production-chr
 
 | Command | Runs |
 | --- | --- |
-| `yarn verify` | Everything that needs no browser: translations, store texts, format, types, and the unit, DOM and contract tests with coverage. The gate for every change of code, configuration or dependencies |
+| `yarn docs:check` | Local documentation links, images, headings and command references |
+| `yarn verify` | Documentation, translations, store texts, format, types, unit and DOM tests with coverage, and contract tests. Required for code, configuration or dependencies |
 | `yarn test:core`, `yarn test:dom`, `yarn test:contracts` | One Vitest project. Add a file or folder to run a part |
 | `yarn e2e` | The browser tests on local pages. Add a file or folder to run a part: `yarn e2e e2e/scenarios/settings` |
 | `yarn test:package` | Builds the Chrome and Firefox packages and checks them |
+| `yarn verify:firefox-source` | Rebuilds Firefox from the source ZIP after `yarn test:package` and compares file bytes |
+| `yarn verify:overlay-cli` | [Inspector](../maintainers/verification-browser.md#状態確認) privacy, exit codes, tab selection and focus on synthetic pages |
+| `yarn verify:asset-delivery` | Builds production Chrome and checks [CSS and locale delivery](#connection-policy-regression) under three policies |
+| `yarn verify:settings-embedding` | Builds production Chrome and tests permitted and blocked settings frames |
+| `yarn verify:background-capture` | Builds production Chrome and tests fullscreen capture, overlay inspection and focus restoration |
+| `yarn verify:pinned-ellipsis` | [Pinned message paint](../architecture/overlay-and-styling.md) before and after color changes |
 | `yarn e2e:production:chrome` | Unpacks the production Chrome ZIP and starts it |
 | `yarn e2e:canary` | The real YouTube. `yarn e2e:live` and `yarn e2e:archive` run a part |
 | `yarn capture:store-assets` | Takes the store pictures |
 
+Focused Vitest runs use the WXT test plugin without probing for a free dev-server port. The [dev output lock test](../../config/devOutputLock.unit.spec.ts) in `yarn verify` still needs a real loopback socket. If the underlying error is `listen EPERM`, run the gate where local listeners are allowed.
+
 `yarn e2e` builds `.output/chrome-mv3-testing` first. Install its browser once with `yarn playwright install --with-deps chromium`.
 
 `bash scripts/verify/browser-docker.sh fixture` runs the browser tests on Linux, as CI does. It needs Docker, and network access for what is not cached. The script copies the checkout into a container with the Playwright version from `package.json` and the Node major from `mise.toml`, so your `node_modules` and builds stay as they are. Playwright options follow the project: `… fixture e2e/scenarios/settings`. `production-chrome` works too, and installs `unzip` in the container if needed. Reports go to `.cache/browser-docker/`; set `YLC_DOCKER_RESULTS_DIR` for each run when you start several. `docker volume rm ylc-browser-yarn-cache` removes the cached dependencies. The processor and fonts may differ from GitHub's runner.
+
+## Browser results
+
+Read the console summary first. The default Playwright reporters write `test-results/fixture-summary.json` or `test-results/production-chrome-summary.json` and add counts to the GitHub job summary. The build directory label, manifest version and SHA-256 of the input content script identify what was supplied to the runner. Confirm actual installation and rendering in the browser where those matter.
+
+- `executed` counts tests once, including failures and flaky passes. `retried` counts tests with multiple attempts. A skipped or unrun test supplies no passing evidence.
+- `passed` means a clean run. `degraded` flags partial skips, unrun tests or flaky passes even when the command succeeds. A failure, including a declared expected failure, or zero executed tests makes the command fail. Check `state` as well as Playwright's original `runStatus`.
+- `attention` lists the test file and line, outcome and status of each attempt. Its `artifacts` paths are relative to the JSON file. Start with the extension diagnostics for frame, switch, control and error counts. The Playwright error context, screenshots, traces and HTML report can include page content. Review them locally with `yarn playwright show-report` before sharing anything. HTML stays closed by default.
+
+Playwright cleans its output directory at the next run. To retain separate results, choose unique paths for both outputs, for example `PLAYWRIGHT_HTML_OUTPUT_DIR=.cache/chat/html yarn e2e e2e/scenarios/session/noChat.fixture.spec.ts --output=.cache/chat/results`. Use separate checkouts for simultaneous builds. Test discovery and custom reporters can omit the summary.
+
+## Documentation checks
+
+`yarn docs:check` reads Git's current file inventory, including non-ignored additions, without visiting links or executing examples. It checks inline local links and images, HTML links and images, simple heading fragments, Yarn command names and script paths in inline code or shell blocks. For a literal test path following a focused command, it checks the path and the test's project suffix. It covers the contributor guides, translations, templates and [repository skills](../../.agents/skills/). Historical reviews, release notes, drafts and store listing copy are excluded. Review external destinations, flags, translated meaning and image contents separately.
 
 ## Package contract
 
@@ -142,13 +165,15 @@ The Firefox source archive includes the Yarn release selected by `packageManager
 
 ## Connection policy regression
 
-When changing packaged runtime asset delivery, run the production build and then:
+When changing packaged runtime asset delivery, build and check it with:
 
 ```bash
-node scripts/verify/connection-policy.browser-test.mjs
+yarn verify:asset-delivery
 ```
 
-This requires OpenSSL and installed Playwright Chromium. It starts a local HTTPS fixture, maps the YouTube origin to that server in a disposable profile, and verifies actual extension installation, Service Worker control, fullscreen UI, and zero extension-asset policy errors under no policy, report-only, and enforced Connection Allowlists. The temporary certificate exception is scoped to that test browser. No live YouTube content or account profile is used. Settings dialog rendering is checked for no-policy and report-only pages; enforced cross-origin iframe navigation is a separate restriction and is not claimed by this asset-delivery check. An archived pre-fix unpacked build may be supplied as the first argument with `--expect-unsafe` to demonstrate the original failure.
+This requires OpenSSL and installed Playwright Chromium. It starts a local HTTPS fixture, maps the YouTube origin to that server in a disposable profile, and verifies actual extension installation, Service Worker control, fullscreen UI, and zero extension-asset policy errors under no policy, report-only, and enforced Connection Allowlists. The temporary certificate exception is scoped to that test browser. No live YouTube content or account profile is used. Settings dialog rendering is checked for no-policy and report-only pages. To demonstrate the original failure, pass the path to an archived pre-fix unpacked build to `node scripts/verify/connection-policy.browser-test.mjs` followed by `--expect-unsafe`.
+
+For settings frame policy, run `yarn verify:settings-embedding`. It checks the extension and YouTube parents and rejects a hostile ancestor even when the immediate parent is allowed.
 
 `yarn verify:background-capture` builds production Chrome and checks native fullscreen, actual video and translucent chat pixels, composer availability, and restoration of the previously active tab against an offline fixture.
 
@@ -159,7 +184,7 @@ Verification helpers transfer a newly created background tab to the caller only 
 Pull requests and pushes to `main` run the same two jobs side by side. Neither waits for the other or passes files to it.
 
 - `quality` runs `yarn verify`, then `yarn test:package` for the production Chrome and Firefox packages.
-- `browser` builds the testing extension and runs the browser tests on local pages. When a test fails, the job keeps the report and the traces.
+- `browser` runs local fixtures and the inspector CLI, then shares a fresh production Chrome build across the asset, embedding and background capture checks. On failure it keeps available Playwright reports and traces.
 
 Both use the latest release of the Node.js major in `mise.toml`, and the Yarn release that is pinned in `package.json` and `.yarnrc.yml`.
 
@@ -176,6 +201,8 @@ If GitHub shows a job as running after every step, including `Complete job`, has
 Publication selects a successful candidate Actions run, validates its workflow, main commit and current attempt, and downloads its immutable artifact ID with digest enforcement. Mutable draft Release attachments are not publication inputs. `scripts/verify/release-candidate.contract.spec.mjs` covers the metadata trust boundary without running or publishing a release.
 
 ## Canary
+
+Workers in a canary run share a temporary live-source cache. Each run gets its own directory, removed at teardown. Source discovery logs omit stream identifiers.
 
 Canary skips are reserved for YouTube-owned preconditions. The shared [external-wait boundary](../../e2e/support/externalYouTubePreconditions.ts) converts only Playwright timeouts into missing prerequisites; unexpected test or browser errors propagate. Live/archive source discovery and native-chat opening also preserve unexpected helper failures. Once a usable page and fullscreen state exist, missing extension UI or chat is a failure. A no-chat assertion also requires a running content session before checking that UI is absent.
 

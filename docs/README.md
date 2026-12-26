@@ -14,7 +14,7 @@ The user guide covers panel placement, appearance, presets, and backups. Trouble
 
 ## Contribute
 
-Reports, ideas, and wording fixes [need no setup](../CONTRIBUTING.md#without-any-setup). For code, start with [Contributing](../CONTRIBUTING.md) for setup and verification, then read the [engineering overview](engineering.md) for a code map.
+Reports, ideas, and wording fixes [need no setup](../CONTRIBUTING.md#without-any-setup). For code, start with [Contributing](../CONTRIBUTING.md) for setup and verification, then [find the implementation and a focused test](engineering.md#find-a-focused-test).
 
 | Area | Guide |
 | --- | --- |
@@ -40,6 +40,8 @@ The asset guide contains only the selected store set and its supporting sources.
 
 Update the relevant guide when behavior changes. Keep setup instructions in Contributing, subsystem details in the architecture guides, and verification requirements in Testing contracts. Link to those explanations rather than repeating them.
 
+To evaluate a change to [repository instructions](../AGENTS.md) or skills, use the [sample tasks](testing/agent-workflows.md) to compare the checks and decisions an agent makes.
+
 ### Maintain translated guides
 
 The English [README](../README.md), [user guide](user-guide.md), and [troubleshooting guide](troubleshooting.md) are the reference texts for their translations in [`translations/`](translations/).
@@ -53,4 +55,4 @@ The English [README](../README.md), [user guide](user-guide.md), and [troublesho
 
 Documentation Markdown is not generated from interface strings. Adding or editing a guide does not require regenerating locale bundles. Interface translations follow the [internationalization guide](architecture/i18n.md).
 
-For documentation-only changes, check local links, images, commands, and the diff. Code, configuration, and dependency changes also require `yarn verify` and the additional checks described in [Testing contracts](testing/contracts.md). When prose disagrees with the implementation, check the code and executable checks before updating it.
+For documentation-only changes, run [`yarn docs:check`](testing/contracts.md#documentation-checks) and review the changed instructions, images and diff. Code, configuration, and dependency changes also require `yarn verify` and the additional checks described in [Testing contracts](testing/contracts.md). When prose disagrees with the implementation, check the code and executable checks before updating it.

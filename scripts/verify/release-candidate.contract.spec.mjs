@@ -212,6 +212,8 @@ describe('release candidate provenance', () => {
 })
 
 describe('release workflow trust boundaries', () => {
+  const checkoutRef = (expression, prefix = '') => `ref: ${prefix}\${{ ${expression} }}`
+  const mutableTag = checkoutRef('inputs.version', 'v')
   const load = async () => ({
     candidate: await readFile(new URL('../../.github/workflows/cd.yml', import.meta.url), 'utf8'),
     publish: await readFile(new URL('../../.github/workflows/publish.yml', import.meta.url), 'utf8'),
@@ -231,9 +233,9 @@ describe('release workflow trust boundaries', () => {
           '      - run: gh release download\n      - name: Validate requested version',
         ),
     ],
-    ['mutable validation checkout', text => text.replace('ref: ${{ github.sha }}', 'ref: v${{ inputs.version }}')],
+    ['mutable validation checkout', text => text.replace(checkoutRef('github.sha'), mutableTag)],
     ['disabled digest enforcement', text => text.replace('digest-mismatch: error', 'digest-mismatch: warn')],
-    ['mutable store checkout', text => text.replace('ref: ${{ needs.validate-candidate.outputs.commit }}', 'ref: v${{ inputs.version }}')],
+    ['mutable store checkout', text => text.replace(checkoutRef('needs.validate-candidate.outputs.commit'), mutableTag)],
     ['missing candidate validation', text => text.replace('run: node scripts/verify/release-candidate.mjs', 'run: echo bypassed')],
   ])('rejects %s', async (_label, mutate) => {
     const { candidate, publish } = await load()

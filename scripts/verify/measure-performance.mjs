@@ -324,7 +324,7 @@ try {
     results.push(runResults)
   }
   fs.mkdirSync(path.dirname(outputPath), { recursive: true })
-  await page.screenshot({ path: outputPath.endsWith('.json') ? outputPath.slice(0, -5) + '.png' : outputPath + '.png' })
+  await page.screenshot({ path: `${outputPath.replace(/\.json$/, '')}.png` })
   const report = {
     capturedAt: new Date().toISOString(), platform: `${os.platform()} ${os.release()} ${os.arch()}`, instrumentation,
     browser: context.browser().version(), extension, geometry, controlsPrecondition, membershipColor,

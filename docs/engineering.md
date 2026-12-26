@@ -13,6 +13,29 @@ For local setup and verification, start with [Contributing](../CONTRIBUTING.md).
 | [Content script](../entrypoints/content/index.tsx) | Starts and disposes sessions on supported YouTube video pages |
 | [Toolbar popup](../entrypoints/popup/main.tsx) | Provides the extension's popup controls |
 | [Settings page](../entrypoints/settings/main.tsx) | Renders `settings.html` inside an extension iframe over the player |
+| [Background handler](../entrypoints/background.ts) | Delivers packaged locale and CSS assets to the extension |
+
+## Find a focused test
+
+Pick the row that matches the observed behavior. Start with one failing example, then check the [required gates](../CONTRIBUTING.md#verify-your-change) for the full diff. Browser examples use local pages and need [Playwright Chromium](../CONTRIBUTING.md#run-a-development-build).
+
+| What changed | Start reading here | First check from the repository root |
+| --- | --- | --- |
+| A new video keeps the old session | [Page transitions](../entrypoints/content/bootstrap/ContentBootstrap.ts) | `yarn e2e e2e/scenarios/session/navigation.fixture.spec.ts` |
+| Live, replay or pending chat is misidentified | [Source decision](../entrypoints/content/runtime/resolveChatDecision.ts) | `yarn test:core entrypoints/content/runtime/resolveChatDecision.unit.spec.ts` |
+| No chat or missing controls | [YouTube probes](../entrypoints/content/platform/youtube/selectorCatalog.ts) | `yarn e2e e2e/scenarios/session/noChat.fixture.spec.ts` |
+| A borrowed chat reloads or disappears on exit | [Iframe ownership](../entrypoints/content/runtime/resources/ChatIframeLease.ts) | `yarn e2e e2e/scenarios/session/borrowedChat.fixture.spec.ts` |
+| Dragging or resizing | [Panel geometry](../entrypoints/content/overlay/useOverlayGeometry.ts) | `yarn e2e e2e/scenarios/overlay/moveAndResize.fixture.spec.ts` |
+| Chat appearance | [Style compiler](../entrypoints/content/style/compileStylePatch.ts) and [iframe CSS](../entrypoints/content/features/YTDLiveChatIframe/styles/README.md) | `yarn e2e e2e/scenarios/chat/appearance.fixture.spec.ts` |
+| A setting reverts or fails to reach another tab | [Storage](../shared/settings/repository.ts) | `yarn test:dom shared/runtime/persistenceRecovery.dom.spec.ts` |
+| Previewing a change in chat | [Settings frame](../entrypoints/content/settings/SettingsFrame.tsx) | `yarn e2e e2e/scenarios/settings/changesInChat.fixture.spec.ts` |
+| Importing or exporting a backup | [Backup format](../shared/settings/backup.ts) and [popup](../entrypoints/popup/components/DataTransfer.tsx) | `yarn e2e e2e/scenarios/popup/backup.fixture.spec.ts` |
+| UI language or direction | [Translation sources](../shared/i18n/assets/) and [generation](architecture/i18n.md) | `yarn locales:check` |
+| Production CSS or locale loading | [Asset handler](../shared/runtime/serveExtensionAsset.ts) | `yarn verify:asset-delivery` |
+| Settings frame embedding | [Frame policy](../config/packagePolicy.ts) and [manifest](../wxt.config.ts) | `yarn verify:settings-embedding` |
+| Manifest or ZIP contents | [Package contract](testing/contracts.md#package-contract) | `yarn test:package` |
+| Browser diagnostics | [Overlay inspector](../scripts/verify/inspect-overlay.mjs) | `yarn verify:overlay-cli` |
+| Test reporting or skips | [Playwright reporters](../e2e/reporters/) | `yarn test:contracts tests/contracts/canary-summary.contract.spec.ts` |
 
 ## Content lifecycle
 
@@ -66,6 +89,6 @@ The [typed scenario tools](../e2e/support/youtubeScenario/) keep page constructi
 
 Run `yarn verify` for code, configuration, or dependency changes. Additional browser and package checks depend on the change; [Testing contracts](testing/contracts.md) explains which checks to run and where new tests belong.
 
-Production packages request only `storage`, inject content scripts only on `https://www.youtube.com/*`, and exclude test files and fixtures. Chrome scopes public resources to the same HTTPS origin; Firefox MV2 exposes only the settings page through its resource list. Package checks enforce those rules and the exact extension-page CSP in both manifest formats. After building the production Chrome extension, `node scripts/verify/settings-embedding.browser-test.mjs` checks normal YouTube embedding and rejects an allowed immediate parent under a hostile ancestor without external network access. Diagnostic reports exclude URLs, video IDs, chat text, usernames, and other user-specific content.
+Production packages request only `storage`, inject content scripts only on `https://www.youtube.com/*`, and exclude test files and fixtures. Chrome scopes public resources to the same HTTPS origin. Firefox MV2 exposes only the settings page through its resource list. Package checks enforce those rules and the exact extension-page CSP in both manifest formats. [Production browser checks](testing/contracts.md#connection-policy-regression) exercise asset delivery and frame embedding offline. Diagnostic reports exclude URLs, video IDs, chat text, usernames, and other user-specific content.
 
 Release candidates and store submission use separate manual workflows. Publication verifies the candidate's hashes and submits the same ZIPs without rebuilding. See the [maintainer guide](maintainers/README.md) for real-browser verification and release procedures.

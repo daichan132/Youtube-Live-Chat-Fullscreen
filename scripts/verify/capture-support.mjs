@@ -11,14 +11,14 @@ export const parseCaptureViewport = value => {
   return { width, height }
 }
 
-export const parseCaptureArgs = argv => {
+export const parseVerificationArgs = (argv, flags) => {
   const args = new Map()
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     if (!arg.startsWith('--')) throw new Error('Unexpected positional argument. Use --url-includes or --target-id.')
     const separator = arg.indexOf('=')
     const key = arg.slice(2, separator === -1 ? undefined : separator)
-    if (BOOLEAN_OPTIONS.has(key)) {
+    if (flags.has(key)) {
       if (separator !== -1) throw new Error(`--${key} does not accept a value`)
       args.set(key, true)
     } else {
@@ -27,6 +27,11 @@ export const parseCaptureArgs = argv => {
       args.set(key, value)
     }
   }
+  return args
+}
+
+export const parseCaptureArgs = argv => {
+  const args = parseVerificationArgs(argv, BOOLEAN_OPTIONS)
   if (args.has('video-only') && !args.has('background')) throw new Error('--video-only requires --background')
   if (args.has('require-composer') && !args.has('background')) throw new Error('--require-composer requires --background')
   if (args.has('viewport') && !args.has('background')) throw new Error('--viewport requires --background')

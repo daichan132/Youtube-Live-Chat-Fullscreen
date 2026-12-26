@@ -19,9 +19,9 @@ const timingKeys = [
 const numeric = value => (typeof value === 'number' && Number.isFinite(value) ? value : null)
 export function classify(raw) {
   try {
-    const u = new URL(raw),
-      p = u.pathname.toLowerCase(),
-      host = u.hostname
+    const u = new URL(raw)
+    const p = u.pathname.toLowerCase()
+    const host = u.hostname
     if (host === 'www.youtube.com') {
       if (p === '/live_chat' || p === '/live_chat_replay') return 'chat-document'
       if (p.startsWith('/youtubei/v1/live_chat/')) return 'chat-api'
@@ -78,9 +78,9 @@ export class NetworkJournal {
       !['network.beforeRequestSent', 'network.responseStarted', 'network.responseCompleted', 'network.fetchError'].includes(message.method)
     )
       return
-    const p = message.params,
-      request = p?.request,
-      id = request?.request ? `${request.request}:${p.redirectCount ?? 0}` : null
+    const p = message.params
+    const request = p?.request
+    const id = request?.request ? `${request.request}:${p.redirectCount ?? 0}` : null
     if (!id || this.fatal) return
     let item = this.pending.get(id)
     if (message.method === 'network.beforeRequestSent') {

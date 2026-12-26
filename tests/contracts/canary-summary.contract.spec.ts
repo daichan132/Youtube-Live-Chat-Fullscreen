@@ -1,12 +1,12 @@
 import { execFile } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { isAbsolute, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { describe, expect, it } from 'vitest'
-import { CANARY_PROJECT_NAME } from '../../e2e/config/projectNames'
+import { CANARY_PROJECT_NAME, FIXTURE_PROJECT_NAME, PRODUCTION_CHROME_PROJECT_NAME } from '../../e2e/config/projectNames'
 import {
   type CanaryTestOutcome,
   renderCanarySummary,
@@ -32,16 +32,36 @@ test('local archive is skipped', () => { test.skip(true, ${JSON.stringify(skipRe
   if (info.retry === 0) throw new Error('Synthetic transient failure')
 })`,
   skipped: `test('local archive is skipped', () => { test.skip(true, ${JSON.stringify(skipReason)}) })`,
+  artifact: `test('a failed interaction', async ({}, info) => {
+  await info.attach('screenshot', { path: 'package.json' })
+  await info.attach('extension-diagnostics', { path: 'manifest.json' })
+  throw new Error('Private page error')
+})`,
+  cache: `test('has a cache for this run', async () => {
+  const { writeFile } = await import('node:fs/promises')
+  const path = process.env.YLC_LIVE_CACHE_FILE
+  if (!path) throw new Error('Missing run cache')
+  await writeFile(path, 'fixture')
+  await writeFile('cache-path.txt', path)
+})`,
 }
 
-const runReporterFixture = async (requireClean: boolean, scenario: keyof typeof fixtureTests = 'mixed') => {
+const runReporterFixture = async (
+  requireClean: boolean,
+  scenario: keyof typeof fixtureTests = 'mixed',
+  project: string = CANARY_PROJECT_NAME,
+) => {
   const directory = await mkdtemp(join(tmpdir(), 'ylc-canary-reporter-'))
   const configPath = join(directory, 'playwright.config.ts')
-  const jsonPath = join(directory, 'canary-summary.json')
+  const isCanary = project === CANARY_PROJECT_NAME
+  const jsonPath = isCanary ? join(directory, 'canary-summary.json') : join(directory, 'test-results', `${project}-summary.json`)
   const markdownPath = join(directory, 'step-summary.md')
 
   try {
     await writeFile(join(directory, 'package.json'), '{"type":"module"}\n')
+    await mkdir(join(directory, 'content-scripts'))
+    await writeFile(join(directory, 'manifest.json'), '{"version":"1.2.3"}')
+    await writeFile(join(directory, 'content-scripts/content.js'), 'example')
     await writeFile(
       configPath,
       `import sourceConfig from ${JSON.stringify(join(projectRoot, 'playwright.config.ts'))}
@@ -50,14 +70,14 @@ import { resolve } from 'node:path'
 const reporters = typeof sourceConfig.reporter === 'string' ? [[sourceConfig.reporter]] : sourceConfig.reporter
 export default {
   ...sourceConfig,
-  globalSetup: undefined,
+  globalSetup: ${JSON.stringify(join(projectRoot, 'e2e/global-setup.ts'))},
   reporter: reporters?.map(([name, ...options]) => [
     name.startsWith('.') ? resolve(${JSON.stringify(projectRoot)}, name) : name,
     ...options,
   ]),
   outputDir: ${JSON.stringify(join(directory, 'test-results'))},
   retries: ${scenario === 'flaky' || scenario === 'expectedFailureRetry' ? 1 : 0},
-  projects: [{ name: ${JSON.stringify(CANARY_PROJECT_NAME)}, testDir: ${JSON.stringify(directory)}, testMatch: 'reporter.fixture.spec.ts' }],
+  projects: [{ name: ${JSON.stringify(project)}, testDir: ${JSON.stringify(directory)}, testMatch: 'reporter.fixture.spec.ts' }],
 }
 `,
     )
@@ -76,7 +96,8 @@ ${fixtureTests[scenario]}
       env: {
         ...process.env,
         YLC_CANARY_REQUIRE_CLEAN: requireClean ? '1' : '0',
-        YLC_CANARY_SUMMARY_PATH: jsonPath,
+        YLC_EXTENSION_OUTPUT_DIR: directory,
+        YLC_CANARY_SUMMARY_PATH: join(directory, 'canary-summary.json'),
         GITHUB_STEP_SUMMARY: markdownPath,
         PLAYWRIGHT_HTML_OPEN: 'never',
         PLAYWRIGHT_HTML_OUTPUT_DIR: join(directory, 'html-report'),
@@ -93,18 +114,76 @@ ${fixtureTests[scenario]}
       try {
         return await readFile(file, 'utf8')
       } catch (error) {
-        throw new Error(`Canary reporter did not write ${file}\n${output}`, { cause: error })
+        throw new Error(`Playwright reporter did not write ${file}\n${output}`, { cause: error })
+      }
+    }
+    const json = JSON.parse(await readArtifact(jsonPath))
+    if (!isCanary) {
+      for (const { artifacts } of json.attention) {
+        for (const artifact of artifacts) {
+          expect(isAbsolute(artifact)).toBe(false)
+          expect(artifact.startsWith('..')).toBe(false)
+          expect((await readFile(join(directory, 'test-results', artifact))).length).toBeGreaterThan(0)
+        }
       }
     }
     return {
       ...result,
-      json: JSON.parse(await readArtifact(jsonPath)),
+      cache: scenario === 'cache' ? await readArtifact(join(directory, 'cache-path.txt')) : null,
+      json,
       markdown: await readArtifact(markdownPath),
     }
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
 }
+
+describe('Local browser evidence', () => {
+  it.each([
+    ['mixed', FIXTURE_PROJECT_NAME, 'degraded', 0, { executed: 1, passed: 1, skipped: 1 }],
+    ['skipped', FIXTURE_PROJECT_NAME, 'not-run', 1, { executed: 0, skipped: 1 }],
+    ['expectedFailure', FIXTURE_PROJECT_NAME, 'failed', 1, { executed: 1, failed: 1 }],
+    ['flaky', FIXTURE_PROJECT_NAME, 'degraded', 0, { passed: 0, flaky: 1, retried: 1 }],
+    ['artifact', PRODUCTION_CHROME_PROJECT_NAME, 'failed', 1, { failed: 1, retried: 0 }],
+  ] as const)(
+    'reports %s from the real runner',
+    async (scenario, project, state, exit, counts) => {
+      const result = await runReporterFixture(false, scenario, project)
+      expect(result.exitCode, result.stdout + result.stderr).toBe(exit)
+      expect(result.json).toMatchObject({
+        ...counts,
+        project,
+        state,
+        build: { directory: 'custom', version: '1.2.3', contentSha256: expect.stringMatching(/^[a-f0-9]{64}$/) },
+        attention: [{ file: 'reporter.fixture.spec.ts', line: expect.any(Number) }],
+      })
+      expect(result.markdown).toContain(`${project} (${state})`)
+      expect(JSON.stringify(result.json)).not.toContain('Private page error')
+      if (scenario === 'flaky') expect(result.json.attention[0].attempts).toEqual(['failed', 'passed'])
+      if (scenario === 'artifact') {
+        expect(result.json.attention[0].artifacts).toEqual(
+          expect.arrayContaining([
+            expect.stringContaining('screenshot'),
+            expect.stringContaining('extension-diagnostics'),
+            expect.stringMatching(/trace\.zip$/),
+          ]),
+        )
+      }
+    },
+    20_000,
+  )
+
+  it('isolates and cleans up the canary cache between runs', async () => {
+    const first = await runReporterFixture(false, 'cache')
+    const second = await runReporterFixture(false, 'cache')
+    expect(first.cache).toBeTruthy()
+    expect(first.cache).not.toBe(second.cache)
+    for (const result of [first, second]) {
+      expect(result.exitCode, result.stdout + result.stderr).toBe(0)
+      await expect(readFile(result.cache ?? '')).rejects.toMatchObject({ code: 'ENOENT' })
+    }
+  }, 30_000)
+})
 
 const passed: CanaryTestOutcome = {
   title: 'live › auto open',

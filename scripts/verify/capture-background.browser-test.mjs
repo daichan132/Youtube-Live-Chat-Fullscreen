@@ -8,6 +8,7 @@ import { liveStream } from '../../e2e/support/youtubeScenario/pages.ts'
 import { decodePng } from '../../e2e/support/pixelMetrics.ts'
 import { captureFullscreenSurface, hasUsableNativeComposer, resolveCapturePage } from './capture-support.mjs'
 import { applyExtensionSettings } from './extension-settings.mjs'
+import { readOverlaySummary } from './overlay-summary.mjs'
 import { createBackgroundPage, findLoadedExtension } from './verification-target.mjs'
 
 // Offline fixture only: verifies native fullscreen, the production extension,
@@ -128,6 +129,14 @@ try {
   assert.equal(result.state.backgroundColor, 'rgba(0, 0, 0, 0.22)')
   assert.equal(result.state.backdropFilter, 'none')
   assert.equal(result.state.composerAvailable, true)
+  assert.deepEqual(await readOverlaySummary(capture), {
+    fullscreen: true,
+    extensionDomMounted: true,
+    overlayMounted: true,
+    enabled: true,
+    chatAvailability: 'ready',
+    assessment: 'overlay-mounted',
+  })
   const composer = capture
     .frameLocator('#shadow-root-live-chat iframe:not([data-ylc-settings-frame])')
     .getByRole('textbox', { name: 'Offline fixture composer' })

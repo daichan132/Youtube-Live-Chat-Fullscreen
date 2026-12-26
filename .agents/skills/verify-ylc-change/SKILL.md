@@ -9,11 +9,11 @@ Use the requested diff and expected behavior as the target. For a fix, replay th
 
 ## Choose checks for this diff
 
-Follow [testing contracts](../../../docs/testing/contracts.md#commands) and `AGENTS.md`. Use the relevant [risk table](references/risk-routing.md) rows to choose scenarios, including production checks for asset delivery and settings embedding.
+Follow [testing contracts](../../../docs/testing/contracts.md#commands) and `AGENTS.md`. Use the [risk table](references/risk-routing.md) to select the relevant scenarios and the [test map](../../../docs/engineering.md#find-a-focused-test) to find a first command.
 
 - Code, configuration or dependencies require `yarn verify`. This gate does not run browser scenarios.
 - Runtime behavior also needs focused deterministic `yarn e2e` fixtures. Assert the resulting state across the affected transition. Before accepting absent UI on a no-chat video, prove the content session is running.
-- Package, manifest, locale inventory or build-tool changes need `yarn test:package` for fresh Chrome and Firefox production packages. ZIP startup and real YouTube compatibility are separate claims.
+- Package, manifest, locale inventory or build-tool changes need `yarn test:package` for fresh Chrome and Firefox production packages. For [package, manifest, Firefox source or release changes](../../../CONTRIBUTING.md#verify-your-change), follow with `yarn verify:firefox-source`.
 - Prove interaction with real input and paint with pixels in the affected engine. See [browser evidence](references/browser-evidence.md) for those checks, build identity and authentication. Use [performance and endurance](references/performance-and-endurance.md) for timing, memory or stability claims.
 
 For [canaries](../../../docs/testing/contracts.md#canary), skip only YouTube-owned prerequisites. With a usable source, YLC enabled and fullscreen settled, missing expected UI is a failure. Check [verification traps](references/verification-traps.md) for skips, retries, stale builds or suspicious passes.
@@ -22,4 +22,4 @@ For [canaries](../../../docs/testing/contracts.md#canary), skip only YouTube-own
 
 For a review, report gaps without editing. During implementation, run the applicable gates, fix regressions introduced by the change and rerun affected checks. Reuse valid results for unchanged inputs. If a gate is blocked, complete independent checks and identify what remains unproven. Keep commits, pushes and publication within the user's authorization.
 
-Report the tested diff or artifact, commands, outcomes and limitations. Separate baseline failures from regressions. For browser runs include executed, skipped, failed and retried counts, plus the loaded build and dedicated profile for real-browser checks.
+Report the tested diff or artifact, commands, outcomes and limitations. Separate baseline failures from regressions. Use the [browser results](../../../docs/testing/contracts.md#browser-results) to report executed, skipped, failed and retried counts. For real-browser checks identify the loaded build and dedicated profile.

@@ -15,7 +15,7 @@ Fill in what applies, delete what doesn't, and say so if you couldn't run a chec
 
 <!-- List only commands and manual checks you actually ran. Remove checks that do not apply. -->
 
-Follow the [verification guide](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/blob/main/CONTRIBUTING.md#verify-your-change) for the checks required by this change. For documentation-only changes, report link, command, and diff checks.
+Follow the [verification guide](https://github.com/daichan132/Youtube-Live-Chat-Fullscreen/blob/main/CONTRIBUTING.md#verify-your-change) for the checks required by this change. For documentation-only changes, report `yarn docs:check` and your review of the diff.
 
 - [ ] `yarn verify` for code, configuration, or dependency changes
 - [ ] `yarn test:package` for package, manifest, or build changes
@@ -25,7 +25,7 @@ Follow the [verification guide](https://github.com/daichan132/Youtube-Live-Chat-
 
 ## Browser behavior
 
-<!-- For runtime changes, cover the relevant live / archive / no-chat and Chrome / Firefox boundaries. Write "Not applicable" for documentation-only changes. -->
+<!-- For runtime changes, cover the relevant live / archive / no-chat cases and browsers. Include executed, skipped, failed and retried counts. Keep page URLs, video IDs, usernames and chat content private. -->
 
 ## Screenshots
 

@@ -13,7 +13,7 @@ export default defineConfig({
   forbidOnly: process.env.YLC_ALLOW_ONLY !== '1',
   // Each worker has a browser of its own without a window, so tests on local pages do not disturb each other.
   fullyParallel: true,
-  reporter: [['html'], ['./e2e/reporters/canarySummary.ts']],
+  reporter: [['html', { open: 'never' }], ['./e2e/reporters/fixtureSummary.ts'], ['./e2e/reporters/canarySummary.ts']],
   use: {
     locale: 'en-US',
     timezoneId: 'Asia/Tokyo',

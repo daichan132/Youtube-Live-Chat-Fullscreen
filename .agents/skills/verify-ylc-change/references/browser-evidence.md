@@ -22,7 +22,7 @@ Match the intended page, profile, and build first. Missing overlay DOM outside f
 | Incomplete capabilities or loading iframe | Initially disabled controls can be pending. Observe sanitized status, probes, and bounded events until convergence or a concrete failure; persistent pending needs investigation, not indefinite waiting or longer retries. |
 | Settled usable source, YLC enabled, expected presentation missing | Treat the missing UI as an extension failure and investigate the responsible boundary. |
 
-Use the [inspector](../../../../docs/maintainers/verification-browser.md#状態確認) on the intended tab. Select a unique route with `--url-includes` or an exact `--target-id`. Multiple matches stop inspection. Read `fullscreen`, `extensionDomMounted` and `overlayMounted` separately. Exit 0 permits absent DOM outside fullscreen and a host alone in fullscreen. Exit 2 means no marker in fullscreen, which can be correct for no-chat. Omit the raw URL from reports.
+Use [`yarn verify:overlay --summary`](../../../../docs/maintainers/verification-browser.md#状態確認) on the intended tab. Select a unique route with `--url-includes` or an exact `--target-id`. Read the switch, chat availability and overlay separately. A single snapshot cannot prove startup, convergence or paint. The detailed mode has different exit semantics and includes the raw URL.
 
 Old sample videos can disappear. A replacement source can establish tool operation or current compatibility, but cannot replace the original reported reproduction. Playback errors and readable chat can coexist: qualify video playback, native chat, YLC presentation, and input evidence separately.
 

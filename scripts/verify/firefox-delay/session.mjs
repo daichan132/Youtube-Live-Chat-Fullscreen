@@ -87,7 +87,6 @@ export async function startFirefox({ firefox, extensionPath, out, port }) {
   let marionetteSequence = 0
   const marionettePending = new Map()
   let marionetteBuffer = Buffer.alloc(0)
-  let handshake
   tcp.on('data', chunk => {
     marionetteBuffer = Buffer.concat([marionetteBuffer, chunk])
     while (true) {
@@ -97,10 +96,7 @@ export async function startFirefox({ firefox, extensionPath, out, port }) {
       if (marionetteBuffer.length < colon + 1 + bytes) return
       const packet = JSON.parse(marionetteBuffer.subarray(colon + 1, colon + 1 + bytes).toString())
       marionetteBuffer = marionetteBuffer.subarray(colon + 1 + bytes)
-      if (!Array.isArray(packet)) {
-        handshake = packet
-        continue
-      }
+      if (!Array.isArray(packet)) continue // Initial handshake
       const entry = marionettePending.get(packet[1])
       if (!entry) continue
       marionettePending.delete(packet[1])
@@ -117,7 +113,7 @@ export async function startFirefox({ firefox, extensionPath, out, port }) {
       const id = ++marionetteSequence
       const timeout = setTimeout(() => {
         marionettePending.delete(id)
-        reject(new Error('Marionette timed out: ' + method))
+        reject(new Error(`Marionette timed out: ${method}`))
       }, 20000)
       marionettePending.set(id, {
         resolve: value => {
@@ -130,7 +126,7 @@ export async function startFirefox({ firefox, extensionPath, out, port }) {
         },
       })
       const packet = JSON.stringify([0, id, method, params])
-      tcp.write(Buffer.byteLength(packet) + ':' + packet)
+      tcp.write(`${Buffer.byteLength(packet)}:${packet}`)
     })
   await delay(100)
   const session = await marionette('WebDriver:NewSession', { webSocketUrl: true })
@@ -168,7 +164,7 @@ export async function startFirefox({ firefox, extensionPath, out, port }) {
       const id = ++sequence
       const timeout = setTimeout(() => {
         pending.delete(id)
-        reject(new Error('BiDi timed out: ' + method))
+        reject(new Error(`BiDi timed out: ${method}`))
       }, 20000)
       pending.set(id, {
         resolve: value => {
@@ -182,7 +178,7 @@ export async function startFirefox({ firefox, extensionPath, out, port }) {
       })
       ws.send(JSON.stringify({ id, method, params }))
     })
-  const install = await cmd('webExtension.install', { extensionData: { type: 'path', path: extensionPath } })
+  await cmd('webExtension.install', { extensionData: { type: 'path', path: extensionPath } })
   const execute = async script =>
     (await marionette('WebDriver:ExecuteScript', { script, args: [], newSandbox: false, sandbox: 'default', scriptTimeout: 15000 }))?.value
   const evaluate = async (context, expression) => {

@@ -1,30 +1,18 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { errors } from '@playwright/test'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PAGE_HELPERS_INIT_SCRIPT } from '../support/pageHelpers'
 import { findLiveUrlWithChat } from './liveUrl'
 
-// Worker-to-worker disk caching is outside these discovery cases. Keep the
-// real DOM decisions while isolating them from another browser run's cache.
-vi.mock('node:fs', async importOriginal => {
-  const actual = await importOriginal<typeof import('node:fs')>()
-  return {
-    ...actual,
-    default: {
-      ...actual,
-      readFileSync: () => {
-        throw Object.assign(new Error('No cached live URL'), { code: 'ENOENT' })
-      },
-      writeFileSync: () => {},
-    },
-  }
-})
-
 const liveUrl = 'https://www.youtube.com/watch?v=live-discovery-fixture'
 const searchUrl = 'https://www.youtube.com/results?search_query=fixture'
 const originalHelpers = Object.getOwnPropertyDescriptor(window, '__ylcHelpers')
 
 beforeEach(() => {
+  vi.stubEnv('YLC_LIVE_CACHE_FILE', undefined)
   vi.stubEnv('YLC_LIVE_URL', liveUrl)
   PAGE_HELPERS_INIT_SCRIPT()
 })
@@ -92,6 +80,25 @@ const createPage = (
 }
 
 describe('live canary source discovery', () => {
+  it('reuses a stream only within the run and keeps its identity out of discovery logs', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'ylc-discovery-'))
+    const cache = join(directory, 'live.txt')
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    try {
+      vi.stubEnv('YLC_LIVE_CACHE_FILE', cache)
+      await expect(findLiveUrlWithChat(createPage(), { searchUrls: [] })).resolves.toBe(liveUrl)
+      expect(await readFile(cache, 'utf8')).toBe(liveUrl)
+      vi.stubEnv('YLC_LIVE_URL', '')
+      await expect(findLiveUrlWithChat(createPage(), { searchUrls: [] })).resolves.toBe(liveUrl)
+      vi.stubEnv('YLC_LIVE_CACHE_FILE', join(directory, 'another-run.txt'))
+      await expect(findLiveUrlWithChat(createPage(), { searchUrls: [] })).resolves.toBeNull()
+      expect(log.mock.calls.flat().join(' ')).not.toMatch(/youtube\.com|live-discovery-fixture/)
+    } finally {
+      log.mockRestore()
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
   it('selects a real ready chat even when a viewer quotes an unavailable phrase', async () => {
     await expect(findLiveUrlWithChat(createPage(), { searchUrls: [] })).resolves.toBe(liveUrl)
   })

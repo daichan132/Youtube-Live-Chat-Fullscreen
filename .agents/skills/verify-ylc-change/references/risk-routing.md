@@ -22,7 +22,7 @@ Use behavior and diff scope together. Read only rows relevant to the current cha
 
 ## Production browser checks
 
-Use the production Chrome build (`yarn build` if needed) for these checks. Choose by the behavior changed.
+Each command builds production Chrome and uses local pages. Pick the check for the affected boundary.
 
-- **Packaged runtime asset delivery** — Run `node scripts/verify/connection-policy.browser-test.mjs` under the [connection policy contract](../../../../docs/testing/contracts.md#connection-policy-regression). Report-only violations can coexist with HTTP 200. Check policy errors and UI under all three policies. Settings rendering under enforcement is outside this test.
-- **Settings frame embedding or ancestor policy** — Run `node scripts/verify/settings-embedding.browser-test.mjs` as described in [engineering](../../../../docs/engineering.md#verification-and-release). Verify allowed embedding and rejection under a hostile ancestor, even with an allowed immediate parent.
+- **Packaged runtime asset delivery** — Run [`yarn verify:asset-delivery`](../../../../docs/testing/contracts.md#connection-policy-regression). Check policy errors and UI under all three policies, even with HTTP 200. This check does not cover settings rendering under enforcement.
+- **Settings frame embedding or ancestor policy** — Run [`yarn verify:settings-embedding`](../../../../docs/testing/contracts.md#connection-policy-regression). Verify allowed embedding and rejection under a hostile ancestor, even with an allowed immediate parent.
