@@ -88,11 +88,14 @@ test('names the icons in the header for the pointer and the keyboard, but not af
       const { opacity, content } = getComputedStyle(element.parentElement as Element, '::after')
       return opacity === '1' ? content : null
     })
+  const helpDelay = (button: Locator) =>
+    button.evaluate(element => getComputedStyle(element.parentElement as Element, '::after').transitionDelay)
   const undo = settings.undo()
   await expect(undo).toBeDisabled()
   expect(await help(undo)).toBeNull()
   const { x, y } = await centerOf(undo)
   await page.mouse.move(x, y)
+  await expect.poll(() => helpDelay(undo)).toBe('0.5s')
   await expect.poll(() => help(undo), 'also of a button that is not available').toContain('Undo style change')
   await page.mouse.move(2, 2)
   await expect.poll(() => help(undo)).toBeNull()
@@ -100,6 +103,7 @@ test('names the icons in the header for the pointer and the keyboard, but not af
   await settings.settingsTab().focus()
   await page.keyboard.press('Tab')
   await expect(settings.closeButton()).toBeFocused()
+  expect(await helpDelay(settings.closeButton())).toBe('0s')
   await expect.poll(() => help(settings.closeButton())).toContain('Close')
 
   await settings.switch('Show Usernames').click()

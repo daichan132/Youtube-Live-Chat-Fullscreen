@@ -23,6 +23,7 @@ import { useOverlayTooltipHover } from './useOverlayTooltipHover'
 
 const ICON_STROKE_WIDTH = 1.55
 const CONTROL_GAP = 2
+const TOOLTIP_HOVER_DELAY_MS = 500
 const TOOLTIP_GAP = 6
 const TOOLTIP_VIEWPORT_PADDING = 8
 const CONTROL_SELECTORS = {
@@ -184,7 +185,7 @@ export const OverlayControlRail = ({
   useEffect(() => {
     setHoverReady(null)
     if (!hoveredControl || !tooltipEnabled) return
-    const timer = window.setTimeout(() => setHoverReady(hoveredControl), 200)
+    const timer = window.setTimeout(() => setHoverReady(hoveredControl), TOOLTIP_HOVER_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [hoveredControl, tooltipEnabled])
   const tooltipControl = hoveredControl ? (hoverReady === hoveredControl ? hoverReady : null) : focusedControl

@@ -129,7 +129,7 @@ describe('overlay menu dismissal and visual help', () => {
     const settings = screen.getByRole('button', { name: 'content.aria.openSettings' })
     const drag = screen.getByRole('button', { name: 'content.aria.dragToMove' })
     fireEvent.mouseEnter(settings)
-    act(() => vi.advanceTimersByTime(200))
+    act(() => vi.advanceTimersByTime(500))
     expect(view.container.querySelector('[data-ylc-control-tooltip]')).toHaveTextContent('content.aria.openSettings')
     // jsdom does not model the browser's keyboard/pointer focus modality.
     // Real-input fixture coverage verifies its :focus-visible decision.
@@ -155,7 +155,7 @@ describe('overlay menu dismissal and visual help', () => {
       vi.spyOn(drag, 'matches').mockImplementation(selector => selector === ':focus-visible' || matches(selector))
       act(() => drag.focus())
       fireEvent.mouseEnter(drag)
-      act(() => vi.advanceTimersByTime(200))
+      act(() => vi.advanceTimersByTime(500))
       const tooltip = () => view.container.querySelector('[data-ylc-control-tooltip]')
       expect(tooltip()).not.toBeNull()
       fireEvent.keyDown(drag, { key: 'Escape' })
@@ -179,7 +179,7 @@ describe('overlay menu dismissal and visual help', () => {
     fireEvent.pointerDown(screen.getByTestId('resize'))
     expect(placement()).toHaveAttribute('aria-expanded', 'true')
   })
-  it('waits 200ms on each hovered icon and cancels pending help on leave or unmount', () => {
+  it('waits 500ms on each hovered icon and cancels pending help on leave or unmount', () => {
     vi.useFakeTimers()
     try {
       const view = render(<OverlayControlRail {...props} />)
@@ -187,7 +187,7 @@ describe('overlay menu dismissal and visual help', () => {
       const drag = screen.getByRole('button', { name: 'content.aria.dragToMove' })
       const tooltip = () => view.container.querySelector('[data-ylc-control-tooltip]')
       fireEvent.mouseEnter(settings)
-      act(() => vi.advanceTimersByTime(199))
+      act(() => vi.advanceTimersByTime(499))
       expect(tooltip()).toBeNull()
       act(() => vi.advanceTimersByTime(1))
       expect(tooltip()).toHaveTextContent('content.aria.openSettings')
@@ -196,11 +196,11 @@ describe('overlay menu dismissal and visual help', () => {
       fireEvent.mouseEnter(drag)
       act(() => vi.advanceTimersByTime(100))
       fireEvent.mouseLeave(drag)
-      act(() => vi.advanceTimersByTime(200))
+      act(() => vi.advanceTimersByTime(500))
       expect(tooltip()).toBeNull()
       fireEvent.mouseEnter(settings)
       view.unmount()
-      act(() => vi.advanceTimersByTime(200))
+      act(() => vi.advanceTimersByTime(500))
       expect(vi.getTimerCount()).toBe(0)
     } finally {
       vi.useRealTimers()
