@@ -15,7 +15,7 @@ These pictures explain the extension in the introductions and guides. They carry
 
 ## What is real and what is drawn
 
-- **Real:** the chat panel and buttons in `controls`. They were captured on 2026-12-25 in Chromium from a testing build of commit `adef939b`, so details can differ from the version in the stores. The names, messages and Super Chat amounts are made up, and the video behind them is a darkened frame of the [README demo](../readme/README.md). The labels and lines were added on top, and messages cut off by the top edge of the list were hidden.
+- **Real:** the chat panel and buttons in `controls`. They were captured on 2026-12-25 in Chromium from a testing build of commit `adef939b`, so details can differ from the version in the stores. The names, messages and Super Chat amounts are made up, and the video behind them is a darkened frame of the [original README demo](../readme/README.md). The labels and lines were added on top, and messages cut off by the top edge of the list were hidden.
 - **Drawn:** everything else. The scenes are computer-generated, and their chat panels and players are simplified. For the exact look of each preset, see the [guide figures](../guide/README.md).
 
 ## Change the words
