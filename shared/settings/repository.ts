@@ -1,4 +1,5 @@
-import { storage } from 'wxt/utils/storage'
+import { dequal } from 'dequal/lite'
+import { type Browser, browser } from 'wxt/browser'
 import { type LocaleCode, resolveLanguageCode } from '@/shared/i18n/language'
 import { isThemeMode } from '@/shared/theme/themeMode'
 import { buildSettingsBackup, type SettingsBackup } from './backup'
@@ -9,14 +10,15 @@ import { getExtensionPageLegacyLocaleStorage, readSettingsSnapshot } from './rea
 import {
   type ChatAppearanceSettings,
   DEFAULT_GLOBAL_SETTINGS,
+  DOMAIN_KEYS,
   isStoredEnvelope,
   normalizeAppearance,
   normalizeTheme,
   PERSISTENCE_DOMAINS,
   type PersistenceDomain,
+  type SettingsDomainValues,
   type SettingsSnapshot,
   type StoredEnvelope,
-  settingsItems,
 } from './storageDomains'
 
 export type { ChatAppearanceSettings, PersistenceDomain, SettingsSnapshot, StoredEnvelope } from './storageDomains'
@@ -64,6 +66,9 @@ export class SettingsImportError extends Error {
 
 const SAVE_RETRY_DELAY_MS = 400
 const IMPORT_DOMAINS = ['enabled', 'theme', 'appearance', 'geometry'] as const satisfies readonly PersistenceDomain[]
+type ImportedEnvelopes = {
+  [K in (typeof IMPORT_DOMAINS)[number] as (typeof DOMAIN_KEYS)[K]]: StoredEnvelope<SettingsDomainValues[K]>
+}
 
 // Reject values with no usable domain shape. Partial objects and unknown
 // locale strings still go through the existing compatibility normalization.
@@ -108,21 +113,22 @@ export const createSettingsRepository = (
   const tails = new Map<PersistenceDomain, Promise<void>>()
   const localSequences = new Map<PersistenceDomain, number>()
   const supersessionVersions = new Map<PersistenceDomain, number>()
-  const activeCounts = new Map<PersistenceDomain, number>()
   const failedWrites = new Map<PersistenceDomain, FailedWrite>()
   const listeners = new Set<(status: PersistenceStatus) => void>()
   const watchHandlers = new Set<Parameters<SettingsRepository['watch']>[0]>()
-  let storageUnwatchers: (() => void)[] | null = null
+  let watchingStorage = false
   let replacementTail: Promise<void> | null = null
+  let activeWrites = 0
   let activeLoads = 0
 
   const envelope = <T>(value: T): StoredEnvelope<T> => ({ schemaVersion: 1, writerId, value })
+  const writeDomain = <K extends PersistenceDomain>(domain: K, value: SettingsDomainValues[K]) =>
+    browser.storage.local.set({ [DOMAIN_KEYS[domain]]: envelope(value) })
 
-  const activeCount = () => [...activeCounts.values()].reduce((total, count) => total + count, 0)
   const getPersistenceStatus = (): PersistenceStatus => {
     const failedDomains = PERSISTENCE_DOMAINS.filter(domain => failedWrites.has(domain))
     if (failedDomains.length > 0) return { status: 'error', failedDomains }
-    if (activeCount() > 0 || replacementTail) return { status: 'saving', failedDomains: [] }
+    if (activeWrites > 0 || replacementTail) return { status: 'saving', failedDomains: [] }
     return { status: 'idle', failedDomains: [] }
   }
 
@@ -156,40 +162,49 @@ export const createSettingsRepository = (
     for (const handlers of watchHandlers) {
       if (domain === 'enabled' && typeof value === 'boolean') handlers.onEnabled(value)
       if (domain === 'theme') handlers.onTheme(normalizeTheme(value, DEFAULT_GLOBAL_SETTINGS.themeMode))
-      if (domain === 'appearance') {
-        handlers.onAppearance(
-          normalizeAppearance(value, {
-            profile: DEFAULT_CHAT_SETTINGS.profile,
-            presets: DEFAULT_CHAT_SETTINGS.presets,
-          }),
-          source,
-        )
-      }
+      if (domain === 'appearance') handlers.onAppearance(normalizeAppearance(value, DEFAULT_CHAT_SETTINGS), source)
       if (domain === 'geometry') handlers.onGeometry(normalizeChatGeometry(value, DEFAULT_CHAT_SETTINGS.geometry))
       if (domain === 'locale' && typeof value === 'string') handlers.onLocale(resolveLanguageCode(value), source)
     }
   }
 
-  const ensureStorageWatchers = () => {
-    if (storageUnwatchers) return
-    storageUnwatchers = PERSISTENCE_DOMAINS.map(domain =>
-      settingsItems[domain].watch(next => {
-        if (!isStoredEnvelope(next) || next.writerId === writerId || !isUsableDomainValue(domain, next.value)) return
+  const onStorageChanged = (changes: Record<string, Browser.storage.StorageChange>) => {
+    let failure: { error: unknown } | undefined
+    for (const domain of PERSISTENCE_DOMAINS) {
+      const change = changes[DOMAIN_KEYS[domain]]
+      if (!change) continue
+      const next = change.newValue
+      if (!isStoredEnvelope(next) || next.writerId === writerId || !isUsableDomainValue(domain, next.value)) continue
+      // Unchanged entries may accompany an edit. Only a changed envelope
+      // (including a different writer) can supersede a pending local retry.
+      if (dequal(next, change.oldValue)) continue
+      try {
         acceptExternalCommit(domain)
         notifyCommitted(domain, next.value, 'external')
-      }),
-    )
+      } catch (error) {
+        // A failing subscriber must not mask other domains in a bulk edit.
+        failure ??= { error }
+      }
+    }
+    if (failure) throw failure.error
   }
 
-  const releaseIdleStorageWatchers = () => {
-    if (watchHandlers.size > 0 || activeCount() > 0 || activeLoads > 0 || replacementTail || !storageUnwatchers) return
-    for (const unwatch of storageUnwatchers) unwatch()
-    storageUnwatchers = null
+  const ensureStorageWatcher = () => {
+    if (watchingStorage) return
+    browser.storage.local.onChanged.addListener(onStorageChanged)
+    watchingStorage = true
+  }
+
+  const releaseIdleStorageWatcher = () => {
+    if (!watchingStorage || watchHandlers.size > 0 || activeWrites > 0 || activeLoads > 0 || replacementTail) return
+    browser.storage.local.onChanged.removeListener(onStorageChanged)
+    watchingStorage = false
   }
 
   const readCommittedEnvelope = async (domain: PersistenceDomain) => {
-    const [result] = await storage.getItems([settingsItems[domain]])
-    return isStoredEnvelope(result?.value) ? { envelope: result.value, usable: isUsableDomainValue(domain, result.value.value) } : null
+    const key = DOMAIN_KEYS[domain]
+    const stored = (await browser.storage.local.get([key]))[key]
+    return isStoredEnvelope(stored) ? { envelope: stored, usable: isUsableDomainValue(domain, stored.value) } : null
   }
 
   const runWithRetry = async (domain: PersistenceDomain, sequence: number, supersessionVersion: number, task: () => Promise<void>) => {
@@ -211,8 +226,8 @@ export const createSettingsRepository = (
 
   const enqueue = (domain: PersistenceDomain, task: () => Promise<void>, cancelIfExternallySuperseded = false) => {
     const { sequence, supersessionVersion } = nextLocalIntent(domain)
-    activeCounts.set(domain, (activeCounts.get(domain) ?? 0) + 1)
-    ensureStorageWatchers()
+    ensureStorageWatcher()
+    activeWrites += 1
     const previous = tails.get(domain) ?? Promise.resolve()
     const barrier = replacementTail
     const current = Promise.allSettled(barrier ? [previous, barrier] : [previous])
@@ -258,39 +273,28 @@ export const createSettingsRepository = (
         }
       })
       .finally(() => {
-        const count = (activeCounts.get(domain) ?? 1) - 1
-        if (count > 0) activeCounts.set(domain, count)
-        else activeCounts.delete(domain)
+        activeWrites -= 1
         publishStatus()
-        releaseIdleStorageWatchers()
+        releaseIdleStorageWatcher()
       })
     tails.set(domain, current)
     publishStatus()
     return current
   }
 
-  const saveEnabled = (value: boolean) => enqueue('enabled', () => settingsItems.enabled.setValue(envelope(Boolean(value))))
+  const saveEnabled = (value: boolean) => enqueue('enabled', () => writeDomain('enabled', Boolean(value)))
   const saveTheme = (value: GlobalSettings['themeMode']) =>
-    enqueue('theme', () => settingsItems.theme.setValue(envelope(normalizeTheme(value, DEFAULT_GLOBAL_SETTINGS.themeMode))))
+    enqueue('theme', () => writeDomain('theme', normalizeTheme(value, DEFAULT_GLOBAL_SETTINGS.themeMode)))
   const saveAppearance = (value: ChatAppearanceSettings) =>
-    enqueue('appearance', () =>
-      settingsItems.appearance.setValue(
-        envelope(
-          normalizeAppearance(value, {
-            profile: DEFAULT_CHAT_SETTINGS.profile,
-            presets: DEFAULT_CHAT_SETTINGS.presets,
-          }),
-        ),
-      ),
-    )
+    enqueue('appearance', () => writeDomain('appearance', normalizeAppearance(value, DEFAULT_CHAT_SETTINGS)))
   const saveGeometry = (value: ChatGeometry) =>
-    enqueue('geometry', () => settingsItems.geometry.setValue(envelope(normalizeChatGeometry(value, DEFAULT_CHAT_SETTINGS.geometry))))
+    enqueue('geometry', () => writeDomain('geometry', normalizeChatGeometry(value, DEFAULT_CHAT_SETTINGS.geometry)))
   const saveLocale = (value: LocaleCode, compatibilityVersion?: number) =>
     enqueue('locale', () => {
       // A compatibility copy is weaker than an intent received before its queued write starts.
       if (compatibilityVersion !== undefined && (supersessionVersions.get('locale') ?? 0) !== compatibilityVersion + 1)
         return Promise.resolve()
-      return settingsItems.locale.setValue(envelope(resolveLanguageCode(value)))
+      return writeDomain('locale', resolveLanguageCode(value))
     })
 
   const throwPersistenceFailure = () => {
@@ -303,7 +307,7 @@ export const createSettingsRepository = (
       const observedReplacement = replacementTail
       await Promise.allSettled([...observedTails.map(([, tail]) => tail), ...(observedReplacement ? [observedReplacement] : [])])
       const tailsAreStable = observedTails.every(([domain, tail]) => tails.get(domain) === tail)
-      if (tailsAreStable && replacementTail === observedReplacement && activeCount() === 0) break
+      if (tailsAreStable && replacementTail === observedReplacement && activeWrites === 0) break
     }
     throwPersistenceFailure()
   }
@@ -314,34 +318,26 @@ export const createSettingsRepository = (
     // Calling flush here would also wait for later writes and create a cycle.
     const preceding = [...tails.values(), ...(replacementTail ? [replacementTail] : [])]
     const sequences = new Map(localSequences)
-    const values = [
-      { item: settingsItems.enabled, value: envelope(Boolean(global.ytdLiveChat)) },
-      { item: settingsItems.theme, value: envelope(normalizeTheme(global.themeMode, DEFAULT_GLOBAL_SETTINGS.themeMode)) },
-      {
-        item: settingsItems.appearance,
-        value: envelope(
-          normalizeAppearance(
-            { profile: chat.profile, presets: chat.presets },
-            { profile: DEFAULT_CHAT_SETTINGS.profile, presets: DEFAULT_CHAT_SETTINGS.presets },
-          ),
-        ),
-      },
-      { item: settingsItems.geometry, value: envelope(normalizeChatGeometry(chat.geometry, DEFAULT_CHAT_SETTINGS.geometry)) },
-    ]
+    const values = {
+      [DOMAIN_KEYS.enabled]: envelope(Boolean(global.ytdLiveChat)),
+      [DOMAIN_KEYS.theme]: envelope(normalizeTheme(global.themeMode, DEFAULT_GLOBAL_SETTINGS.themeMode)),
+      [DOMAIN_KEYS.appearance]: envelope(normalizeAppearance(chat, DEFAULT_CHAT_SETTINGS)),
+      [DOMAIN_KEYS.geometry]: envelope(normalizeChatGeometry(chat.geometry, DEFAULT_CHAT_SETTINGS.geometry)),
+    } satisfies ImportedEnvelopes
     let phase: SettingsImportFailurePhase = 'before-write'
     const current: Promise<void> = Promise.allSettled(preceding)
       .then(async () => {
         throwPersistenceFailure()
         phase = 'write'
-        await storage.setItems(values)
+        await browser.storage.local.set(values)
         phase = 'readback'
         const versions = new Map(supersessionVersions)
-        const results = await storage.getItems(IMPORT_DOMAINS.map(domain => settingsItems[domain]))
-        const envelopes = results.map((result, index) => {
-          const domain = IMPORT_DOMAINS[index]
-          return domain && isStoredEnvelope(result.value) && isUsableDomainValue(domain, result.value.value) ? result.value : null
+        const results = await browser.storage.local.get(Object.keys(values))
+        const envelopes = IMPORT_DOMAINS.map(domain => {
+          const stored = results[DOMAIN_KEYS[domain]]
+          return isStoredEnvelope(stored) && isUsableDomainValue(domain, stored.value) ? stored : null
         })
-        if (envelopes.length !== IMPORT_DOMAINS.length || envelopes.some(stored => stored === null)) {
+        if (envelopes.some(stored => stored === null)) {
           throw new Error('Imported settings could not be read back')
         }
         for (const [index, domain] of IMPORT_DOMAINS.entries()) {
@@ -359,10 +355,10 @@ export const createSettingsRepository = (
       .finally(() => {
         if (replacementTail === current) replacementTail = null
         publishStatus()
-        releaseIdleStorageWatchers()
+        releaseIdleStorageWatcher()
       })
     replacementTail = current
-    ensureStorageWatchers()
+    ensureStorageWatcher()
     publishStatus()
     // Drain later edits too, but only
     // after releasing the barrier those edits depend on (never inside it).
@@ -379,7 +375,7 @@ export const createSettingsRepository = (
     load: async () => {
       activeLoads += 1
       try {
-        ensureStorageWatchers()
+        ensureStorageWatcher()
         const localeVersion = supersessionVersions.get('locale') ?? 0
         const result = await readSettingsSnapshot(legacyLocaleStorage)
         if (
@@ -394,7 +390,7 @@ export const createSettingsRepository = (
         return result.snapshot
       } finally {
         activeLoads -= 1
-        releaseIdleStorageWatchers()
+        releaseIdleStorageWatcher()
       }
     },
     saveEnabled,
@@ -405,11 +401,11 @@ export const createSettingsRepository = (
     replaceSettings,
     watch: handlers => {
       watchHandlers.add(handlers)
-      ensureStorageWatchers()
+      ensureStorageWatcher()
       return () => {
         watchHandlers.delete(handlers)
         // Pending writes still need external commits to invalidate old retries.
-        releaseIdleStorageWatchers()
+        releaseIdleStorageWatcher()
       }
     },
     getPersistenceStatus,

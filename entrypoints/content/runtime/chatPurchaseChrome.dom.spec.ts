@@ -133,6 +133,24 @@ describe('native purchase chrome protection', () => {
     expect(doc.body).toHaveClass(IFRAME_CHAT_ONLY_CLASS)
   })
 
+  it('checks new and replaced offers before the mutation observer runs', () => {
+    const { doc, mountPanel } = createFixture()
+    expect(hasOpenChatPurchaseUI(doc.body)).toBe(false)
+    const retained = mountPanel()
+    retained.hidden = true
+    const open = mountPanel()
+    expect(hasOpenChatPurchaseUI(doc.body)).toBe(true)
+    open.remove()
+    expect(hasOpenChatPurchaseUI(doc.body)).toBe(false)
+    const donation = mountPanel('ytd-donation-amount-picker-renderer')
+    expect(hasOpenChatPurchaseUI(doc.body)).toBe(false)
+    donation.setAttribute('live-chat', '')
+    expect(hasOpenChatPurchaseUI(doc.body)).toBe(true)
+    retained.replaceWith(donation)
+    donation.removeAttribute('live-chat')
+    expect(hasOpenChatPurchaseUI(doc.body)).toBe(false)
+  })
+
   it('owns the active marker in full-chat mode and clears it when the iframe is released', async () => {
     const { iframe, doc, controller, mountPanel } = createFixture()
     const offer = mountPanel()
@@ -443,6 +461,70 @@ describe('native purchase chrome protection', () => {
     await settleMutation()
     for (const type of ['transitionend', 'animationend']) input.dispatchEvent(new Event(type, { bubbles: true }))
     expect(changed).toHaveBeenCalledTimes(3)
+  })
+
+  it('checks a native offer once for both consumers and disconnects after the last one leaves', async () => {
+    const { doc, mountPanel } = createFixture()
+    const panel = mountPanel()
+    panel.hidden = true
+    const first = vi.fn()
+    const second = vi.fn()
+    const stopFirst = observeChatPurchaseUI(doc.body, first)
+    const stopSecond = observeChatPurchaseUI(doc.body, second)
+    const bounds = vi.mocked(panel.getBoundingClientRect)
+    bounds.mockClear()
+    panel.hidden = false
+    await settleMutation()
+    expect(bounds).toHaveBeenCalledOnce()
+    expect(first.mock.calls).toEqual([[false], [true]])
+    expect(second.mock.calls).toEqual([[false], [true]])
+
+    stopFirst()
+    stopFirst()
+    panel.hidden = true
+    await settleMutation()
+    expect(first).toHaveBeenCalledTimes(2)
+    expect(second).toHaveBeenLastCalledWith(false)
+    stopSecond()
+    panel.hidden = false
+    await settleMutation()
+    expect(bounds).toHaveBeenCalledOnce()
+    expect(second).toHaveBeenCalledTimes(3)
+  })
+
+  it('notifies the remaining consumer even if another one fails during a transition', () => {
+    const { doc, mountPanel } = createFixture()
+    const listen = vi.spyOn(doc.body, 'addEventListener')
+    const first = vi.fn()
+    const second = vi.fn()
+    disposals.push(observeChatPurchaseUI(doc.body, first), observeChatPurchaseUI(doc.body, second))
+    first.mockImplementationOnce(() => {
+      throw new Error('consumer failed')
+    })
+    const transition = listen.mock.calls.find(([type]) => type === 'transitionend')?.[1]
+    if (typeof transition !== 'function') throw new Error('Missing transition listener')
+    const event = new Event('transitionend')
+    mountPanel().dispatchEvent(event)
+    expect(() => transition.call(doc.body, event)).toThrow('consumer failed')
+    expect(second.mock.calls).toEqual([[false], [true]])
+  })
+
+  it('keeps spinner continuity local to each subscription on a shared body', async () => {
+    const { doc, mountPanel } = createFixture()
+    const spinner = mountPanel('div')
+    spinner.id = 'loading'
+    spinner.className = 'yt-live-chat-renderer'
+    const ongoing = vi.fn()
+    const fresh = vi.fn()
+    disposals.push(observeChatPurchaseUI(doc.body, ongoing, true), observeChatPurchaseUI(doc.body, fresh))
+    spinner.style.opacity = '0.8'
+    await settleMutation()
+    expect(ongoing.mock.calls).toEqual([[true]])
+    expect(fresh.mock.calls).toEqual([[false]])
+    spinner.hidden = true
+    await settleMutation()
+    expect(ongoing.mock.calls).toEqual([[true], [false]])
+    expect(fresh.mock.calls).toEqual([[false]])
   })
 
   it('does not mutate the lease-owned marker when observation is used on its own', async () => {

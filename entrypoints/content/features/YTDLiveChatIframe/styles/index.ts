@@ -22,19 +22,23 @@ export const iframeStyleModuleNames = [
   'message-layout.css',
 ] as const
 
-const iframeStyleModules: Record<(typeof iframeStyleModuleNames)[number], string> = {
-  'tokens.css': tokensStyles,
-  'frame.css': frameStyles,
-  'core-theme.css': coreThemeStyles,
-  'menus.css': menusStyles,
-  'banners.css': bannersStyles,
-  'leaderboard.css': leaderboardStyles,
-  'composer.css': composerStyles,
-  'chat-only.css': chatOnlyStyles,
-  'monetization.css': monetizationStyles,
-  'message-layout.css': messageLayoutStyles,
+let iframeStyles: string | undefined
+
+// Pages without an attached chat never need the combined stylesheet.
+export const getIframeStyles = () => {
+  if (iframeStyles !== undefined) return iframeStyles
+  const modules: Record<(typeof iframeStyleModuleNames)[number], string> = {
+    'tokens.css': tokensStyles,
+    'frame.css': frameStyles,
+    'core-theme.css': coreThemeStyles,
+    'menus.css': menusStyles,
+    'banners.css': bannersStyles,
+    'leaderboard.css': leaderboardStyles,
+    'composer.css': composerStyles,
+    'chat-only.css': chatOnlyStyles,
+    'monetization.css': monetizationStyles,
+    'message-layout.css': messageLayoutStyles,
+  }
+  iframeStyles = iframeStyleModuleNames.map(moduleName => modules[moduleName]).join('\n')
+  return iframeStyles
 }
-
-const iframeStyles = iframeStyleModuleNames.map(moduleName => iframeStyleModules[moduleName]).join('\n')
-
-export default iframeStyles

@@ -10,7 +10,7 @@ The popup, content script, and settings page each own a separate Jotai store and
 | --- | --- |
 | Settings types and defaults | `shared/settings/model.ts`, `defaults.ts` |
 | Numeric appearance bounds used by normalization and controls | `shared/settings/appearanceLimits.ts` |
-| Domain/value mapping, Storage items and envelope validation | `shared/settings/storageDomains.ts` |
+| Domain/value mapping, Storage keys and envelope validation | `shared/settings/storageDomains.ts` |
 | Startup and read-only compatibility decoding | `shared/settings/readSettingsSnapshot.ts` |
 | Serialized writes, bounded retry, notifications and bulk import | `shared/settings/repository.ts` |
 | Backup input validation and normalized output types | `shared/settings/backup.ts` |
@@ -41,13 +41,15 @@ The appearance flag `showPollsAndPinnedMessages` defaults to true for existing i
 
 ## Startup compatibility
 
+Importing the domain definitions performs no Storage I/O, including on non-video pages. At startup the repository reads the five current keys and five compatibility keys in one `browser.storage.local.get` call. It consults extension-page localStorage for a legacy language only if the current locale is missing or invalid.
+
 `repository.load()` delegates to a fail-closed, read-through compatibility lookup. Current domain keys take precedence over the previous global/chat envelopes, which take precedence over legacy Zustand and locale values. Defaults fill missing values. Text shadow is stored as a 0–100 strength; compatibility decoding maps the previous boolean false/true to 0/100 in profiles and custom presets. Startup does not rewrite those older values. Numeric edits and backup exports use the normalized strength.
 
 A failed Storage API call aborts initialization. It is never interpreted as a missing key and cannot authorize fallback writes or deletion. Global/chat compatibility inputs are not rewritten or removed during startup.
 
 Locale has one narrow exception: an extension page that can still read a legacy locale may copy that selection non-destructively into `ylc-locale`. The old value remains. This allows content scripts, which cannot access extension-page localStorage, to converge on the same language.
 
-That automatic copy yields to any locale intent already made by the repository or received while the snapshot is loading. Storage listeners stay active during the read, and the copy checks its generation again when its queued write starts. A newer selection observed before the copy starts invalidates that copy.
+That automatic copy yields to any locale intent already made by the repository or received while the snapshot is loading. The Storage listener stays active during the read, and the copy checks its generation again when its queued write starts. A newer selection observed before the copy starts invalidates that copy.
 
 ## Writes and convergence
 
@@ -59,7 +61,9 @@ A newer local write or valid external committed event invalidates an obsolete fa
 
 An external event with an invalid domain value is ignored; it cannot replace the current value or cancel a valid pending retry. Enabled must be a boolean, theme one of its supported values, appearance and geometry objects, and locale a string. Partial objects and unknown locale strings still pass through compatibility normalization. A normal write's readback applies only a usable value. If a read returns an envelope with an unusable value and no newer local or valid external intent has superseded the write, persistence reports a retryable failure; an unavailable read remains best-effort. A valid external commit invalidates the old retry even when it precedes the invalid readback. An import with any unusable confirmed value reports a readback error rather than applying a partial snapshot. Compatibility reads still use the previous value as the fallback for an invalid stored theme.
 
-Disposing a UI runtime removes its notifications but does not discard an in-flight save. The repository keeps its Storage listeners until pending writes and imports finish, so a newer external commit can still cancel an older delayed retry. With no UI watchers or pending operations, it releases those listeners.
+One `browser.storage.local.onChanged` listener per repository processes changed domains in a fixed order. It skips unchanged envelopes, including any returned alongside a real edit. A different writer ID counts as a change even when the value is identical.
+
+Disposing a UI runtime removes its notifications but does not discard an in-flight save. The repository keeps its listener until pending loads, writes and imports finish, so a newer external commit can still cancel an older delayed retry. With no UI watchers or pending operations, it releases the listener.
 
 Extension pages also track `pagehide` during asynchronous startup. If the page closes before initialization completes, a late runtime is disposed without mounting; a late startup failure does not render a fallback into the closed page.
 
@@ -100,7 +104,7 @@ The file UI rejects imports larger than 1 MiB before JSON parsing. Valid backups
 
 Reading, confirmation and application use the shared modal's focus containment. The confirmation exposes a labelled dialog with its filename and explanation as its accessible description; progress and confirmation text also occupy a live status region. Cancellation, success and failure return focus to Import. Escape and outside clicks can cancel before application begins; they cannot dismiss an in-flight application. The existing normalization, import barrier and error-phase reporting remain authoritative.
 
-An import synchronously reserves a barrier. It waits only for previously queued operations, writes the four imported domains with one bulk `storage.setItems` call, and reads those domains back together. Later interactive writes and imports wait behind that barrier; otherwise they could overtake the bulk write. The barrier never calls `flush()` on operations waiting for the barrier itself.
+An import synchronously reserves a barrier. It waits only for previously queued operations, writes the four imported domains with one `browser.storage.local.set` call, and reads those domains back together. Later interactive writes and imports wait behind that barrier so they cannot overtake the bulk write. The barrier never calls `flush()` on operations waiting for the barrier itself.
 
 Confirmed domains are published through `watch` under local-sequence and external-generation guards. A newer local edit is not replaced by the imported value while it waits to save. The runtime does not apply the original input snapshot again after awaiting the repository, which would overwrite newer committed changes. Disposed runtimes ignore notifications.
 

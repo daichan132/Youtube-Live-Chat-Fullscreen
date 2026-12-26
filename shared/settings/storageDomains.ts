@@ -1,4 +1,3 @@
-import { storage } from 'wxt/utils/storage'
 import type { LocaleCode } from '@/shared/i18n/language'
 import { isThemeMode } from '@/shared/theme/themeMode'
 import type { ChatGeometry, ChatSettings, GlobalSettings } from './model'
@@ -31,18 +30,17 @@ export type SettingsDomainValues = {
 
 export type PersistenceDomain = keyof SettingsDomainValues
 
-export const localKey = <T extends string>(key: T) => `local:${key}` as const
-
-export const settingsItems = {
-  enabled: storage.defineItem<StoredEnvelope<SettingsDomainValues['enabled']>>(localKey(ENABLED_STORAGE_KEY)),
-  theme: storage.defineItem<StoredEnvelope<SettingsDomainValues['theme']>>(localKey(THEME_STORAGE_KEY)),
-  appearance: storage.defineItem<StoredEnvelope<SettingsDomainValues['appearance']>>(localKey(APPEARANCE_STORAGE_KEY)),
-  geometry: storage.defineItem<StoredEnvelope<SettingsDomainValues['geometry']>>(localKey(GEOMETRY_STORAGE_KEY)),
-  locale: storage.defineItem<StoredEnvelope<SettingsDomainValues['locale']>>(localKey(LOCALE_STORAGE_KEY)),
-} satisfies Record<PersistenceDomain, unknown>
+// Content scripts also run on non-video pages. Defining keys must not read storage.
+export const DOMAIN_KEYS = {
+  enabled: ENABLED_STORAGE_KEY,
+  theme: THEME_STORAGE_KEY,
+  appearance: APPEARANCE_STORAGE_KEY,
+  geometry: GEOMETRY_STORAGE_KEY,
+  locale: LOCALE_STORAGE_KEY,
+} as const satisfies Record<PersistenceDomain, string>
 
 // The item order also determines the order in which failed domains are reported.
-export const PERSISTENCE_DOMAINS = Object.keys(settingsItems) as readonly PersistenceDomain[]
+export const PERSISTENCE_DOMAINS = Object.keys(DOMAIN_KEYS) as readonly PersistenceDomain[]
 
 // Only the envelope is known here. Each domain still validates its value.
 export const isStoredEnvelope = (value: unknown): value is StoredEnvelope<unknown> =>

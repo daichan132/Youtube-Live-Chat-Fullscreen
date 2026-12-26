@@ -3,6 +3,7 @@ import {
   IFRAME_CHAT_ONLY_CLASS,
   IFRAME_CHAT_ONLY_TARGET_HEIGHT_VAR,
 } from '@/entrypoints/content/features/YTDLiveChatIframe/constants/styleContract'
+import { chatChromeSelector } from '../platform/youtube/selectorCatalog'
 import { createChatChromeLease } from './resources/ChatChromeLease'
 
 const createIframeDocument = () => {
@@ -20,7 +21,33 @@ afterEach(() => {
 })
 
 describe('chat chrome mutation work', () => {
-  it('does not invoke selector engines for added text-only elements', async () => {
+  it('resolves chrome and purchase controls once on attachment and measures both edges before writing heights', () => {
+    const { iframe, doc } = createIframeDocument()
+    const header = doc.createElement('yt-live-chat-header-renderer')
+    const input = doc.createElement('div')
+    input.id = 'input-panel'
+    const offer = doc.createElement('yt-live-chat-message-buy-flow-renderer')
+    const offerRead = vi.spyOn(offer, 'getBoundingClientRect').mockReturnValue({ width: 0, height: 0 } as DOMRect)
+    doc.body.append(header, input, offer)
+    const query = vi.spyOn(doc.body, 'querySelectorAll')
+    const headerWrite = vi.spyOn(header.style, 'setProperty')
+    vi.spyOn(header, 'getBoundingClientRect').mockReturnValue({ height: 48 } as DOMRect)
+    const inputRead = vi.spyOn(input, 'getBoundingClientRect').mockReturnValue({ height: 64 } as DOMRect)
+    const lease = createChatChromeLease()
+    try {
+      lease.sync(iframe, 'collapsed')
+      expect(doc.body.classList.contains(IFRAME_CHAT_ONLY_CLASS)).toBe(true)
+      expect(header.style.getPropertyValue(IFRAME_CHAT_ONLY_TARGET_HEIGHT_VAR)).toBe('48px')
+      expect(input.style.getPropertyValue(IFRAME_CHAT_ONLY_TARGET_HEIGHT_VAR)).toBe('64px')
+      expect(inputRead).toHaveBeenCalledBefore(headerWrite)
+      expect(offerRead).toHaveBeenCalledOnce()
+      expect(query.mock.calls.filter(([value]) => value === chatChromeSelector)).toHaveLength(1)
+    } finally {
+      lease.release()
+    }
+  })
+
+  it('skips selector searches inside text-only elements and ordinary chat rows', async () => {
     const { iframe, doc } = createIframeDocument()
     doc.body.innerHTML =
       '<yt-live-chat-item-list-renderer></yt-live-chat-item-list-renderer><yt-live-chat-header-renderer></yt-live-chat-header-renderer><div id="items"></div><div id="input-panel"></div>'
@@ -36,7 +63,9 @@ describe('chat chrome mutation work', () => {
       for (let batch = 0; batch < 100; batch += 1) {
         const text = doc.createElement('span')
         text.textContent = `message ${batch}`
-        items.append(text)
+        const message = doc.createElement('yt-live-chat-text-message-renderer')
+        message.append(text.cloneNode(true))
+        items.append(text, message)
         await Promise.resolve()
       }
 
@@ -63,6 +92,7 @@ describe('chat chrome mutation work', () => {
     inputBounds.mockClear()
     const query = vi.spyOn(doc.body, 'querySelector')
     const queryAll = vi.spyOn(doc.body, 'querySelectorAll')
+    const byTag = vi.spyOn(doc.body, 'getElementsByTagName')
 
     try {
       for (let batch = 0; batch < 100; batch += 1) {
@@ -77,6 +107,7 @@ describe('chat chrome mutation work', () => {
 
       expect(query).not.toHaveBeenCalled()
       expect(queryAll).not.toHaveBeenCalled()
+      expect(byTag).not.toHaveBeenCalled()
       expect(headerBounds).not.toHaveBeenCalled()
       expect(inputBounds).not.toHaveBeenCalled()
       expect(doc.body.classList.contains(IFRAME_CHAT_ONLY_CLASS)).toBe(true)

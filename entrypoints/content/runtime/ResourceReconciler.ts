@@ -1,6 +1,6 @@
 import { getIframeDocumentHref } from '@/entrypoints/content/chat/shared/iframeDom'
 import { IFRAME_CHAT_BODY_CLASS } from '@/entrypoints/content/features/YTDLiveChatIframe/constants/styleContract'
-import iframeStyles from '@/entrypoints/content/features/YTDLiveChatIframe/styles'
+import { getIframeStyles } from '@/entrypoints/content/features/YTDLiveChatIframe/styles'
 import {
   ensureNativeChatStylesReady,
   ensureStyleInjected,
@@ -202,7 +202,7 @@ export class ResourceReconciler {
       this.styledDocuments.add(doc)
     }
     if (lease.ownership === 'borrowed') lease.captureDocumentStyle()
-    ensureStyleInjected(doc, iframeStyles)
+    ensureStyleInjected(doc, getIframeStyles())
     // add() writes the class attribute even when present, waking both chat observers.
     doc.body.classList.toggle(IFRAME_CHAT_BODY_CLASS, true)
     const applied = this.applyProfile(lease)

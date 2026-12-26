@@ -26,6 +26,7 @@ export const chatControlMetadataBoundaryProbe = {
   probeId: 'chat.control-metadata-boundary.v1',
   selectors: [...nativeChatHostProbe.selectors, ...rightControlsProbe.selectors, ...playerProbe.selectors, 'body'],
 } as const
+export const chatTextMessageTag = 'yt-live-chat-text-message-renderer'
 const chatMessageInputTag = 'yt-live-chat-message-input-renderer'
 const chatRestrictedParticipationTag = 'yt-live-chat-restricted-participation-renderer'
 
@@ -72,10 +73,11 @@ export const chatPurchaseControlSelector = [
   ...chatPurchaseInputProbe.selectors.map(selector => `${selector}[${chatPurchasePickerOpenAttribute}]`),
   ...chatPurchasePanelProbe.selectors,
 ].join(', ')
-export const chatPurchaseOrLoadingSelector = [chatPurchaseControlSelector, ...chatPurchaseLoadingProbe.selectors].join(', ')
 const chatPurchaseBoundaries = [...chatPurchaseInputProbe.selectors, ...chatPurchasePanelProbe.selectors]
 export const chatPurchaseBoundarySelector = [...chatPurchaseBoundaries, ...chatPurchaseLoadingProbe.selectors].join(', ')
-const chatPurchaseBoundaryTags = new Set<string>(chatPurchaseBoundaries.flatMap(selector => selector.match(/^[a-z][a-z0-9-]*/)?.[0] ?? []))
+export const chatPurchaseBoundaryTags: ReadonlySet<string> = new Set(
+  chatPurchaseBoundaries.flatMap(selector => selector.match(/^[a-z][a-z0-9-]*/)?.[0] ?? []),
+)
 export const isChatPurchaseBoundary = (element: Element) =>
   chatPurchaseBoundaryTags.has(element.localName) || (element.id === 'loading' && element.matches(chatPurchaseLoadingProbe.selectors[0]))
 
@@ -90,7 +92,7 @@ export const chatBaseStylesheetProbe = {
 } as const
 export const collapsedPinnedMessageContentProbe = {
   probeId: 'chat.pinned-message-content.v1',
-  selectors: ['yt-live-chat-banner-renderer yt-live-chat-text-message-renderer[in-collapsed-banner] #content'],
+  selectors: [`yt-live-chat-banner-renderer ${chatTextMessageTag}[in-collapsed-banner] #content`],
 } as const
 export const chatItemListRendererProbe = { probeId: 'chat.item-list.v1', selectors: ['yt-live-chat-item-list-renderer'] } as const
 export const chatMessageScrollerProbe = {
@@ -273,6 +275,6 @@ export const queryAllProbes = <T extends Element>(root: ParentNode, probe: Selec
   return { elements: [...elements], probeIds }
 }
 
-export const chatTextRowSelector = 'yt-live-chat-item-list-renderer #items > yt-live-chat-text-message-renderer'
+export const chatTextRowSelector = `${chatItemListRendererProbe.selectors[0]} #items > ${chatTextMessageTag}`
 export const chatAuthorHandleSelector = 'yt-live-chat-author-chip #author-name'
 export const chatComposerSelector = chatMessageInputTag

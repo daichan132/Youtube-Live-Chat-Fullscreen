@@ -19,6 +19,7 @@ import {
   chatChromeSelector,
   chatItemListRendererProbe,
   chatRendererProbe,
+  chatTextMessageTag,
 } from '@/entrypoints/content/platform/youtube/selectorCatalog'
 import { preserveChatScroll } from './ChatScrollAnchor'
 
@@ -71,10 +72,11 @@ const clearMeasurements = (elements: HTMLElement[]) => {
 
 const measure = (elements: HTMLElement[]) => {
   clearMeasurements(elements)
+  // Read both edges before a height write can invalidate the next layout read.
+  const measurements = elements.map(element => ({ element, height: Math.max(0, Math.ceil(element.getBoundingClientRect().height)) }))
   let top = 12
   let bottom = 12
-  for (const element of elements) {
-    const height = Math.max(0, Math.ceil(element.getBoundingClientRect().height))
+  for (const { element, height } of measurements) {
     element.style.setProperty(IFRAME_CHAT_ONLY_TARGET_HEIGHT_VAR, `${height}px`)
     if (height > 0) {
       if (element.localName === chatChromeHeaderSelector) top = 0
@@ -97,7 +99,9 @@ const mutationMayChangeChrome = (mutation: MutationRecord, elements: HTMLElement
     // Added nodes belong to the iframe's realm, so a parent-window
     // `instanceof Element` check would miss newly mounted chrome.
     const element = node as Element
-    if (isChromeElement(element) || (element.childElementCount > 0 && element.querySelector(chatChromeSelector))) return true
+    if (isChromeElement(element)) return true
+    // The native header and composer may arrive in a wrapper, but never inside a text row.
+    if (element.localName !== chatTextMessageTag && element.childElementCount && element.querySelector(chatChromeSelector)) return true
   }
   return false
 }
@@ -244,7 +248,7 @@ export const createChatChromeLease = (): ChatChromeLease => {
     body.classList.remove(IFRAME_CHAT_ONLY_MEASURING_CLASS)
   }
 
-  const refreshCollapsedMeasurements = (nextElements = body ? resolveChatOnlyChromeElements(body) : []) => {
+  const refreshCollapsedMeasurements = (nextElements: HTMLElement[]) => {
     if (!body?.classList.contains(IFRAME_CHAT_ONLY_CLASS)) return
     const measuredScroll = purchaseOpen ? null : preserveChatScroll(body, { follow: false })
     measureChrome(nextElements)
@@ -258,36 +262,33 @@ export const createChatChromeLease = (): ChatChromeLease => {
     if (event.target && touchesLayout(event.target as Node)) applyRequestedIntent()
   }
 
+  const changesMessageList = (node: Node) => {
+    if (content && node.contains(content)) return true
+    if (node.nodeType !== Node.ELEMENT_NODE) return false
+    const element = node as Element
+    if (element.localName === chatItemListRendererProbe.selectors[0]) return true
+    if (!element.childElementCount || element.localName.endsWith('-message-renderer')) return false
+    return element.querySelector(chatItemListRendererProbe.selectors[0]) !== null
+  }
+
+  const affectsLayout = (mutation: MutationRecord) => {
+    if (touchesLayout(mutation.target)) return true
+    for (const node of mutation.addedNodes) if (changesMessageList(node)) return true
+    for (const node of mutation.removedNodes) if (changesMessageList(node)) return true
+    return false
+  }
+
   const ensureTargetObserver = () => {
     if (!body) return
     if (!stopPurchaseObserver) {
-      stopPurchaseObserver = observeChatPurchaseUI(
-        body,
-        open => {
-          setPurchaseOpen(open)
-          applyRequestedIntent()
-        },
-        purchaseOpen,
-      )
+      // Subscribing delivers the initial state synchronously, before our
+      // presentation writes can wake the new observers.
+      stopPurchaseObserver = observeChatPurchaseUI(body, applyRequestedIntent, purchaseOpen)
     }
     if (targetObserver || requestedIntent === 'inactive') return
     targetObserver = new MutationObserver(mutations => {
       if (!body) return
-      if (
-        mutations.some(mutation => {
-          if (touchesLayout(mutation.target)) return true
-          return [...mutation.addedNodes, ...mutation.removedNodes].some(node => {
-            if (content && node.contains(content)) return true
-            if (node.nodeType !== Node.ELEMENT_NODE) return false
-            const element = node as Element
-            if (element.localName === chatItemListRendererProbe.selectors[0]) return true
-            if (!element.childElementCount || element.localName.endsWith('-message-renderer')) return false
-            return element.querySelector(chatItemListRendererProbe.selectors[0]) !== null
-          })
-        })
-      ) {
-        applyRequestedIntent()
-      }
+      if (mutations.some(affectsLayout)) applyRequestedIntent()
       if (mutations.every(mutation => mutation.type === 'attributes')) return
       if (!body.classList.contains(IFRAME_CHAT_ONLY_CLASS)) return
       if (!mutations.some(mutation => mutationMayChangeChrome(mutation, elements))) return
@@ -321,7 +322,7 @@ export const createChatChromeLease = (): ChatChromeLease => {
     if (!isAccessibleNode(nextDocument)) nextDocument = null
     if (nextIframe === iframe && nextDocument === chatDocument && nextBody === body) {
       ensureTargetObserver()
-      return
+      return false
     }
     const continuePurchase = nextIframe === iframe && nextDocument === chatDocument && purchaseOpen
     cleanup()
@@ -344,17 +345,17 @@ export const createChatChromeLease = (): ChatChromeLease => {
         )
           return
         bind(observedIframe)
-        applyRequestedIntent()
       })
       documentObserver.observe(observedDocument.documentElement, { childList: true })
     }
     ensureTargetObserver()
+    return true
   }
 
   const collapse = () => {
     if (!body || body.classList.contains(IFRAME_CHAT_ONLY_CLASS)) return
     beginScrollAnchor()
-    replaceMeasurements(resolveChatOnlyChromeElements(body))
+    replaceMeasurements(visibleChrome)
     blurActiveElement(body)
     body.classList.add(IFRAME_CHAT_ONLY_TRANSITION_CLASS)
     body.getBoundingClientRect()
@@ -371,7 +372,7 @@ export const createChatChromeLease = (): ChatChromeLease => {
       return
     }
     beginScrollAnchor()
-    measureChrome(resolveChatOnlyChromeElements(body))
+    measureChrome(visibleChrome)
     body.classList.add(IFRAME_CHAT_ONLY_TRANSITION_CLASS)
     body.classList.remove(IFRAME_CHAT_ONLY_CLASS)
     setPaddingTarget(false)
@@ -382,7 +383,8 @@ export const createChatChromeLease = (): ChatChromeLease => {
     })
   }
 
-  const applyRequestedIntent = () => {
+  const applyRequestedIntent = (observedPurchase?: boolean) => {
+    if (observedPurchase !== undefined) setPurchaseOpen(observedPurchase)
     const targetBody = body
     if (!targetBody || requestedIntent === 'inactive' || requestedIntent === 'hold') return
     const candidates = [...targetBody.querySelectorAll<HTMLElement>(chatItemListRendererProbe.selectors[0])]
@@ -408,11 +410,11 @@ export const createChatChromeLease = (): ChatChromeLease => {
     if (!contentVisible) return
     // Synchronize before blur, including native changes not yet delivered by
     // MutationObserver. While an offer is open, hover loss cannot hide it.
-    setPurchaseOpen(hasOpenChatPurchaseUI(targetBody, purchaseOpen))
+    if (observedPurchase === undefined) setPurchaseOpen(hasOpenChatPurchaseUI(targetBody, purchaseOpen))
     if (!targetBody.classList.contains(IFRAME_CHAT_ONLY_MODE_CLASS)) {
       targetBody.classList.add(IFRAME_CHAT_ONLY_MODE_CLASS)
       if (requestedIntent === 'expanded' || purchaseOpen) {
-        replaceMeasurements(resolveChatOnlyChromeElements(targetBody))
+        replaceMeasurements(nextChrome)
         clearMeasurements(elements)
         elements = []
       }
@@ -424,8 +426,9 @@ export const createChatChromeLease = (): ChatChromeLease => {
   return {
     sync(nextIframe: HTMLIFrameElement | null, intent: ChatOnlyChromeIntent) {
       requestedIntent = intent
-      bind(nextIframe)
-      if (!body) return
+      // A new binding has already applied this intent in its initial delivery.
+      const rebound = bind(nextIframe)
+      if (rebound || !body) return
       if (intent === 'hold') {
         stopScrollAnchor()
         return

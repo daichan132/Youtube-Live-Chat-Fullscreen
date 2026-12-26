@@ -3282,6 +3282,7 @@ __metadata:
     "@types/react-dom": "npm:19.3.0"
     "@vitest/coverage-v8": "npm:5.1.2"
     "@wxt-dev/module-react": "npm:1.2.2"
+    dequal: "npm:^2.0.3"
     jotai: "npm:^3.1.1"
     jsdom: "npm:31.3.0"
     lefthook: "npm:2.3.3"

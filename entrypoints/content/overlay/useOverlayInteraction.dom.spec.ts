@@ -99,4 +99,28 @@ describe('useOverlayInteraction', () => {
     rerender({ alwaysVisible: true })
     expect(result.current.chatVisible).toBe(true)
   })
+
+  it('wakes once per activity burst and counts the idle timeout from the final event', () => {
+    vi.useFakeTimers()
+    const { result, unmount } = renderInteraction()
+    const frame = vi.spyOn(window, 'requestAnimationFrame')
+    const move = () => act(() => document.dispatchEvent(new MouseEvent('mousemove')))
+    for (let i = 0; i < 12; i++) {
+      move()
+      act(() => vi.advanceTimersByTime(100))
+      expect(result.current.chatVisible).toBe(true)
+    }
+    expect(frame).toHaveBeenCalledOnce()
+    act(() => vi.advanceTimersByTime(899))
+    expect(result.current.chatVisible).toBe(true)
+    act(() => vi.advanceTimersByTime(1))
+    expect(result.current.chatVisible).toBe(false)
+
+    move()
+    act(() => vi.advanceTimersToNextFrame())
+    expect(result.current.chatVisible).toBe(true)
+    expect(frame).toHaveBeenCalledTimes(2)
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
 })

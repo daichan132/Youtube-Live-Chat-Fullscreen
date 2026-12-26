@@ -1,5 +1,4 @@
 import { browser } from 'wxt/browser'
-import { storage } from 'wxt/utils/storage'
 import { type LocaleCode, resolveLanguageCode } from '@/shared/i18n/language'
 import { migrateSettings } from './migrateSettings'
 import type { ChatSettings, GlobalSettings } from './model'
@@ -7,12 +6,11 @@ import { isRecord, normalizeChatGeometry, normalizeChatSettings, normalizeGlobal
 import {
   type ChatAppearanceSettings,
   DEFAULT_GLOBAL_SETTINGS,
+  DOMAIN_KEYS,
   isStoredEnvelope,
-  localKey,
   normalizeAppearance,
   normalizeTheme,
   type SettingsSnapshot,
-  settingsItems,
 } from './storageDomains'
 import { LEGACY_CHAT_STORAGE_KEY, LEGACY_GLOBAL_STORAGE_KEY } from './storageKeys'
 
@@ -24,11 +22,14 @@ type SnapshotRead = {
 }
 
 // Compatibility inputs are read-only. Startup never rewrites or removes them.
-const currentGlobalItem = storage.defineItem<unknown>(localKey(LEGACY_GLOBAL_STORAGE_KEY))
-const currentChatItem = storage.defineItem<unknown>(localKey(LEGACY_CHAT_STORAGE_KEY))
-const zustandGlobalItem = storage.defineItem<unknown>('local:globalSettingStore')
-const zustandChatItem = storage.defineItem<unknown>('local:ytdLiveChatStore')
-const legacyLocaleItem = storage.defineItem<unknown>('local:i18nextLng')
+const snapshotKeys = [
+  ...Object.values(DOMAIN_KEYS),
+  LEGACY_GLOBAL_STORAGE_KEY,
+  LEGACY_CHAT_STORAGE_KEY,
+  'globalSettingStore',
+  'ytdLiveChatStore',
+  'i18nextLng',
+]
 
 const parseLegacy = (value: unknown): Record<string, unknown> => {
   if (typeof value !== 'string') return isRecord(value) ? value : {}
@@ -79,11 +80,10 @@ const readLegacyLocale = (legacyLocaleStorage: LegacyLocaleStorage | null) => {
 export const getExtensionPageLegacyLocaleStorage = (): LegacyLocaleStorage | null => {
   if (typeof globalThis.location === 'undefined') return null
   try {
-    if (typeof globalThis.localStorage === 'undefined') return null
     const currentUrl = new URL(globalThis.location.href)
     const extensionUrl = new URL(browser.runtime.getURL('/'))
     if (currentUrl.protocol !== extensionUrl.protocol || currentUrl.host !== extensionUrl.host) return null
-    return globalThis.localStorage
+    return globalThis.localStorage ?? null
   } catch {
     return null
   }
@@ -98,35 +98,30 @@ const getDefaultLocale = () => {
   }
 }
 
+const readLocale = (current: unknown, legacy: unknown, legacyLocaleStorage: LegacyLocaleStorage | null) => {
+  if (isStoredEnvelope(current) && typeof current.value === 'string') {
+    return { locale: resolveLanguageCode(current.value), compatibilityLocaleToCopy: null }
+  }
+  const stored = readLegacyLocale(legacyLocaleStorage) ?? (typeof legacy === 'string' ? legacy : undefined)
+  if (stored === undefined) return { locale: getDefaultLocale(), compatibilityLocaleToCopy: null }
+  const locale = resolveLanguageCode(stored)
+  return { locale, compatibilityLocaleToCopy: locale }
+}
+
 export const readSettingsSnapshot = async (legacyLocaleStorage: LegacyLocaleStorage | null): Promise<SnapshotRead> => {
   // Missing values come from successful reads. Storage failures must abort
   // initialization rather than authorizing fallback writes or deletion.
-  const [
-    [enabledItem, themeItem, appearanceItem, geometryItem, localeItem, currentGlobalResult, currentChatResult],
-    [legacyGlobalResult, legacyChatResult, legacyLocaleResult],
-  ] = await Promise.all([
-    storage.getItems([
-      settingsItems.enabled,
-      settingsItems.theme,
-      settingsItems.appearance,
-      settingsItems.geometry,
-      settingsItems.locale,
-      currentGlobalItem,
-      currentChatItem,
-    ]),
-    storage.getItems([zustandGlobalItem, zustandChatItem, legacyLocaleItem]),
-  ])
+  const stored = await browser.storage.local.get(snapshotKeys)
+  const legacyGlobal = normalizeLegacyGlobal(stored.globalSettingStore)
+  const legacyChat = migrateSettings(legacyState(stored.ytdLiveChatStore))
+  const currentGlobal = normalizeCurrentGlobal(stored[LEGACY_GLOBAL_STORAGE_KEY], legacyGlobal)
+  const currentChat = normalizeCurrentChat(stored[LEGACY_CHAT_STORAGE_KEY], legacyChat)
 
-  const legacyGlobal = normalizeLegacyGlobal(legacyGlobalResult?.value)
-  const legacyChat = migrateSettings(legacyState(legacyChatResult?.value))
-  const currentGlobal = normalizeCurrentGlobal(currentGlobalResult?.value, legacyGlobal)
-  const currentChat = normalizeCurrentChat(currentChatResult?.value, legacyChat)
-
-  const enabledEnvelope = enabledItem?.value
-  const themeEnvelope = themeItem?.value
-  const appearanceEnvelope = appearanceItem?.value
-  const geometryEnvelope = geometryItem?.value
-  const localeEnvelope = localeItem?.value
+  const enabledEnvelope = stored[DOMAIN_KEYS.enabled]
+  const themeEnvelope = stored[DOMAIN_KEYS.theme]
+  const appearanceEnvelope = stored[DOMAIN_KEYS.appearance]
+  const geometryEnvelope = stored[DOMAIN_KEYS.geometry]
+  const { locale, compatibilityLocaleToCopy } = readLocale(stored[DOMAIN_KEYS.locale], stored.i18nextLng, legacyLocaleStorage)
 
   const fallbackAppearance: ChatAppearanceSettings = {
     profile: currentChat.profile,
@@ -138,13 +133,6 @@ export const readSettingsSnapshot = async (legacyLocaleStorage: LegacyLocaleStor
   const geometry = isStoredEnvelope(geometryEnvelope)
     ? normalizeChatGeometry(geometryEnvelope.value, currentChat.geometry)
     : currentChat.geometry
-
-  const extensionPageLocale = readLegacyLocale(legacyLocaleStorage)
-  const browserLegacyLocale = legacyLocaleResult?.value
-  const storedCompatibilityLocale = extensionPageLocale ?? (typeof browserLegacyLocale === 'string' ? browserLegacyLocale : undefined)
-  const fallbackLocale = resolveLanguageCode(storedCompatibilityLocale ?? getDefaultLocale())
-  const currentLocale =
-    isStoredEnvelope(localeEnvelope) && typeof localeEnvelope.value === 'string' ? resolveLanguageCode(localeEnvelope.value) : null
 
   return {
     snapshot: {
@@ -160,10 +148,10 @@ export const readSettingsSnapshot = async (legacyLocaleStorage: LegacyLocaleStor
         presets: appearance.presets,
         geometry,
       },
-      locale: currentLocale ?? fallbackLocale,
+      locale,
     },
     // The repository may copy this locale non-destructively, so content
     // scripts can converge with extension-page-only localStorage settings.
-    compatibilityLocaleToCopy: currentLocale === null && storedCompatibilityLocale !== undefined ? fallbackLocale : null,
+    compatibilityLocaleToCopy,
   }
 }

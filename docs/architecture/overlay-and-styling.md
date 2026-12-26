@@ -44,11 +44,15 @@ Use the layer constants in [`zIndex.ts`](../../shared/constants/zIndex.ts) for s
 
 [Overlay interaction](../../entrypoints/content/overlay/useOverlayInteraction.ts) combines hover, focus, gestures, idle state and settings visibility. Keep the controls visible during a drag or resize. Visible keyboard focus or an open placement menu holds the controls and chat on screen. Returning focus to the settings button after a pointer click allows normal hiding until the first key press.
 
+The first activity after idle schedules a frame to reveal chat. Continued activity only updates the timestamp used by the pending one-second idle timer.
+
 Use the opaque chat hues for the rail. If the chat ink fails 3:1 contrast at rest or on hover, use whichever of black and white has stronger minimum contrast. Buttons have their own focus rings. Tooltips and placement use the interface theme, and forced colors use system colors. The rail sets its own language and direction without changing YouTube's documents.
 
 ### Editor and window focus
 
 [Chat input focus](../../entrypoints/content/overlay/useChatInputFocus.ts) observes enabled native editors without reading their drafts. A focused editor keeps chat visible after hover ends and keeps the header and input expanded in always-visible messages-only mode. Leaving the editor restores ordinary idle behavior. The same observer serves both decisions. Editing leaves movement controls and purchase sizing alone.
+
+Focus events select the active element and its ancestors for observation. This catches changes to editability and removal without a blur event. New rows elsewhere in the chat do not trigger focus checks. A separate observer watches for replacement of the document body.
 
 On reload, replacement, removal or unmount, release the old document's listeners and pending frame. If Firefox revokes a destroyed document, skip unreadable wrappers, release parent-window listeners and bind to the next accessible document. Menu and tooltip listeners must also ignore queued events from a revoked document.
 
@@ -110,7 +114,7 @@ The effective profile reaches [`ResourceReconciler.ts`](../../entrypoints/conten
 
 1. [`compileStylePatch.ts`](../../entrypoints/content/style/compileStylePatch.ts) converts appearance settings into document/body properties and a font selection.
 2. [`applyStylePatch.ts`](../../entrypoints/content/style/applyStylePatch.ts) writes those properties and delegates font loading to [`fontLoader.ts`](../../entrypoints/content/style/fontLoader.ts).
-3. The ordered modules in [`styles/index.ts`](../../entrypoints/content/features/YTDLiveChatIframe/styles/index.ts) consume the properties. [`iframeInitializer.ts`](../../entrypoints/content/features/YTDLiveChatIframe/utils/iframeInitializer.ts) injects their combined stylesheet once per document using a marker attribute.
+3. [`styles/index.ts`](../../entrypoints/content/features/YTDLiveChatIframe/styles/index.ts) combines the ordered CSS modules on the first usable chat attachment and reuses that text for later attachments. [`iframeInitializer.ts`](../../entrypoints/content/features/YTDLiveChatIframe/utils/iframeInitializer.ts) injects the stylesheet once per document using a marker attribute.
 
 For each root or body, the writer remembers the requested property values and the resulting inline style. When both still match, it skips the individual declaration reads. A new element, an edited style, or changed settings trigger a comparison that accounts for browser serialization and `!important` priorities. Native theme colors are still resolved on each application when requested.
 
@@ -138,6 +142,8 @@ Collapsed pinned comments draw their overflow ellipsis on the text renderer's `#
 
 ### Native purchases
 
+The overlay and `ChatChromeLease` share one [purchase observer](../../entrypoints/content/chat/shared/chatPurchaseActivity.ts) per chat body. Each subscription tracks its own open state. Subscriptions with the same prior state share a visibility check for each delivery. The last unsubscribe releases the observer and transition listeners.
+
 Inline monetization offers use the profile's neutral surface and text colors, including the Super Sticker preview's close/return controls and the membership gift quantity selector. Enabled Text quantity actions use a transparent resting fill and the configured interaction tint on hover or visible keyboard focus, so YouTube's opposite light/dark hover fill cannot conflict with the custom text. Preserve Filled, Tonal and disabled button pairs, colored purchase cards, artwork, and paired sticker-backstory colors. Scope these rules to the borrowed chat document; outer membership and payment dialogs keep YouTube's native palette.
 
 The legacy and revamped Super Chat amount inputs, heading, metadata and purchase disclaimers follow the profile at their explicit native boundaries. Validation errors, over-limit counters and disabled purchase actions retain native semantics. Neutral purchase links use the readable link color and an underline. Super Sticker preview headers and enabled pack-navigation icons follow the profile; never recolor arbitrary pack SVGs, price chips or paid artwork. Gift offers release desktop negative section margins and include header padding in their width so quantity actions remain inside narrow frames.
@@ -164,7 +170,7 @@ When adding a property, update [`YLC_DOCUMENT_STYLE_PROPERTIES`](../../entrypoin
 
 ### Chat-only transitions
 
-Chat-only mode collapses the header and input through [`ChatChromeLease.ts`](../../entrypoints/content/runtime/resources/ChatChromeLease.ts). Its measurement reads and transition classes establish the animation's start height; removing them can turn the transition into a jump. Preserve header overflow outside chat-only mode so YouTube's chat-mode menu remains visible.
+Chat-only mode collapses the header and input through [`ChatChromeLease.ts`](../../entrypoints/content/runtime/resources/ChatChromeLease.ts). The lease resolves the visible elements once per update and reads both heights before writing either target. These measurements and the transition classes establish the animation's start height. Preserve header overflow outside chat-only mode so YouTube's chat-mode menu remains visible.
 
 When chat-only chrome is collapsed, the renderer leaves 12 px at both vertical edges, outside its native content pages and message scroller. On hover, each edge with a rendered header or input animates to zero padding over the same 260 ms as that native chrome; a replay without an input keeps its bottom inset, and a headerless replay keeps both. `ChatChromeLease` measures which edges have chrome and owns their padding targets separately from temporary measurement classes, so measurement does not switch padding or box sizing. The `chat-only-mode` class keeps border-box sizing throughout hover. Chat-only presentation is owned by the currently visible native message list, independent of page names, IDs or selection classes. Hiding, removing or replacing that content releases measurements, padding and transition state; reappearance acquires the visible content and measures its current chrome. Native class/style/hidden/ARIA/inert changes on content or chrome ancestors and transition settlement invalidate that ownership. Changes within the same visible chat remeasure only its chrome, preserving the existing expand/collapse animation. Ordinary message updates do not trigger content visibility scans. Purchase UI uses the full viewport, and exiting chat-only mode or releasing the document removes the padding targets and mode class.
 

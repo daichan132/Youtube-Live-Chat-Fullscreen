@@ -66,13 +66,16 @@ const useDisplayIdle = (initialDisplayOnMount: boolean) => {
 
     const reset = () => {
       lastActivityAt = Date.now()
+      // The timer follows the latest event. Only the first event after idle
+      // needs a frame to reveal chat, even if activity spans many frames.
+      if (idleTimer !== null) return
       if (activityFrame === null) {
         activityFrame = requestAnimationFrame(() => {
           activityFrame = null
           setIdle(false)
         })
       }
-      if (idleTimer === null) scheduleIdleCheck(IDLE_TIMEOUT_MS)
+      scheduleIdleCheck(IDLE_TIMEOUT_MS)
     }
 
     if (initialDisplayOnMount) reset()

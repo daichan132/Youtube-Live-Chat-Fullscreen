@@ -62,6 +62,7 @@
     "e2e:canary:production": "YLC_EXTENSION_OUTPUT_DIR=.output/production-smoke/chrome YLC_CANARY_REQUIRE_CLEAN=1 playwright test --project=canary --retries=0 --max-failures=1"
   },
   "dependencies": {
+    "dequal": "^2.0.3",
     "jotai": "^3.1.1",
     "react": "^19.3.1",
     "react-colorful": "^5.9.0",

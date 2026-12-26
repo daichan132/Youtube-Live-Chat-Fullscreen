@@ -115,6 +115,38 @@ describe('useChatInputFocus', () => {
     unmount()
   })
 
+  it('ignores row churn while following focus, editor ancestry and removal', async () => {
+    const { chat, input } = createChat(carrier)
+    const composer = chat.createElement('div')
+    const list = chat.createElement('div')
+    composer.append(input)
+    chat.body.append(composer, list)
+    const onChange = vi.fn()
+    const { unmount } = renderHook(() => useChatInputFocus(carrier, onChange))
+    const active = vi.spyOn(chat, 'activeElement', 'get')
+    for (const editing of [false, true]) {
+      if (editing) {
+        act(() => input.focus())
+        act(() => vi.advanceTimersToNextFrame())
+        expect(onChange).toHaveBeenLastCalledWith(true)
+      }
+      active.mockClear()
+      list.replaceChildren(chat.createElement('span'))
+      await settleMutation()
+      expect(active).not.toHaveBeenCalled()
+    }
+    composer.setAttribute('inert', '')
+    await settleMutation()
+    expect(onChange).toHaveBeenLastCalledWith(false)
+    composer.removeAttribute('inert')
+    await settleMutation()
+    expect(onChange).toHaveBeenLastCalledWith(true)
+    composer.remove()
+    await settleMutation()
+    expect(onChange).toHaveBeenLastCalledWith(false)
+    unmount()
+  })
+
   it('rebinds a replacement iframe and ignores deferred callbacks from the old document', async () => {
     const old = createChat(carrier)
     const onChange = vi.fn()

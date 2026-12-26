@@ -2,8 +2,9 @@ import { useLayoutEffect } from 'react'
 import { isTextInputType } from '@/shared/utils/isTextInputType'
 import { isAccessibleNode } from '../chat/shared/isAccessibleNode'
 
-const focusedEditable = (document: Document) => {
-  const active = document.activeElement
+const editorAttributes = ['contenteditable', 'disabled', 'readonly', 'aria-disabled', 'inert', 'type']
+
+const focusedEditable = (active: Element | null) => {
   if (!active || active.closest('[inert], [aria-disabled="true"]')) return null
   if (active.localName === 'textarea' || active.localName === 'input') {
     const input = active as HTMLInputElement | HTMLTextAreaElement
@@ -58,7 +59,6 @@ export const useChatInputFocus = (carrier: HTMLElement | null, onChange: (focuse
       const currentBody = body
       const chatWindow = document.defaultView
       let pendingFrame: number | null = null
-      let editable: Element | null = null
       let disposed = false
       const stillOwned = () => !disposed && currentIframe === iframe && currentDocument === document && carrier.contains(currentIframe)
       const sync = () => {
@@ -67,17 +67,25 @@ export const useChatInputFocus = (carrier: HTMLElement | null, onChange: (focuse
           update(false)
           return
         }
-        editable = focusedEditable(currentDocument)
-        update(currentDocument.hasFocus() && Boolean(editable))
+        const active = currentDocument.activeElement
+        // Removal need not dispatch focusout. Watch only the focused branch:
+        // an edit to an ancestor can disable the editor or detach it, while
+        // incoming rows in the message list never need a focus check.
+        focusObserver.disconnect()
+        for (let node = active; node && node !== currentDocument.documentElement; node = node.parentElement) {
+          focusObserver.observe(node, { childList: node !== active, attributes: true, attributeFilter: editorAttributes })
+        }
+        update(currentDocument.hasFocus() && Boolean(focusedEditable(active)))
       }
       const settle = () => {
         sync()
-        if (pendingFrame !== null) return
+        if (disposed || pendingFrame !== null) return
         pendingFrame = requestAnimationFrame(() => {
           pendingFrame = null
           sync()
         })
       }
+      const focusObserver = new MutationObserver(settle)
       currentDocument.addEventListener('focusin', settle)
       currentDocument.addEventListener('focusout', settle)
       chatWindow?.addEventListener('focus', settle)
@@ -85,37 +93,18 @@ export const useChatInputFocus = (carrier: HTMLElement | null, onChange: (focuse
       window.addEventListener('focus', settle)
       window.addEventListener('blur', settle)
 
-      // Removal of a focused node need not dispatch focusout. Ignore unrelated
-      // chat mutations, and rebind if YouTube replaces the document's body.
-      const documentObserver = new MutationObserver(records => {
+      const documentObserver = new MutationObserver(() => {
         if (!isAccessibleNode(currentDocument)) {
           if (stillOwned()) update(false)
           return
         }
-        if (currentDocument.body !== currentBody) {
-          bind()
-          return
-        }
-        const active = currentDocument.activeElement
-        if (
-          records.some(record =>
-            record.type === 'attributes'
-              ? active && (record.target === active || (record.target as Element).contains(active))
-              : editable && [...record.removedNodes].some(node => node === editable || node.contains(editable)),
-          )
-        )
-          settle()
+        if (currentDocument.body !== currentBody) bind()
       })
       documentObserver.observe(currentDocument.documentElement, { childList: true })
-      documentObserver.observe(currentBody, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: ['contenteditable', 'disabled', 'readonly', 'aria-disabled', 'inert', 'type'],
-      })
       release = () => {
         disposed = true
         if (pendingFrame !== null) cancelAnimationFrame(pendingFrame)
+        focusObserver.disconnect()
         documentObserver.disconnect()
         if (isAccessibleNode(currentDocument)) {
           currentDocument.removeEventListener('focusin', settle)

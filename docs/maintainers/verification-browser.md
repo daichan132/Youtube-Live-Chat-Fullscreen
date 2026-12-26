@@ -224,6 +224,7 @@ node scripts/verify/measure-performance.mjs --out /private/tmp/ylc-performance-a
 JSON にはブラウザ・OS・拡張パス・content script の SHA-256 と次の処理回数を保存する。
 
 - `bodyQueries`、`descendantQueries`、`selectorMatches`: iframe の body・子要素を起点とする検索と selector 判定。
+- `bodyTagLookups` は iframe の body で `getElementsByTagName()` を呼んだ回数。ブラウザは同じタグの一覧を再利用できるため、この値から DOM の走査回数は分からない。`bodyQueries` の CSS セレクタ検索とは別に集計する。
 - `bodyTextReads`: iframe の `body.textContent` 読み出し。メッセージ本文を含む全文取得の発生を追う。
 - `iframeDocumentQueries`、`topDocumentQueries`: iframe・動画ページの Document を起点とする検索。
 - `topElementQueries`、`topSelectorMatches`、`topRectReads`: 動画ページの要素検索、selector 判定、`getBoundingClientRect()`。

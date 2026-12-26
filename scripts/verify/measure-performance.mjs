@@ -93,10 +93,15 @@ try {
         if (!doc?.body) return false
         if (${JSON.stringify(instrumentation)} === 'none') return true
         const counts = {
-          bodyQueries: 0, descendantQueries: 0, selectorMatches: 0, cssWrites: 0,
+          bodyQueries: 0, bodyTagLookups: 0, descendantQueries: 0, selectorMatches: 0, cssWrites: 0,
           bodyTextReads: 0, iframeDocumentQueries: 0, topDocumentQueries: 0,
           topElementQueries: 0, topSelectorMatches: 0, topRectReads: 0, iframeComputedStyleCalls: 0,
         }
+        const tags = doc.body.getElementsByTagName
+        Object.defineProperty(doc.body, 'getElementsByTagName', { configurable: true, value(...args) {
+          counts.bodyTagLookups++
+          return tags.apply(this, args)
+        } })
         for (const method of ['querySelector', 'querySelectorAll']) {
           const query = doc.body[method]
           Object.defineProperty(doc.body, method, { configurable: true, value(...args) {
@@ -162,6 +167,7 @@ try {
         probe.matches('div')
         doc.body.querySelector('yt-live-chat-renderer')
         doc.body.querySelectorAll('yt-live-chat-renderer')
+        void doc.body.getElementsByTagName('yt-live-chat-renderer').length
         void doc.body.textContent
         doc.querySelector('yt-live-chat-renderer')
         doc.querySelectorAll('yt-live-chat-renderer')
@@ -176,7 +182,7 @@ try {
         window.getComputedStyle(doc.body)
         doc.body.style.setProperty('--ylc-performance-probe', '1')
         doc.body.style.removeProperty('--ylc-performance-probe')
-        if (counts.bodyQueries !== 2 || counts.descendantQueries !== 1 || counts.selectorMatches !== 1 ||
+        if (counts.bodyQueries !== 2 || counts.bodyTagLookups !== 1 || counts.descendantQueries !== 1 || counts.selectorMatches !== 1 ||
             counts.bodyTextReads !== 1 || counts.iframeDocumentQueries !== 2 || counts.topDocumentQueries !== 2 ||
             counts.topElementQueries !== 1 || counts.topSelectorMatches !== 1 || counts.topRectReads !== 1 ||
             counts.cssWrites !== 1 || counts.iframeComputedStyleCalls !== 2) {
