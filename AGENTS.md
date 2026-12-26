@@ -2,7 +2,7 @@
 
 YouTube の全画面にライブチャットを重ねる Chrome / Firefox 拡張。ライブ、アーカイブ、チャットなし、SPA 遷移で既存の動作を保つ。
 
-- 作業前に `git status --short` と関連差分を確認し、無関係な変更を保全する。
+- 作業前に `git status --short` と関連差分を確認し、無関係な変更を保全する。[検証候補](docs/testing/contracts.md#planning-checks)は `yarn verify:plan` で確認できる。他の変更が混在する場合は対象ファイルを引数で指定する。
 - [開発環境](CONTRIBUTING.md#run-a-development-build)には Node.js 26 と `package.json` の `packageManager` で固定した Yarn を使う。書式は既存コードと `biome.json` に合わせる。
 - `public/locales/`、`public/_locales/`、`shared/i18n/generated/`、`.output/` は手で編集しない。
 

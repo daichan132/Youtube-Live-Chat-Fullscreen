@@ -16,7 +16,10 @@ export const coverageConfig = {
   provider: 'v8',
   include: coverageInclude,
   exclude: coverageExclude,
-  reporter: ['text', 'json-summary'],
+  // Keep the full table in CI logs. Locally it stays searchable after the summary scrolls past.
+  reporter: process.env.CI
+    ? ['text', 'json-summary']
+    : ['text-summary', ['text', { file: 'coverage.txt', maxCols: 0, skipFull: false }], 'json-summary'],
   reportsDirectory: '.wxt/coverage',
   reportOnFailure: true,
   thresholds: {

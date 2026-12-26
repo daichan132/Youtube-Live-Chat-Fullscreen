@@ -38,6 +38,7 @@
     "e2e:live": "yarn build:e2e && playwright test --project=canary --grep @live",
     "capture:store-assets": "yarn build:e2e && playwright test --project=store-assets",
     "screenshots": "yarn capture:store-assets",
+    "verify:plan": "node scripts/verify/plan.mjs",
     "verify:browser": "node scripts/verify/launch-browser.mjs",
     "verify:chrome": "node scripts/verify/launch-chrome.mjs",
     "verify:release-workflow": "node scripts/verify/check-release-workflow.mjs",

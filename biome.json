@@ -4,6 +4,62 @@
   "files": {
     "ignoreUnknown": true
   },
+  "overrides": [
+    {
+      "includes": ["entrypoints/**", "shared/**", "!**/*.spec.*", "!shared/state/testUtils.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "vitest",
+                      "vitest/**",
+                      "@testing-library/**",
+                      "@playwright/**",
+                      "playwright",
+                      "playwright-core",
+                      "@e2e/**",
+                      "**/e2e/**",
+                      "**/tests/**",
+                      "**/scripts/verify/**",
+                      "**/*.spec",
+                      "**/*.spec.*",
+                      "**/state/testUtils*"
+                    ],
+                    "message": "Keep test helpers out of the extension. Import them in a spec, or move reusable product code to shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["e2e/**", "!e2e/support/compatibilityFingerprint.ts", "!**/*.dom.spec.*", "!**/*.unit.spec.*", "!**/*.contract.spec.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/platform/youtube/**", "**/runtime/resolveChatDecision*", "**/runtime/runtimeModel*"],
+                    "message": "Observe YouTube independently with e2e/utils/selectors.ts and local scenarios. Product probes can turn a regression into a skip."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "assist": {
     "actions": {
       "source": {
@@ -14,11 +70,7 @@
   "formatter": {
     "enabled": true,
     "formatWithErrors": false,
-    "includes": [
-      "**",
-      "!**/node_modules",
-      "!**/src/**/*.d.ts"
-    ],
+    "includes": ["**", "!**/node_modules", "!**/src/**/*.d.ts"],
     "indentWidth": 2,
     "indentStyle": "space",
     "lineWidth": 140
@@ -51,11 +103,7 @@
     }
   },
   "linter": {
-    "includes": [
-      "**",
-      "!**/node_modules",
-      "!**/src/**/*.d.ts"
-    ],
+    "includes": ["**", "!**/node_modules", "!**/src/**/*.d.ts"],
     "rules": {
       "a11y": {
         "noDistractingElements": "error",
@@ -112,10 +160,7 @@
         "noConsole": {
           "level": "error",
           "options": {
-            "allow": [
-              "log",
-              "warn"
-            ]
+            "allow": ["log", "warn"]
           }
         }
       }

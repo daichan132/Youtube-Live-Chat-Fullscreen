@@ -77,6 +77,8 @@ The [test file](e2e/scenarios/session/borrowedChat.fixture.spec.ts) describes wh
 
 ## Verify your change
 
+Run [`yarn verify:plan`](docs/testing/contracts.md#planning-checks) to see suggested checks for your working tree. You can also give it individual files or a base branch. It prints a plan without running any checks.
+
 For code, configuration, or dependency changes, run the required local checks:
 
 ```bash

@@ -102,6 +102,7 @@ Requests that no local page answers are blocked in `fixture` and `production-chr
 
 | Command | Runs |
 | --- | --- |
+| `yarn verify:plan` | [Suggest checks for a diff](#planning-checks) without running them |
 | `yarn docs:check` | Local documentation links, images, headings and command references |
 | `yarn verify` | Documentation, translations, store texts, format, types, unit and DOM tests with coverage, and contract tests. Required for code, configuration or dependencies |
 | `yarn test:core`, `yarn test:dom`, `yarn test:contracts` | One Vitest project. Add a file or folder to run a part |
@@ -117,11 +118,33 @@ Requests that no local page answers are blocked in `fixture` and `production-chr
 | `yarn e2e:canary` | The real YouTube. `yarn e2e:live` and `yarn e2e:archive` run a part |
 | `yarn capture:store-assets` | Takes the store pictures |
 
-Focused Vitest runs use the WXT test plugin without probing for a free dev-server port. The [dev output lock test](../../config/devOutputLock.unit.spec.ts) in `yarn verify` still needs a real loopback socket. If the underlying error is `listen EPERM`, run the gate where local listeners are allowed.
+Local coverage runs print totals. Find uncovered lines in `.wxt/coverage/coverage.txt` and per-file counts in `.wxt/coverage/coverage-summary.json` from the same run. CI keeps the full table in the job log.
+
+Focused Vitest runs use the WXT test plugin without probing for a free dev-server port. The [dev output lock test](../../config/devOutputLock.unit.spec.ts) in `yarn verify` still needs a real loopback socket. For `EPERM` or `EACCES`, run the gate where local listeners are allowed. For `EADDRINUSE`, check for another writer in this checkout.
 
 `yarn e2e` builds `.output/chrome-mv3-testing` first. Install its browser once with `yarn playwright install --with-deps chromium`.
 
 `bash scripts/verify/browser-docker.sh fixture` runs the browser tests on Linux, as CI does. It needs Docker, and network access for what is not cached. The script copies the checkout into a container with the Playwright version from `package.json` and the Node major from `mise.toml`, so your `node_modules` and builds stay as they are. Playwright options follow the project: `… fixture e2e/scenarios/settings`. `production-chrome` works too, and installs `unzip` in the container if needed. Reports go to `.cache/browser-docker/`; set `YLC_DOCKER_RESULTS_DIR` for each run when you start several. `docker volume rm ylc-browser-yarn-cache` removes the cached dependencies. The processor and fonts may differ from GitHub's runner.
+
+### Planning checks
+
+From the repository root, choose one scope. The [planner](../../scripts/verify/plan.mjs) also works before installing dependencies with `node scripts/verify/plan.mjs` on Node.js 26.
+
+| Scope | Example |
+| --- | --- |
+| Working tree against HEAD, including staged changes, deletions and non-ignored new files | `yarn verify:plan` |
+| Branch and working tree since the merge base with a locally available ref | `yarn verify:plan --base origin/main` |
+| Only the named files, even before editing | `yarn verify:plan entrypoints/content/runtime/resolveChatDecision.ts` |
+
+Add `--json` for all matching focused tests, setup hints, suggested checks and review steps. The planner reads paths and local setup files. It never installs dependencies, fetches a base, starts a browser or runs the proposed commands. A successful exit means the plan was produced.
+
+Choose scenarios by the [behavior that changed](../engineering.md#find-a-focused-test). Paths can suggest a whole folder or miss an interaction that crosses folders. Keep the [required checks](../../CONTRIBUTING.md#verify-your-change) and review real-browser needs separately. When changing [the routing rules](../../scripts/verify/verification-plan.mjs), test the affected case and a neighboring case with `yarn test:contracts scripts/verify/plan.contract.spec.mjs`.
+
+### Import boundaries
+
+During `yarn check`, [Biome](../../biome.json) rejects direct imports of test helpers into extension code. Put test setup in a spec or share production logic through `shared/`. Browser scenarios and their helpers must observe YouTube independently. Use [test selectors](../../e2e/utils/selectors.ts) and [local pages](#local-youtube-pages) so a broken product probe cannot hide its own failure. The [fingerprint reporter](../../e2e/support/compatibilityFingerprint.ts) uses product probes to record drift.
+
+The [import contract](../../tests/contracts/importBoundaries.contract.spec.ts) runs Biome on allowed and forbidden examples. The rule checks import paths. Review indirect dependencies and the actual expectations separately.
 
 ## Browser results
 
