@@ -60,7 +60,7 @@ test('moves to the right with the arrow key', async ({ page, overlay, openOverla
 })
 ```
 
-The name says what the viewer notices. Every test starts with a fresh install in English and a window of 1280×720 pixels, so there is nothing to clean up. The tests run in any order, several at a time. `test.use` takes `colorScheme`, `forcedColors`, `reducedMotion` and `hasTouch`.
+The name says what the viewer notices. Every test starts with a fresh install in English and a window of 1280×720 pixels, so there is nothing to clean up. The tests run in any order, several at a time. Use `test.use` for `colorScheme`, `forcedColors` and `reducedMotion`. For touch tests, set `test.use({ touchScreen: true })` at file level. A separate worker opens a browser context with touch support so taps and pointer media queries agree.
 
 | Ask for | To |
 | --- | --- |

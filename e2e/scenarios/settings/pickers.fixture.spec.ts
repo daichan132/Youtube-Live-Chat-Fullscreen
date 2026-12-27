@@ -45,6 +45,27 @@ test('saves the opacity at the clicked position, including after the picker reop
   }
 })
 
+test('shows the hue and opacity while adjusting them by pointer and keyboard', async ({ openSettingsPage }) => {
+  const settings = await openSettingsPage({ appearance: { fontColor: { r: 255, g: 0, b: 0, a: 0.64 } } })
+  await settings.color('Text Color').click()
+  const picker = settings.colorPicker()
+  const hue = settings.pickerSlider('Hue')
+  const alpha = settings.pickerSlider('Alpha')
+  await expect(picker.getByText('0°', { exact: true })).toBeVisible()
+  await expect(picker.getByText('64%', { exact: true })).toBeVisible()
+
+  // The area above the visible strip also responds to a press.
+  const { width, height } = await boundsOf(hue)
+  expect(height).toBeGreaterThanOrEqual(32)
+  await hue.click({ position: { x: width / 2, y: 3 } })
+  await expect(picker.getByText('180°', { exact: true })).toBeVisible()
+  await picker.getByText('180°', { exact: true }).click()
+  await expect(hue).toBeFocused()
+  await alpha.press('ArrowRight')
+  await expect(picker.getByText('69%', { exact: true })).toBeVisible()
+  await expect(settings.color('Text Color')).toHaveAccessibleName('Text Color #00FFFF · 69%')
+})
+
 test('previews an opacity drag outside the picker and undoes the whole drag in one step', async ({ page, extension, openSettingsPage }) => {
   const settings = await openSettingsPage({ appearance: { fontColor: { r: 31, g: 129, b: 212, a: 0.6 } } })
   const savedAlpha = async () => (await savedAppearance(extension))?.profile.appearance.fontColor.a
@@ -74,12 +95,13 @@ test('previews an opacity drag outside the picker and undoes the whole drag in o
   await expect.poll(savedAlpha).toBe(0.75)
 })
 
-test('opens every color picker inside a narrow window', async ({ page, openSettingsPage }) => {
+test('keeps every color picker and its trigger between the header and footer in a narrow window', async ({ page, openSettingsPage }) => {
   const window = { width: 320, height: 420 }
   const settings = await openSettingsPage({ viewport: window })
   for (const name of ['Background Color', 'Text Color', 'Member Name Color'] as const) {
     await settings.color(name).click()
-    await expectInside(settings.colorPicker(), window)
+    await expectInside(settings.colorPicker(), settings.body())
+    await expectInside(settings.color(name), settings.body())
     await page.keyboard.press('Escape')
     await expect(settings.colorPicker()).toHaveCount(0)
   }

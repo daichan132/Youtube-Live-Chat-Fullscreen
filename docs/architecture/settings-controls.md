@@ -30,7 +30,7 @@ Both triggers include the displayed value in their accessible name. Each trigger
 
 [ColorControls](../../entrypoints/content/features/YTDLiveChatSetting/components/YLCChangeItems/ColorControls.tsx) keeps hue, saturation, brightness and alpha while editing. This preserves the chosen hue when the color temporarily becomes gray or black. Previews and storage use RGBA. An external change such as Undo updates the controls without emitting another edit. Pointer capture keeps a drag active outside the track. Arrow keys move by 5% of the axis range.
 
-[Color picker styles](../../entrypoints/settings/color-picker.css) load with the settings page. The desktop card is 200 px high with 12 px hue and alpha tracks and 18 px pointers. Coarse pointers get 44 px tracks and 24 px pointers. Keyboard focus draws an outline and a black-and-white pointer edge. Forced colors preserve the gradients and edited colors while the surrounding card uses system colors.
+[Color picker styles](../../entrypoints/settings/color-picker.css) use the space between the settings header and footer. In short panels the color plane moves beside the tracks. The numbers show hue in degrees and opacity as a percentage. Pressing a number keeps the current control focused. The usual 12 px tracks have 32 px hit areas, expanding to 44 px for touch. The alpha track and the button share the theme's checkerboard. Keyboard focus draws an outline and a black-and-white pointer edge. Forced colors preserve the gradients and edited colors while the surrounding card uses system colors.
 
 [FontFamilyInput](../../entrypoints/content/features/YTDLiveChatSetting/components/YLCChangeItems/FontFamilyInput.tsx) keeps focus in the combobox and identifies the active option with `aria-activedescendant`.
 

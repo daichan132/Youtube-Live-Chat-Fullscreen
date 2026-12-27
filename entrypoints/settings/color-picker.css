@@ -1,44 +1,60 @@
 .ylc-color-popover {
   box-sizing: border-box;
-  width: 224px;
-  max-width: calc(100vw - 24px);
+  width: min(256px, 100cqi - 28px);
   margin-top: 8px;
-  padding: 12px;
+  padding: 14px 14px 8px;
   border-radius: var(--ylc-radius-xl);
   background: var(--ylc-bg-surface-elevated);
   box-shadow: var(--ylc-shadow-md);
 }
 
 .ylc-color-controls {
-  display: flex;
-  position: relative;
-  flex-direction: column;
-  width: 100%;
-  height: 176px;
-  gap: 12px;
+  --ylc-color-target: 32px;
+  --ylc-color-track: 12px;
+  --ylc-color-thumb: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  grid-template-rows: auto repeat(2, var(--ylc-color-target));
+  column-gap: 16px;
+  align-items: center;
   user-select: none;
-  cursor: default;
 }
 
 .ylc-color-plane {
   position: relative;
-  flex-grow: 1;
-  min-height: 0;
+  grid-column: 1 / -1;
+  /* Reserve the trigger, both touch targets and the gaps between them. */
+  height: min(128px, 100cqh - 174px);
+  margin-bottom: 12px;
   border-radius: var(--ylc-radius-lg);
   background-image: linear-gradient(0deg, #000 0, transparent), linear-gradient(90deg, #fff, #fff0);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 5%);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+  cursor: crosshair;
 }
 
 .ylc-color-hue,
 .ylc-color-alpha {
   position: relative;
-  flex-shrink: 0;
-  height: 12px;
+  height: var(--ylc-color-track);
   border-radius: 9999px;
+  cursor: pointer;
 }
 
 .ylc-color-hue {
-  background-image: linear-gradient(90deg, #f00 0, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00);
+  background-image: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+
+.ylc-color-reading {
+  color: var(--ylc-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.ylc-color-hue:focus-within + .ylc-color-reading,
+.ylc-color-alpha:focus-within + .ylc-color-reading {
+  color: var(--ylc-accent-text);
 }
 
 .ylc-color-axis,
@@ -49,7 +65,6 @@
   border-radius: inherit;
 }
 
-/* The transparent end of the alpha track is white; without an edge it vanishes on a light card. */
 .ylc-color-alpha-gradient {
   pointer-events: none;
   box-shadow: inset 0 0 0 1px var(--ylc-preview-border-strong);
@@ -60,46 +75,37 @@
   outline: none;
 }
 
+/* Center a generous hit area on the narrow strip of color. */
+.ylc-color-hue .ylc-color-axis,
+.ylc-color-alpha .ylc-color-axis {
+  inset-block: calc((var(--ylc-color-track) - var(--ylc-color-target)) / 2);
+  border-radius: var(--ylc-radius-md);
+}
+
 .ylc-color-thumb-fill {
   pointer-events: none;
 }
 
 .ylc-color-thumb {
   position: absolute;
-  z-index: 1;
   box-sizing: border-box;
-  width: 18px;
-  height: 18px;
+  width: var(--ylc-color-thumb);
+  height: var(--ylc-color-thumb);
   transform: translate(-50%, -50%);
   border: 2px solid white;
   border-radius: 50%;
-  background-color: white;
   box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.55),
-    0 1px 3px rgba(0, 0, 0, 0.16);
+    0 0 0 1px rgb(13 21 46 / 55%),
+    0 1px 4px rgb(13 21 46 / 24%);
 }
 
-.ylc-color-alpha,
-.ylc-color-alpha .ylc-color-thumb {
-  background-color: white;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill-opacity='.05' d='M0 8H8V16H0ZM8 0H16V8H8Z'/%3E%3C/svg%3E");
-}
-
-.ylc-color-hue .ylc-color-thumb {
-  z-index: 2;
-}
-
-.ylc-color-plane .ylc-color-thumb {
-  z-index: 3;
-}
-
-.ylc-color-axis:focus .ylc-color-thumb {
+.ylc-color-axis:active .ylc-color-thumb {
   transform: translate(-50%, -50%) scale(1.1);
 }
 
 .ylc-color-axis:focus-visible {
-  outline: 2px solid var(--ylc-focus-ring, Highlight);
-  outline-offset: 3px;
+  outline: 2px solid var(--ylc-focus-ring);
+  outline-offset: 1px;
 }
 
 .ylc-color-axis:focus-visible .ylc-color-thumb {
@@ -110,24 +116,53 @@
 
 @media (pointer: coarse) {
   .ylc-color-controls {
-    height: 212px;
+    --ylc-color-target: 44px;
+    --ylc-color-track: 16px;
+    --ylc-color-thumb: 22px;
+  }
+}
+
+/* Short windows leave less room below the trigger, especially when the footer wraps. */
+@container (max-height: 248px) {
+  .ylc-color-popover {
+    width: min(320px, 100cqi - 28px);
+    padding-block: 10px;
   }
 
-  .ylc-color-hue,
-  .ylc-color-alpha {
-    height: 44px;
+  .ylc-color-controls {
+    --ylc-color-target: clamp(28px, 50cqh - 32px, 48px);
+    grid-template-columns: minmax(52px, 1fr) minmax(44px, 1.2fr) 36px;
+    grid-template-rows: repeat(2, var(--ylc-color-target));
   }
 
-  .ylc-color-thumb {
-    width: 24px;
-    height: 24px;
+  .ylc-color-plane {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: calc(100% - 10px);
+    margin-inline-end: 8px;
+    margin-bottom: 0;
+  }
+
+  @media (pointer: coarse) {
+    .ylc-color-controls {
+      --ylc-color-target: 44px;
+    }
+  }
+}
+
+/* In the stacked layout, line up the editor with both edges of the row. */
+@container ylc-panel (max-width: 420px) {
+  .ylc-color-popover {
+    width: calc(100cqi - 28px);
   }
 }
 
 @media (forced-colors: active) {
-  /* Preserve the edited colors while using system colors for focus. */
-  .ylc-color-controls {
+  .ylc-color-plane,
+  .ylc-color-hue,
+  .ylc-color-alpha {
     forced-color-adjust: none;
+    --ylc-focus-ring: Highlight;
   }
 
   .ylc-color-popover {

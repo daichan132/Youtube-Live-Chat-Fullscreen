@@ -74,7 +74,7 @@ export const SettingColorPicker = ({ rgba, label, onChange, onInteractionStart, 
   }
 
   return (
-    <div ref={rootRef} className='relative ylc-action-fill'>
+    <div ref={rootRef} className='ylc-action-fill'>
       <span id={fieldLabelId} className='ylc-visually-hidden'>
         {label}
       </span>
@@ -122,6 +122,11 @@ export const SettingColorPicker = ({ rgba, label, onChange, onInteractionStart, 
           onBlur={handleFocusLeave}
           onPointerDownCapture={event => {
             if (!event.isPrimary || event.button !== 0) return
+            // Presses on the numeric readouts or padding should keep the picker open.
+            if (!(event.target instanceof Element && event.target.closest('[role="slider"]'))) {
+              event.preventDefault()
+              return
+            }
             dragPointer.current = event.pointerId
             onInteractionStart?.()
           }}

@@ -1,4 +1,5 @@
 .ylc-setting-panel {
+  container-name: ylc-panel;
   container-type: inline-size;
   border-radius: 18px;
   background: var(--ylc-bg-canvas);
@@ -470,6 +471,8 @@
 }
 
 .ylc-setting-body {
+  /* Let the color editor fit the space between the header and footer. */
+  container-type: size;
   --ylc-body-top: 4px;
   --ylc-body-inline: 12px;
   --ylc-body-bottom: 12px;
@@ -484,7 +487,7 @@
    hidden at rest. Tuck it under the header or footer while more content waits
    past that edge; engines without the queries below keep the scrollbar only. */
 .ylc-setting-panel [role="tabpanel"] {
-  container-type: scroll-state;
+  container-type: size scroll-state;
 }
 
 .ylc-setting-panel [role="tabpanel"]::before,
@@ -601,6 +604,26 @@
 }
 
 /* Color picker trigger — swatch + hex/alpha value */
+.ylc-row-action:has(.ylc-color-trigger) {
+  position: relative;
+}
+
+/* Keep room for the full color value beside the reset button. */
+.ylc-row-action:has(.ylc-color-field) {
+  width: min(100%, calc(var(--ylc-action-width-setting) + 44px));
+}
+
+@container ylc-panel (max-width: 420px) {
+  .ylc-row:has(.ylc-color-field) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .ylc-row-action:has(.ylc-color-field) {
+    width: 100%;
+  }
+}
+
 .ylc-color-field {
   display: inline-flex;
   align-items: center;
@@ -612,19 +635,27 @@
 .ylc-color-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex: 1;
   min-width: 0;
   height: 36px;
-  padding: 4px 11px 4px 5px;
+  padding-block: 4px;
+  padding-inline: 5px 10px;
   border: var(--ylc-border-width) solid transparent;
   border-radius: var(--ylc-radius-lg);
+  color: var(--ylc-text-secondary);
   background: var(--ylc-control-surface);
   cursor: pointer;
 }
 
 .ylc-color-trigger:hover {
   background: var(--ylc-control-surface-hover);
+}
+
+.ylc-color-trigger[aria-expanded="true"] {
+  border-color: var(--ylc-accent);
+  background: var(--ylc-accent-soft);
+  color: var(--ylc-accent-text);
 }
 
 .ylc-color-trigger::after {
@@ -634,9 +665,13 @@
   height: 7px;
   margin-inline-start: auto;
   margin-inline-end: 1px;
-  border-right: 1.5px solid var(--ylc-text-secondary);
-  border-bottom: 1.5px solid var(--ylc-text-secondary);
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
   transform: translateY(-1px) rotate(45deg);
+}
+
+.ylc-color-trigger[aria-expanded="true"]::after {
+  transform: translateY(1px) rotate(225deg);
 }
 
 .ylc-color-trigger:focus-visible {
@@ -651,6 +686,11 @@
   height: 26px;
   border-radius: var(--ylc-radius-sm);
   overflow: hidden;
+}
+
+.ylc-color-swatch,
+.ylc-color-alpha,
+.ylc-color-alpha .ylc-color-thumb {
   background-image:
     linear-gradient(45deg, var(--ylc-alpha-grid-dark) 25%, transparent 25%, transparent 75%, var(--ylc-alpha-grid-dark) 75%),
     linear-gradient(45deg, var(--ylc-alpha-grid-dark) 25%, transparent 25%, transparent 75%, var(--ylc-alpha-grid-dark) 75%);
@@ -677,7 +717,6 @@
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.02em;
-  color: var(--ylc-text-secondary);
 }
 
 /* The place where the next card will appear. */
@@ -1165,7 +1204,7 @@ input.ylc-preset-name:focus-visible {
 
 /* Leave room for translated labels instead of squeezing them between the icon
    and a fixed-width editor. Toggle labels keep their single, generous target. */
-@container (max-width: 360px) {
+@container ylc-panel (max-width: 360px) {
   .ylc-setting-panel .ylc-row:not(label) {
     flex-direction: column;
     align-items: stretch;
@@ -1178,7 +1217,7 @@ input.ylc-preset-name:focus-visible {
 }
 
 @media (pointer: coarse) {
-  @container (max-width: 360px) {
+  @container ylc-panel (max-width: 360px) {
     .ylc-setting-panel .ylc-preset {
       display: grid;
       grid-template-columns: 44px minmax(0, 1fr);

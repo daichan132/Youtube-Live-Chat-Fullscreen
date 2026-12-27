@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test'
 
 // On a touch screen, every control is at least 44 pixels wide and high.
 
-test.use({ hasTouch: true, reducedMotion: 'reduce' })
+test.use({ touchScreen: true, reducedMotion: 'reduce' })
 
 /** The controls that are smaller, with their sizes. A label is a part of its control. */
 const tooSmall = async (page: Page) => {
@@ -39,6 +39,29 @@ test('has room for a finger in the popup and in the settings', async ({ page, op
   await settings.color('Background Color').click()
   await expect(settings.colorPicker()).toBeVisible()
   expect(await tooSmall(page), 'the color picker').toEqual([])
+})
+
+test('keeps the member color, reset button and opacity control usable in a short window', async ({ openSettingsPage }) => {
+  const settings = await openSettingsPage({
+    viewport: { width: 320, height: 420 },
+    appearance: { membershipNameColor: { mode: 'custom', value: { r: 15, g: 157, b: 88, a: 0.71 } } },
+  })
+  const trigger = settings.color('Member Name Color')
+  const reset = settings.body().getByRole('button', { name: 'Reset to default color' })
+  await trigger.tap()
+  await expectInside(settings.colorPicker(), settings.body(), { tolerance: 1 })
+  await expectInside(trigger, settings.body(), { tolerance: 1 })
+  await expectInside(reset, settings.body(), { tolerance: 1 })
+  const code = trigger.getByText('#0F9D58 · 71%', { exact: true })
+  expect(await code.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  const alpha = settings.pickerSlider('Alpha')
+  const { width, height } = await boundsOf(alpha)
+  expect(height).toBeGreaterThanOrEqual(44)
+  await alpha.tap({ position: { x: width / 2, y: height / 2 } })
+  await expect(trigger).toHaveAccessibleName('Member Name Color #0F9D58 · 50%')
+  await reset.tap()
+  await expect(trigger).toHaveAccessibleName('Member Name Color #0F9D58')
+  await expect(reset).toBeDisabled()
 })
 
 test('has room for a finger in the controls over the video', async ({ overlay, openOverlay }) => {

@@ -17,7 +17,7 @@ const resolveBrowserVersion = (executablePath: string) => {
   return version
 }
 
-export const launchExtensionContext = async (userDataDir: string) => {
+export const launchExtensionContext = async (userDataDir: string, hasTouch = false) => {
   const customExecutablePath = process.env.YLC_BROWSER_EXECUTABLE_PATH?.trim()
   const executablePath = customExecutablePath || chromium.executablePath()
   const launchMode = resolveExtensionLaunchMode(process.env, {
@@ -26,6 +26,7 @@ export const launchExtensionContext = async (userDataDir: string) => {
   const context = await chromium.launchPersistentContext(userDataDir, {
     // Another browser brings its own version, so it gets no channel and says itself what it is.
     ...(customExecutablePath ? { headless: launchMode.headless, executablePath } : launchMode),
+    hasTouch,
     ignoreDefaultArgs: ['--disable-extensions'],
     args: [`--disable-extensions-except=${extensionOutputPath}`, `--load-extension=${extensionOutputPath}`, '--mute-audio'],
   })

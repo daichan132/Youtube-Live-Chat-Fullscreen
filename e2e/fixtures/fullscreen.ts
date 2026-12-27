@@ -25,17 +25,21 @@ export type ExtensionTestFixtures = {
 }
 
 export type FullscreenWorkerFixtures = {
+  touchScreen: boolean
   sharedContext: BrowserContext
   sharedExtension: Extension
   sharedPage: Page
 }
 
 export const fullscreenTest = base.extend<ExtensionTestFixtures, FullscreenWorkerFixtures>({
+  // Touch support belongs to the persistent context. Changing it on one page
+  // leaves locator.tap() and the next test's pointer media queries out of sync.
+  touchScreen: [false, { scope: 'worker', option: true }],
+
   sharedContext: [
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture requires destructuring
-    async ({}, use, workerInfo) => {
+    async ({ touchScreen }, use, workerInfo) => {
       const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pw-ext-'))
-      const context = await launchExtensionContext(userDataDir)
+      const context = await launchExtensionContext(userDataDir, touchScreen)
       if (isDeterministicProject(workerInfo.project.name)) await blockExternalNetwork(context)
       try {
         await use(context)
@@ -78,15 +82,10 @@ export const fullscreenTest = base.extend<ExtensionTestFixtures, FullscreenWorke
   ],
 
   // The tests of a worker share one browser, so Playwright's options for a new one have to be applied to its page.
-  page: async ({ sharedPage, sharedExtension, colorScheme, forcedColors, reducedMotion, hasTouch }, use) => {
+  page: async ({ sharedPage, sharedExtension, colorScheme, forcedColors, reducedMotion }, use) => {
     await resetPage(sharedPage, sharedExtension)
     await sharedPage.emulateMedia({ colorScheme, forcedColors, reducedMotion })
-    if (!hasTouch) return use(sharedPage)
-    const devtools = await sharedPage.context().newCDPSession(sharedPage)
-    await devtools.send('Emulation.setTouchEmulationEnabled', { enabled: true })
     await use(sharedPage)
-    await devtools.send('Emulation.setTouchEmulationEnabled', { enabled: false })
-    await devtools.detach()
   },
 
   overlay: async ({ page }, use) => {

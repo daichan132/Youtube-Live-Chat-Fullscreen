@@ -104,6 +104,9 @@ export const ColorControls = ({ color, onChange }: ColorControlsProps) => {
       <div className='ylc-color-hue'>
         <ColorSlider label='Hue' x={h} fill={hue} onMove={x => update({ ...hsva, h: x })} />
       </div>
+      <span className='ylc-color-reading' aria-hidden='true'>
+        {Math.round(h)}°
+      </span>
       <div className='ylc-color-alpha'>
         <div className='ylc-color-alpha-gradient' style={{ backgroundImage: `linear-gradient(90deg, hsl(${hsl} / 0), hsl(${hsl}))` }} />
         <ColorSlider
@@ -114,6 +117,9 @@ export const ColorControls = ({ color, onChange }: ColorControlsProps) => {
           onMove={x => update({ ...hsva, a: x })}
         />
       </div>
+      <span className='ylc-color-reading' aria-hidden='true'>
+        {opacity}%
+      </span>
     </div>
   )
 }
