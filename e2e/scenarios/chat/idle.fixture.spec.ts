@@ -1,5 +1,9 @@
 import { expect, test } from '@e2e/fixtures'
-import { liveStream } from '@e2e/support/youtubeScenario'
+import { addMessage } from '@e2e/support/nativeChatMessage'
+import { changedPixels, decodePng } from '@e2e/support/pixelMetrics'
+import { liveStream, replay } from '@e2e/support/youtubeScenario'
+import { boundsOf } from '@e2e/utils/bounds'
+import { MOVIE_PLAYER } from '@e2e/utils/selectors'
 import { expectToStay } from '@e2e/utils/steady'
 import type { Page } from '@playwright/test'
 
@@ -10,6 +14,39 @@ import type { Page } from '@playwright/test'
 const layout = { x: 100, y: 80, width: 400, height: 300 }
 const withMessageBox = liveStream({ chat: 'purchases' })
 const pointAtVideo = (page: Page) => page.mouse.move(1100, 600)
+
+for (const youtube of [liveStream(), replay()]) {
+  test(`Show When Idle keeps ${youtube.mode} chat visible when the player controls disappear`, async ({
+    page,
+    scenario,
+    overlay,
+    openOverlay,
+  }) => {
+    await openOverlay({ youtube, layout })
+    const message = await addMessage(overlay.chat())
+    const controls = page.locator('.ytp-right-controls')
+    await page.addStyleTag({ content: '.ytp-autohide .ytp-right-controls { opacity: 0 }' })
+
+    const settings = await overlay.openSettings()
+    await expect(settings.switch('Show When Idle')).toBeChecked()
+    await settings.closeButton().click()
+    await expect(overlay.settingsWindow()).toHaveCount(0)
+    await pointAtVideo(page)
+    await expect(overlay.controls()).toHaveCSS('opacity', '0')
+    await expect(overlay.chatViewport()).toHaveCSS('opacity', '1')
+    await expect(controls).toHaveCSS('opacity', '1')
+    const clip = await boundsOf(message)
+    const before = decodePng(await page.screenshot({ clip }))
+    await page.locator(MOVIE_PLAYER).evaluate(player => player.classList.add('ytp-autohide'))
+    await expect(controls).toHaveCSS('opacity', '0')
+
+    const visible = () => overlay.chatIframe().evaluate(frame => frame.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+    expect(await expectToStay(visible, 1500)).toBe(true)
+    expect(await scenario.isFullscreen()).toBe(true)
+    const after = decodePng(await page.screenshot({ clip }))
+    expect(changedPixels(before, after, 2)).toBe(0)
+  })
+}
 
 test('stays while the viewer writes a message, and fades after they are done', async ({ page, scenario, overlay, openOverlay }) => {
   await openOverlay({ youtube: withMessageBox, layout, display: { idleVisibility: 'auto-hide' } })

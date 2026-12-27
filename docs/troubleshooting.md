@@ -32,6 +32,7 @@ Still empty? Leave fullscreen and check YouTube’s own chat. Replay can take a 
 ### Chat turns off or disappears
 
 - **It fades with the player controls.** Move the pointer to bring chat back. Hover over chat, select **Open settings** and turn on **Show When Idle**.
+- **Show When Idle is already on.** If only the header and input disappear, turn off **Chat-Only Mode**. If messages disappear too, temporarily disable other extensions, reload the same video and try again in fullscreen. Reopen settings to see whether **Show When Idle** is still on. Include both results in your [bug report](#send-a-useful-bug-report).
 - **It stays off on the next video.** Opening YouTube’s own chat while the overlay is visible turns off the extension’s chat. Click the extension’s speech bubble or turn on **Fullscreen Chat** in the browser toolbar popup.
 
 ### Opera: the switch or chat is missing
