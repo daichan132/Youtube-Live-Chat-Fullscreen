@@ -63,12 +63,13 @@ test('changes the text and the space around it, and leaves nothing of that in Yo
   await setRangeWithKeyboard(settings.slider('Blur'), 8)
   await expect(page.locator('[data-ylc-chat-background]')).toHaveCSS('backdrop-filter', 'blur(8px)')
   for (const { font, family } of [
+    { font: 'Noto Serif JP', family: '"Noto Serif JP", Roboto, Arial, sans-serif' },
     { font: 'Default', family: 'Roboto, Arial, sans-serif' },
     { font: 'Roboto Slab', family: '"Roboto Slab", Roboto, Arial, sans-serif' },
   ]) {
     await settings.font().click()
     await settings.fonts().getByRole('option', { name: font, exact: true }).click()
-    await expect(message.locator('#message')).toHaveCSS('font-family', family)
+    await expectStyles(chat, 'font-family', family, ['body', ...MESSAGE_TEXTS])
   }
 
   await settings.closeButton().click()
@@ -79,7 +80,8 @@ test('changes the text and the space around it, and leaves nothing of that in Yo
   await expectStyles(native, 'font-size', '13px', ['[data-fixture-message] #message', '[data-fixture-message] #author-name'])
   await expectStyles(native, 'font-size', '11px', ['[data-fixture-message] #timestamp'])
   await expectStyles(native, 'line-height', '20px', ['[data-fixture-message] #message'])
-  await expectStyles(native, 'font-family', 'Arial, sans-serif', ['body', '[data-fixture-message] #message'])
+  await expectStyles(native, 'font-family', 'Arial, sans-serif', ['body'])
+  await expectStyles(native, 'font-family', 'Roboto, Arial, sans-serif', MESSAGE_TEXTS)
   await expectStyles(native, 'text-shadow', 'none', ['[data-fixture-message] #message'])
   expect(await spacing(native.locator('[data-fixture-message]'))).toEqual(['0px', '0px'])
 })

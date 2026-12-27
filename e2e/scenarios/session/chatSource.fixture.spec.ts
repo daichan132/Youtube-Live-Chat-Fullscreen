@@ -8,11 +8,12 @@ import { expectStyles } from '@e2e/utils/styles'
 // The rules are in `resolveChatDecision.unit.spec.ts` and `iframeSourcePolicy.dom.spec.ts`.
 
 test("changes from its own chat to YouTube's as soon as there is one, with the same look", async ({ scenario, openOverlay, overlay }) => {
-  await openOverlay({ appearance: { fontSize: 23 } })
+  await openOverlay({ appearance: { fontSize: 23, fontFamily: 'Zen Maru Gothic' } })
   await overlay.expectOwnChat('ylc-live')
   const expectLook = async () => {
     await addMessage(overlay.chat())
     await expectStyles(overlay.chat(), 'font-size', '23px', MESSAGE_TEXTS)
+    await expectStyles(overlay.chat(), 'font-family', '"Zen Maru Gothic", Roboto, Arial, sans-serif', MESSAGE_TEXTS)
   }
   await expectLook()
 
