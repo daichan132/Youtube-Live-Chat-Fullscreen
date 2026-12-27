@@ -21,6 +21,14 @@
       "fontFamily": "Typ písma",
       "fontFamilyDefault": "Predvolené",
       "fontSearch": "Hľadať písma",
+      "fontSearchHint": "napr. slovenčina",
+      "fontKeywords": {
+        "sans": "bezpätkové",
+        "serif": "pätkové",
+        "rounded": "zaoblené",
+        "handwriting": "rukopisné",
+        "mono": "neproporcionálne"
+      },
       "fontNotFound": "Žiadne písmo nezodpovedá hľadaniu",
       "textShadow": "Tieň textu",
       "fontSize": "Veľkosť písma",

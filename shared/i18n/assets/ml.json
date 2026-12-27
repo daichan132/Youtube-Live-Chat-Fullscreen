@@ -21,6 +21,14 @@
       "fontFamily": "ഫോണ്ട് ഫാമിലി",
       "fontFamilyDefault": "ഡിഫോൾട്ട്",
       "fontSearch": "ഫോണ്ടുകൾ തിരയുക",
+      "fontSearchHint": "ഉദാ. മലയാളം",
+      "fontKeywords": {
+        "sans": "സാൻസ് സെരിഫ്",
+        "serif": "സെരിഫ്",
+        "rounded": "വട്ടം",
+        "handwriting": "കൈയക്ഷരം",
+        "mono": "മോണോസ്‌പേസ്"
+      },
       "fontNotFound": "തിരയലുമായി പൊരുത്തപ്പെടുന്ന ഫോണ്ടുകളൊന്നുമില്ല",
       "textShadow": "എഴുത്തിന്റെ നിഴൽ",
       "fontSize": "ഫോണ്ട് വലുപ്പം",

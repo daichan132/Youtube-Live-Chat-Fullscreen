@@ -21,6 +21,14 @@
       "fontFamily": "ఫాంట్ ఫ్యామిలీ",
       "fontFamilyDefault": "డిఫాల్ట్",
       "fontSearch": "ఫాంట్‌లను వెతకండి",
+      "fontSearchHint": "ఉదా. తెలుగు",
+      "fontKeywords": {
+        "sans": "సాన్స్ సెరిఫ్",
+        "serif": "సెరిఫ్",
+        "rounded": "గుండ్రని",
+        "handwriting": "చేతిరాత",
+        "mono": "మోనోస్పేస్"
+      },
       "fontNotFound": "మీ శోధనకు సరిపోలే ఫాంట్‌లు లేవు",
       "textShadow": "వచన నీడ",
       "fontSize": "ఫాంట్ పరిమాణం",

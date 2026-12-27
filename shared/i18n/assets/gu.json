@@ -21,6 +21,14 @@
       "fontFamily": "ફોન્ટ ફેમિલી",
       "fontFamilyDefault": "ડિફૉલ્ટ",
       "fontSearch": "ફોન્ટ શોધો",
+      "fontSearchHint": "દા.ત. ગુજરાતી",
+      "fontKeywords": {
+        "sans": "સેન્સ સેરિફ",
+        "serif": "સેરિફ",
+        "rounded": "ગોળાકાર",
+        "handwriting": "હસ્તલેખન",
+        "mono": "મોનોસ્પેસ"
+      },
       "fontNotFound": "તમારી શોધ સાથે મેળ ખાતો કોઈ ફોન્ટ નથી",
       "textShadow": "લખાણનો પડછાયો",
       "fontSize": "ફોન્ટનું કદ",

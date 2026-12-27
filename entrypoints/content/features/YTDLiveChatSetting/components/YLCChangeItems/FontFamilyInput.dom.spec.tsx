@@ -68,6 +68,59 @@ describe('FontFamilyInput', () => {
     expect(getByRole('listbox')).not.toHaveAttribute('aria-live')
   })
 
+  it.each([
+    ['Ｍ　ＰＬＵＳ　１ｐ', 'M PLUS 1p'],
+    ['しっぽり明朝', 'Shippori Mincho'],
+    ['ドットｺﾞｼｯｸ', 'DotGothic16'],
+  ])('finds a font by "%s" and saves its canonical name', (query, family) => {
+    const view = renderFontFamilyInput()
+    fireEvent.click(view.getByRole('button'))
+    const input = view.getByRole('combobox')
+    const id = view.getByRole('option', { name: family }).id
+    fireEvent.change(input, { target: { value: query } })
+    expect(view.getByRole('option')).toHaveAccessibleName(family)
+    expect(input).toHaveAttribute('aria-activedescendant', id)
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(store.get(chatSettingsStateAtom).profile.appearance.fontFamily).toBe(family)
+  })
+
+  it('filters by Japanese support without treating a Latin family as its Japanese counterpart', () => {
+    const view = renderFontFamilyInput()
+    fireEvent.click(view.getByRole('button'))
+    const input = view.getByRole('combobox')
+    fireEvent.change(input, { target: { value: '日本語' } })
+    expect(view.getByRole('option', { name: 'Noto Sans JP' })).toBeInTheDocument()
+    expect(view.queryByRole('option', { name: 'Noto Sans' })).toBeNull()
+    fireEvent.change(input, { target: { value: '明朝' } })
+    expect(view.getByRole('option', { name: 'Noto Serif JP' })).toBeInTheDocument()
+    expect(view.queryByRole('option', { name: 'Noto Sans JP' })).toBeNull()
+  })
+
+  it('updates the open search and sample without committing or losing a saved font when the language changes', () => {
+    const view = renderFontFamilyInput('Roboto')
+    const before = store.get(chatSettingsStateAtom)
+    const history = store.get(editorSessionStateAtom)
+    fireEvent.click(view.getByRole('button'))
+    const input = view.getByRole('combobox')
+    const selected = view.getByRole('option', { selected: true })
+    const sample = selected.querySelector('[data-sample]')
+    expect(sample).toHaveAttribute('data-sample', 'Aa')
+    fireEvent.change(input, { target: { value: 'Roboto' } })
+    act(() => {
+      store.set(localeStateAtom, {
+        ...untranslatedLocale,
+        code: 'el',
+        messages: { ...untranslatedLocale.messages, 'content.setting.fontSearchHint': 'π.χ. ελληνικά' },
+      })
+    })
+    expect(input).toHaveValue('Roboto')
+    expect(input).toHaveAttribute('placeholder', 'π.χ. ελληνικά')
+    expect(input).toHaveAttribute('aria-activedescendant', selected.id)
+    expect(sample).toHaveAttribute('data-sample', 'Ωω')
+    expect(store.get(chatSettingsStateAtom)).toBe(before)
+    expect(store.get(editorSessionStateAtom)).toBe(history)
+  })
+
   it('opens from the keyboard, focuses the search, and lets Undo restore a selected font', async () => {
     const user = userEvent.setup()
     const { getByRole, queryByRole } = renderFontFamilyInput('Roboto')

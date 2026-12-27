@@ -21,6 +21,14 @@
       "fontFamily": "Písmo",
       "fontFamilyDefault": "Výchozí",
       "fontSearch": "Hledat písma",
+      "fontSearchHint": "např. čeština, patkové",
+      "fontKeywords": {
+        "sans": "bezpatkové",
+        "serif": "patkové",
+        "rounded": "zaoblené",
+        "handwriting": "rukopisné",
+        "mono": "neproporcionální"
+      },
       "fontNotFound": "Žádné písmo neodpovídá hledání",
       "textShadow": "Stín textu",
       "fontSize": "Velikost písma",

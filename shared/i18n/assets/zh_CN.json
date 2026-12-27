@@ -21,6 +21,14 @@
       "fontFamily": "字体",
       "fontFamilyDefault": "默认",
       "fontSearch": "搜索字体",
+      "fontSearchHint": "例如：中文、黑体",
+      "fontKeywords": {
+        "sans": "黑体",
+        "serif": "宋体",
+        "rounded": "圆体",
+        "handwriting": "手写",
+        "mono": "等宽"
+      },
       "fontNotFound": "没有匹配的字体",
       "textShadow": "文字阴影",
       "fontSize": "字体大小",

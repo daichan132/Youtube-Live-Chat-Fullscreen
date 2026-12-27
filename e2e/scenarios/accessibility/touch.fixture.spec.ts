@@ -41,6 +41,26 @@ test('has room for a finger in the popup and in the settings', async ({ page, op
   expect(await tooSmall(page), 'the color picker').toEqual([])
 })
 
+test('keeps the selected font and a full touch target visible above a wrapped footer', async ({ openSettingsPage }) => {
+  const settings = await openSettingsPage({
+    viewport: { width: 320, height: 420 },
+    language: 'ja',
+    appearance: { fontFamily: 'M PLUS Rounded 1c' },
+  })
+  const trigger = settings.body().getByRole('button', { name: /M PLUS Rounded 1c/ })
+  await trigger.tap()
+  await expectInside(trigger, settings.body())
+  await expectInside(settings.fonts(), settings.body())
+  const current = settings.fonts().getByRole('option', { selected: true })
+  await expectInside(current, settings.fonts())
+  expect((await boundsOf(current)).height).toBeGreaterThanOrEqual(44)
+  await settings.body().getByRole('combobox').fill('しっぽり')
+  const result = settings.fonts().getByRole('option', { name: 'Shippori Mincho' })
+  await expectInside(result, settings.fonts())
+  await result.tap()
+  await expect(settings.body().getByRole('button', { name: /Shippori Mincho/ })).toBeVisible()
+})
+
 test('keeps the member color, reset button and opacity control usable in a short window', async ({ openSettingsPage }) => {
   const settings = await openSettingsPage({
     viewport: { width: 320, height: 420 },

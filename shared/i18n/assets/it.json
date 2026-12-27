@@ -21,6 +21,14 @@
       "fontFamily": "Tipo di carattere",
       "fontFamilyDefault": "Predefinito",
       "fontSearch": "Cerca tipi di carattere",
+      "fontSearchHint": "es. giapponese, serif",
+      "fontKeywords": {
+        "sans": "senza grazie",
+        "serif": "serif",
+        "rounded": "arrotondato",
+        "handwriting": "manoscritto",
+        "mono": "monospaziato"
+      },
       "fontNotFound": "Nessun tipo di carattere corrisponde alla ricerca",
       "textShadow": "Ombra del testo",
       "fontSize": "Dimensione carattere",

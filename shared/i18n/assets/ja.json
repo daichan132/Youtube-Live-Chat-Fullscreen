@@ -27,6 +27,14 @@
       "fontFamily": "フォント",
       "fontFamilyDefault": "既定",
       "fontSearch": "フォントを検索",
+      "fontSearchHint": "例：日本語、明朝",
+      "fontKeywords": {
+        "sans": "ゴシック",
+        "serif": "明朝",
+        "rounded": "丸ゴシック",
+        "handwriting": "手書き",
+        "mono": "等幅"
+      },
       "fontNotFound": "一致するフォントがありません",
       "textShadow": "文字の影",
       "fontSize": "フォントサイズ",

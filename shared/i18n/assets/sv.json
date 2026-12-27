@@ -21,6 +21,14 @@
       "fontFamily": "Teckensnitt",
       "fontFamilyDefault": "Standardteckensnitt",
       "fontSearch": "Sök teckensnitt",
+      "fontSearchHint": "t.ex. svenska, seriff",
+      "fontKeywords": {
+        "sans": "sans serif",
+        "serif": "seriff",
+        "rounded": "rundad",
+        "handwriting": "handskrift",
+        "mono": "fast bredd"
+      },
       "fontNotFound": "Inga teckensnitt matchar sökningen",
       "textShadow": "Textskugga",
       "fontSize": "Textstorlek",

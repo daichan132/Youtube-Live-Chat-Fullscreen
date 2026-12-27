@@ -21,6 +21,14 @@
       "fontFamily": "Font",
       "fontFamilyDefault": "Zadani",
       "fontSearch": "Pretraži fontove",
+      "fontSearchHint": "npr. hrvatski, serif",
+      "fontKeywords": {
+        "sans": "bez serifa",
+        "serif": "serif",
+        "rounded": "zaobljeno",
+        "handwriting": "rukopis",
+        "mono": "jednake širine"
+      },
       "fontNotFound": "Nema fontova koji odgovaraju pretrazi",
       "textShadow": "Sjena teksta",
       "fontSize": "Veličina fonta",

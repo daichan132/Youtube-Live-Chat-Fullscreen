@@ -21,6 +21,14 @@
       "fontFamily": "फ़ॉन्ट फ़ैमिली",
       "fontFamilyDefault": "डिफ़ॉल्ट",
       "fontSearch": "फ़ॉन्ट खोजें",
+      "fontSearchHint": "जैसे हिन्दी, सेरिफ़",
+      "fontKeywords": {
+        "sans": "सैंस सेरिफ़",
+        "serif": "सेरिफ़",
+        "rounded": "गोल",
+        "handwriting": "हस्तलिखित",
+        "mono": "मोनोस्पेस"
+      },
       "fontNotFound": "आपकी खोज से कोई फ़ॉन्ट मेल नहीं खाता",
       "textShadow": "टेक्स्ट की छाया",
       "fontSize": "फ़ॉन्ट आकार",

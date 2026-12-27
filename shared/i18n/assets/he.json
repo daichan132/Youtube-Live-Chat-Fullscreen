@@ -21,6 +21,14 @@
       "fontFamily": "גופן",
       "fontFamilyDefault": "ברירת מחדל",
       "fontSearch": "חיפוש גופנים",
+      "fontSearchHint": "למשל עברית, סריף",
+      "fontKeywords": {
+        "sans": "ללא סריף",
+        "serif": "סריף",
+        "rounded": "מעוגל",
+        "handwriting": "כתב יד",
+        "mono": "רוחב קבוע"
+      },
       "fontNotFound": "לא נמצאו גופנים תואמים",
       "textShadow": "צל טקסט",
       "fontSize": "גודל טקסט",

@@ -21,6 +21,14 @@
       "fontFamily": "Police",
       "fontFamilyDefault": "Par défaut",
       "fontSearch": "Rechercher une police",
+      "fontSearchHint": "ex. japonais, sérif",
+      "fontKeywords": {
+        "sans": "sans sérif",
+        "serif": "sérif",
+        "rounded": "arrondi",
+        "handwriting": "manuscrit",
+        "mono": "chasse fixe"
+      },
       "fontNotFound": "Aucune police ne correspond à votre recherche",
       "textShadow": "Ombre du texte",
       "fontSize": "Taille de la police",

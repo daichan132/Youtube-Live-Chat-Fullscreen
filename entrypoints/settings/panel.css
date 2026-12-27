@@ -262,177 +262,6 @@
   }
 }
 
-.ylc-font-combobox {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-}
-
-.ylc-font-combobox-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-width: 0;
-  height: 36px;
-  padding: 0 12px;
-  border: var(--ylc-border-width) solid transparent;
-  border-radius: var(--ylc-radius-lg);
-  background: var(--ylc-control-surface);
-  color: var(--ylc-text-primary);
-  cursor: pointer;
-  box-sizing: border-box;
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease,
-    color 160ms ease;
-}
-
-.ylc-font-combobox-trigger::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  margin-inline-start: 10px;
-  border-right: 1.5px solid var(--ylc-text-secondary);
-  border-bottom: 1.5px solid var(--ylc-text-secondary);
-  transform: translateY(-1px) rotate(45deg);
-  flex-shrink: 0;
-  transition: border-color 160ms ease;
-}
-
-.ylc-font-combobox-trigger:hover {
-  background: var(--ylc-control-surface-hover);
-}
-
-.ylc-font-combobox-trigger:hover::after {
-  border-color: var(--ylc-text-primary);
-}
-
-.ylc-font-combobox-trigger:focus-visible {
-  outline: 2px solid var(--ylc-focus-ring);
-  outline-offset: 2px;
-}
-
-.ylc-font-combobox-trigger-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: start;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.2;
-}
-
-.ylc-font-combobox-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: var(--ylc-z-popover);
-  width: 100%;
-  min-width: 0;
-  border: var(--ylc-border-width) solid var(--ylc-border);
-  border-radius: var(--ylc-radius-xl);
-  background: var(--ylc-bg-surface);
-  background-color: var(--ylc-bg-surface);
-  box-sizing: border-box;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.ylc-font-combobox-search {
-  width: 100%;
-  min-width: 0;
-  height: 34px;
-  padding: 0 10px;
-  border: var(--ylc-border-width) solid transparent;
-  border-radius: var(--ylc-radius-md);
-  background: var(--ylc-control-surface);
-  color: var(--ylc-text-primary);
-  font-size: 13px;
-  line-height: 1.2;
-  box-sizing: border-box;
-}
-
-.ylc-font-combobox-search::placeholder {
-  color: var(--ylc-text-muted);
-}
-
-.ylc-font-combobox-search:hover {
-  background: var(--ylc-control-surface-hover);
-}
-
-.ylc-font-combobox-search:focus-visible {
-  outline: 2px solid var(--ylc-focus-ring);
-  outline-offset: 1px;
-}
-
-.ylc-font-combobox-options {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  /* Stop partway through the seventh font so the list never looks complete. */
-  max-height: 228px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.ylc-font-combobox-option {
-  width: 100%;
-  min-width: 0;
-  min-height: 32px;
-  border: none;
-  border-radius: var(--ylc-radius-md);
-  background: transparent;
-  color: var(--ylc-text-primary);
-  padding: 6px 9px;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  text-align: start;
-  cursor: pointer;
-  transition:
-    background-color 140ms ease,
-    color 140ms ease;
-}
-
-.ylc-font-combobox-option:hover,
-.ylc-font-combobox-option-active {
-  background: color-mix(in srgb, var(--ylc-hover-surface) 76%, transparent);
-}
-
-.ylc-font-combobox-option-selected {
-  background: color-mix(in srgb, var(--ylc-accent) 16%, var(--ylc-hover-surface) 84%);
-  color: var(--ylc-text-primary);
-}
-
-/* Highlighting the selected font deepens its tint instead of replacing it. */
-.ylc-font-combobox-option-selected:hover,
-.ylc-font-combobox-option-selected.ylc-font-combobox-option-active {
-  background: color-mix(in srgb, var(--ylc-accent) 24%, var(--ylc-hover-surface) 76%);
-}
-
-.ylc-font-combobox-option-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding-inline-end: 8px;
-  font-size: 13px;
-}
-
-.ylc-font-combobox-empty {
-  font-size: 12px;
-  line-height: 1.5;
-  padding: 7px 10px;
-}
-
 .ylc-setting-panel button:disabled,
 .ylc-setting-panel input:disabled,
 .ylc-setting-panel select:disabled {
@@ -471,7 +300,7 @@
 }
 
 .ylc-setting-body {
-  /* Let the color editor fit the space between the header and footer. */
+  /* Let the color and font editors fit between the header and footer. */
   container-type: size;
   --ylc-body-top: 4px;
   --ylc-body-inline: 12px;
@@ -1081,9 +910,6 @@ input.ylc-preset-name:focus-visible {
 
 @media (pointer: coarse) {
   .ylc-theme-footer-link,
-  .ylc-font-combobox-trigger,
-  .ylc-font-combobox-search,
-  .ylc-font-combobox-option,
   .ylc-color-trigger,
   .ylc-theme-setting-header .ylc-theme-tab,
   input.ylc-preset-name,
@@ -1105,8 +931,6 @@ input.ylc-preset-name:focus-visible {
 }
 
 @media (prefers-contrast: more) {
-  .ylc-font-combobox-search,
-  .ylc-font-combobox-trigger,
   .ylc-color-trigger,
   .ylc-preset {
     border-color: var(--ylc-border);
@@ -1130,8 +954,6 @@ input.ylc-preset-name:focus-visible {
     border: 1px solid ButtonText;
   }
 
-  .ylc-font-combobox-search,
-  .ylc-font-combobox-trigger,
   .ylc-color-trigger {
     border-color: ButtonText;
     background: Canvas;

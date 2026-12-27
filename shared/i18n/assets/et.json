@@ -21,6 +21,14 @@
       "fontFamily": "Kirjatüüp",
       "fontFamilyDefault": "Vaikimisi",
       "fontSearch": "Otsi kirjatüüpe",
+      "fontSearchHint": "nt eesti, seriifidega",
+      "fontKeywords": {
+        "sans": "seriifideta",
+        "serif": "seriifidega",
+        "rounded": "ümardatud",
+        "handwriting": "käekiri",
+        "mono": "püsilaiusega"
+      },
       "fontNotFound": "Otsingule vastavaid kirjatüüpe ei leitud",
       "textShadow": "Teksti vari",
       "fontSize": "Kirjasuurus",

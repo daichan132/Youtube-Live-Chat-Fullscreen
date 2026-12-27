@@ -72,6 +72,7 @@ This filter is off by default. If the channel has no members, chat can look almo
 [See which chat elements you can hide](assets/illustrations/filter.en.webp)
 
 - **Text** lets you change the font, text size and message spacing. **Colors** lets you change text and member name colors.
+- Open **Font** to compare samples. Fonts for your display language appear first. Search by name, language or style, such as `Japanese` or `Japanese serif`. Changing the display language updates the samples and suggestions without changing your saved font. Use the arrow keys to browse, Enter to select or Escape to cancel.
 - Under **Chat Elements**, turn off **Show Usernames** or **Show Profile Pictures** to simplify ordinary messages. Paid messages still identify the sender.
 - Turn off **Show Super Chat Bar** to hide the row of recent Super Chats. Turn off **Show Polls and Pinned Messages** to hide both together.
 

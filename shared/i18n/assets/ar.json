@@ -21,6 +21,14 @@
       "fontFamily": "الخط",
       "fontFamilyDefault": "افتراضي",
       "fontSearch": "البحث عن الخطوط",
+      "fontSearchHint": "مثال: العربية، نسخ",
+      "fontKeywords": {
+        "sans": "بلا زوائد",
+        "serif": "بزوائد",
+        "rounded": "مستدير",
+        "handwriting": "خط اليد",
+        "mono": "ثابت العرض"
+      },
       "fontNotFound": "لا توجد خطوط مطابقة لبحثك",
       "textShadow": "ظل النص",
       "fontSize": "حجم النص",

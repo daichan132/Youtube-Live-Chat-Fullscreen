@@ -21,6 +21,14 @@
       "fontFamily": "எழுத்துரு குடும்பம்",
       "fontFamilyDefault": "இயல்புநிலை",
       "fontSearch": "எழுத்துருக்களைத் தேடு",
+      "fontSearchHint": "எ.கா. தமிழ்",
+      "fontKeywords": {
+        "sans": "சான்ஸ் செரிஃப்",
+        "serif": "செரிஃப்",
+        "rounded": "வட்டம்",
+        "handwriting": "கையெழுத்து",
+        "mono": "சம அகலம்"
+      },
       "fontNotFound": "தேடலுக்குப் பொருந்தும் எழுத்துரு எதுவும் இல்லை",
       "textShadow": "உரை நிழல்",
       "fontSize": "எழுத்துரு அளவு",

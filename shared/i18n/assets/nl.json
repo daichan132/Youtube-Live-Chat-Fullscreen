@@ -21,6 +21,14 @@
       "fontFamily": "Lettertype",
       "fontFamilyDefault": "Standaardlettertype",
       "fontSearch": "Lettertypen zoeken",
+      "fontSearchHint": "bv. Japans, schreef",
+      "fontKeywords": {
+        "sans": "schreefloos",
+        "serif": "schreef",
+        "rounded": "afgerond",
+        "handwriting": "handschrift",
+        "mono": "vaste breedte"
+      },
       "fontNotFound": "Geen overeenkomende lettertypen gevonden",
       "textShadow": "Tekstschaduw",
       "fontSize": "Lettergrootte",

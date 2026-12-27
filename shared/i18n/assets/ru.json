@@ -21,6 +21,14 @@
       "fontFamily": "Шрифт",
       "fontFamilyDefault": "По умолчанию",
       "fontSearch": "Поиск шрифтов",
+      "fontSearchHint": "напр. русский",
+      "fontKeywords": {
+        "sans": "без засечек",
+        "serif": "с засечками",
+        "rounded": "округлый",
+        "handwriting": "рукописный",
+        "mono": "моноширинный"
+      },
       "fontNotFound": "Подходящих шрифтов не найдено",
       "textShadow": "Тень текста",
       "fontSize": "Размер текста",

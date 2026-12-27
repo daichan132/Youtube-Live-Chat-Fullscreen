@@ -18,6 +18,13 @@ const Tabler = ({ size = 24, children, ...props }: IconProps & { children: React
   </svg>
 )
 
+export const TbSearch = (props: IconProps) => (
+  <Tabler {...props}>
+    <circle cx={10} cy={10} r={6.5} />
+    <path d='M15 15l5.5 5.5' />
+  </Tabler>
+)
+
 export const TbFilter = (props: IconProps) => (
   <Tabler {...props}>
     <path d='M3 4h18v3l-7 7v5l-4 2v-7L3 7z' />

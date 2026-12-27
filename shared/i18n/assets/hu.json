@@ -21,6 +21,14 @@
       "fontFamily": "Betűtípus",
       "fontFamilyDefault": "Alapértelmezett",
       "fontSearch": "Betűtípus keresése",
+      "fontSearchHint": "pl. magyar, talpas",
+      "fontKeywords": {
+        "sans": "talpatlan",
+        "serif": "talpas",
+        "rounded": "lekerekített",
+        "handwriting": "kézírás",
+        "mono": "rögzített szélességű"
+      },
       "fontNotFound": "Nincs a keresésnek megfelelő betűtípus",
       "textShadow": "Szövegárnyék",
       "fontSize": "Betűméret",

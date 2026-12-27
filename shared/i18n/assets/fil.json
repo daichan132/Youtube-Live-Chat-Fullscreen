@@ -21,6 +21,14 @@
       "fontFamily": "Font",
       "fontFamilyDefault": "Default",
       "fontSearch": "Maghanap ng font",
+      "fontSearchHint": "hal. Filipino, serif",
+      "fontKeywords": {
+        "sans": "sans serif",
+        "serif": "serif",
+        "rounded": "bilugan",
+        "handwriting": "sulat-kamay",
+        "mono": "monospace"
+      },
       "fontNotFound": "Walang font na tumugma sa paghahanap",
       "textShadow": "Anino ng text",
       "fontSize": "Laki ng text",

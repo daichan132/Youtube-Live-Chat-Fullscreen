@@ -21,6 +21,14 @@
       "fontFamily": "Skrifttype",
       "fontFamilyDefault": "Standardskrift",
       "fontSearch": "Søk etter skrifttyper",
+      "fontSearchHint": "f.eks. norsk, seriff",
+      "fontKeywords": {
+        "sans": "sans serif",
+        "serif": "seriff",
+        "rounded": "avrundet",
+        "handwriting": "håndskrift",
+        "mono": "fast bredde"
+      },
       "fontNotFound": "Ingen skrifttyper samsvarer med søket",
       "textShadow": "Tekstskygge",
       "fontSize": "Skriftstørrelse",

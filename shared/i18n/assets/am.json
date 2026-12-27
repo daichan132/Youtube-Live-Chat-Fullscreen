@@ -21,6 +21,14 @@
       "fontFamily": "የቅርጸ ቁምፊ ዓይነት",
       "fontFamilyDefault": "ነባሪ",
       "fontSearch": "ቅርጸ ቁምፊዎችን ይፈልጉ",
+      "fontSearchHint": "ለምሳሌ አማርኛ",
+      "fontKeywords": {
+        "sans": "ሳንስ ሴሪፍ",
+        "serif": "ሴሪፍ",
+        "rounded": "ክብ",
+        "handwriting": "የእጅ ጽሑፍ",
+        "mono": "እኩል ስፋት"
+      },
       "fontNotFound": "ከፍለጋዎ ጋር የሚዛመድ ቅርጸ ቁምፊ የለም",
       "textShadow": "የጽሑፍ ጥላ",
       "fontSize": "የጽሑፍ መጠን",

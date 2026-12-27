@@ -21,6 +21,14 @@
       "fontFamily": "Jenis fon",
       "fontFamilyDefault": "Lalai",
       "fontSearch": "Cari fon",
+      "fontSearchHint": "cth. Jepun, serif",
+      "fontKeywords": {
+        "sans": "sans serif",
+        "serif": "serif",
+        "rounded": "bulat",
+        "handwriting": "tulisan tangan",
+        "mono": "monospace"
+      },
       "fontNotFound": "Tiada fon sepadan dengan carian anda",
       "textShadow": "Bayang teks",
       "fontSize": "Saiz teks",

@@ -21,6 +21,14 @@
       "fontFamily": "ফন্ট ফ্যামিলি",
       "fontFamilyDefault": "ডিফল্ট",
       "fontSearch": "ফন্ট খুঁজুন",
+      "fontSearchHint": "যেমন বাংলা, সেরিফ",
+      "fontKeywords": {
+        "sans": "স্যান্স সেরিফ",
+        "serif": "সেরিফ",
+        "rounded": "গোলাকার",
+        "handwriting": "হাতের লেখা",
+        "mono": "মনোস্পেস"
+      },
       "fontNotFound": "আপনার খোঁজার সঙ্গে মেলে এমন কোনো ফন্ট নেই",
       "textShadow": "লেখার ছায়া",
       "fontSize": "ফন্টের আকার",

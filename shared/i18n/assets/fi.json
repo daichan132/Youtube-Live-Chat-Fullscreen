@@ -21,6 +21,14 @@
       "fontFamily": "Fonttiperhe",
       "fontFamilyDefault": "Oletus",
       "fontSearch": "Hae fontteja",
+      "fontSearchHint": "esim. suomi, antiikva",
+      "fontKeywords": {
+        "sans": "groteski",
+        "serif": "antiikva",
+        "rounded": "pyöristetty",
+        "handwriting": "käsiala",
+        "mono": "tasalevyinen"
+      },
       "fontNotFound": "Hakua vastaavia fontteja ei löytynyt",
       "textShadow": "Tekstin varjo",
       "fontSize": "Fonttikoko",

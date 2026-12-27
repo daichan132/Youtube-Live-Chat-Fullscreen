@@ -21,6 +21,14 @@
       "fontFamily": "Font",
       "fontFamilyDefault": "Implicit",
       "fontSearch": "Caută fonturi",
+      "fontSearchHint": "ex. română, serif",
+      "fontKeywords": {
+        "sans": "fără serife",
+        "serif": "serif",
+        "rounded": "rotunjit",
+        "handwriting": "de mână",
+        "mono": "monospațiat"
+      },
       "fontNotFound": "Niciun font nu corespunde căutării",
       "textShadow": "Umbra textului",
       "fontSize": "Dimensiunea fontului",

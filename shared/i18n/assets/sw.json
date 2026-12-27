@@ -21,6 +21,14 @@
       "fontFamily": "Fonti",
       "fontFamilyDefault": "Chaguomsingi",
       "fontSearch": "Tafuta fonti",
+      "fontSearchHint": "mf. Kiswahili, serifi",
+      "fontKeywords": {
+        "sans": "bila serifi",
+        "serif": "serifi",
+        "rounded": "mviringo",
+        "handwriting": "mwandiko",
+        "mono": "upana sawa"
+      },
       "fontNotFound": "Hakuna fonti inayolingana na utafutaji wako",
       "textShadow": "Kivuli cha maandishi",
       "fontSize": "Ukubwa wa maandishi",

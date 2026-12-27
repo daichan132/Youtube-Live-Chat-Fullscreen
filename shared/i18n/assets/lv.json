@@ -21,6 +21,14 @@
       "fontFamily": "Fontu saime",
       "fontFamilyDefault": "Noklusējums",
       "fontSearch": "Meklēt fontus",
+      "fontSearchHint": "piem., latviešu",
+      "fontKeywords": {
+        "sans": "bez serifiem",
+        "serif": "ar serifiem",
+        "rounded": "noapaļots",
+        "handwriting": "rokraksts",
+        "mono": "vienplatuma"
+      },
       "fontNotFound": "Nav atrasts neviens atbilstošs fonts",
       "textShadow": "Teksta ēna",
       "fontSize": "Fonta izmērs",

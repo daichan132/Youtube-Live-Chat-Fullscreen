@@ -21,6 +21,14 @@
       "fontFamily": "Šriftas",
       "fontFamilyDefault": "Numatytasis",
       "fontSearch": "Ieškoti šriftų",
+      "fontSearchHint": "pvz., lietuvių",
+      "fontKeywords": {
+        "sans": "be užraitų",
+        "serif": "su užraitais",
+        "rounded": "apvalus",
+        "handwriting": "rankraštinis",
+        "mono": "vienodo pločio"
+      },
       "fontNotFound": "Atitinkančių šriftų nerasta",
       "textShadow": "Teksto šešėlis",
       "fontSize": "Šrifto dydis",

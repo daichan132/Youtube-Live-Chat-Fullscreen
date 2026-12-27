@@ -21,6 +21,14 @@
       "fontFamily": "글꼴",
       "fontFamilyDefault": "기본값",
       "fontSearch": "글꼴 검색",
+      "fontSearchHint": "예: 한국어, 명조",
+      "fontKeywords": {
+        "sans": "고딕",
+        "serif": "명조",
+        "rounded": "둥근",
+        "handwriting": "손글씨",
+        "mono": "고정폭"
+      },
       "fontNotFound": "검색과 일치하는 글꼴이 없습니다",
       "textShadow": "텍스트 그림자",
       "fontSize": "글꼴 크기",

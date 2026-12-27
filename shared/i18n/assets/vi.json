@@ -21,6 +21,14 @@
       "fontFamily": "Phông chữ",
       "fontFamilyDefault": "Mặc định",
       "fontSearch": "Tìm phông chữ",
+      "fontSearchHint": "VD: tiếng Việt, có chân",
+      "fontKeywords": {
+        "sans": "không chân",
+        "serif": "có chân",
+        "rounded": "bo tròn",
+        "handwriting": "viết tay",
+        "mono": "đơn cách"
+      },
       "fontNotFound": "Không có phông chữ nào khớp với tìm kiếm",
       "textShadow": "Bóng chữ",
       "fontSize": "Cỡ chữ",

@@ -21,6 +21,14 @@
       "fontFamily": "Pisava",
       "fontFamilyDefault": "Privzeta",
       "fontSearch": "Poišči pisave",
+      "fontSearchHint": "npr. slovenščina",
+      "fontKeywords": {
+        "sans": "brez serifov",
+        "serif": "serifna",
+        "rounded": "zaobljena",
+        "handwriting": "rokopisna",
+        "mono": "enake širine"
+      },
       "fontNotFound": "Ni pisav, ki bi ustrezale iskanju",
       "textShadow": "Senca besedila",
       "fontSize": "Velikost pisave",

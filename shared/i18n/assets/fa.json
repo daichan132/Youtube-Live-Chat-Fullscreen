@@ -21,6 +21,14 @@
       "fontFamily": "فونت",
       "fontFamilyDefault": "پیش‌فرض",
       "fontSearch": "جست‌وجوی فونت",
+      "fontSearchHint": "مثلاً فارسی، نسخ",
+      "fontKeywords": {
+        "sans": "بدون سریف",
+        "serif": "سریف",
+        "rounded": "گرد",
+        "handwriting": "دست‌نویس",
+        "mono": "تک‌عرض"
+      },
       "fontNotFound": "فونتی مطابق با جست‌وجوی شما پیدا نشد",
       "textShadow": "سایهٔ متن",
       "fontSize": "اندازهٔ متن",

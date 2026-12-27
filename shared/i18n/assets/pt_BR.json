@@ -21,6 +21,14 @@
       "fontFamily": "Fonte",
       "fontFamilyDefault": "Padrão",
       "fontSearch": "Pesquisar fontes",
+      "fontSearchHint": "ex. japonês, serifa",
+      "fontKeywords": {
+        "sans": "sem serifa",
+        "serif": "serifa",
+        "rounded": "arredondada",
+        "handwriting": "manuscrita",
+        "mono": "monoespaçada"
+      },
       "fontNotFound": "Nenhuma fonte corresponde à pesquisa",
       "textShadow": "Sombra do texto",
       "fontSize": "Tamanho da fonte",

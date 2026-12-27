@@ -21,6 +21,14 @@
       "fontFamily": "Krój czcionki",
       "fontFamilyDefault": "Domyślny",
       "fontSearch": "Szukaj czcionek",
+      "fontSearchHint": "np. polski, szeryfowe",
+      "fontKeywords": {
+        "sans": "bezszeryfowe",
+        "serif": "szeryfowe",
+        "rounded": "zaokrąglone",
+        "handwriting": "odręczne",
+        "mono": "stała szerokość"
+      },
       "fontNotFound": "Żadna czcionka nie pasuje do wyszukiwania",
       "textShadow": "Cień tekstu",
       "fontSize": "Rozmiar czcionki",

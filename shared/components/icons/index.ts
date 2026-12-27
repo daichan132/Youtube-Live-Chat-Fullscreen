@@ -27,6 +27,7 @@ export {
   TbPin,
   TbPlus,
   TbReset,
+  TbSearch,
   TbSettings2,
   TbSpacingVertical,
   TbSun,

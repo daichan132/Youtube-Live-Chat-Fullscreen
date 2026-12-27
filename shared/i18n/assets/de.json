@@ -21,6 +21,14 @@
       "fontFamily": "Schriftart",
       "fontFamilyDefault": "Standardschrift",
       "fontSearch": "Schriftarten suchen",
+      "fontSearchHint": "z. B. Deutsch, Serifen",
+      "fontKeywords": {
+        "sans": "serifenlos",
+        "serif": "Serifen",
+        "rounded": "abgerundet",
+        "handwriting": "Handschrift",
+        "mono": "Festbreite"
+      },
       "fontNotFound": "Keine passende Schriftart gefunden",
       "textShadow": "Textschatten",
       "fontSize": "Schriftgröße",

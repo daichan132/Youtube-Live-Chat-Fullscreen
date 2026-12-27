@@ -27,6 +27,14 @@
       "fontFamily": "Font",
       "fontFamilyDefault": "Default",
       "fontSearch": "Search fonts",
+      "fontSearchHint": "e.g. Japanese, serif",
+      "fontKeywords": {
+        "sans": "sans serif",
+        "serif": "serif",
+        "rounded": "rounded",
+        "handwriting": "handwriting",
+        "mono": "monospace"
+      },
       "fontNotFound": "No fonts match your search",
       "textShadow": "Text Shadow",
       "fontSize": "Text Size",

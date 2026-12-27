@@ -1,7 +1,8 @@
 import { expect, test } from '@e2e/fixtures'
+import { decodePng, edgeEnergy } from '@e2e/support/pixelMetrics'
 import { boundsOf, expectInside } from '@e2e/utils/bounds'
 import { setRangeWithKeyboard } from '@e2e/utils/rangeInput'
-import { savedAppearance } from '@e2e/utils/storageHelper'
+import { savedAppearance, saveLanguage } from '@e2e/utils/storageHelper'
 
 // The color picker and the list of fonts, where the browser decides: what Tab reaches next, what fits
 // in the window, and what Undo does in a text field. The rest is covered beside the components.
@@ -107,6 +108,76 @@ test('keeps every color picker and its trigger between the header and footer in 
   }
 })
 
+test('paints samples without contacting Google Fonts while browsing and searching', async ({ page, extension, openSettingsPage }) => {
+  const settings = await openSettingsPage()
+  const requests: string[] = []
+  page.on('request', request => {
+    const { hostname } = new URL(request.url())
+    if (hostname === 'fonts.googleapis.com' || hostname === 'fonts.gstatic.com') requests.push(hostname)
+  })
+  await settings.font().click()
+  const fonts = settings.fonts().getByRole('option')
+  const total = await fonts.count()
+  const search = settings.fontSearch()
+  for (const [query, name] of [
+    ['Roboto', 'Roboto'],
+    ['明朝', 'Shippori Mincho'],
+  ] as const) {
+    await search.fill(query)
+    await expect(settings.body().getByText(`${await fonts.count()} / ${total}`, { exact: true })).toBeVisible()
+    const sample = settings.fonts().getByRole('option', { name, exact: true }).locator('.ylc-font-sample')
+    const image = decodePng(await sample.screenshot({ animations: 'disabled' }))
+    expect(edgeEnergy(image, { x: 0, y: 0, width: image.width, height: image.height }), name).toBeGreaterThan(5)
+  }
+  expect(requests).toEqual([])
+  await settings.fonts().getByRole('option', { name: 'Shippori Mincho' }).click()
+  await expect.poll(async () => (await savedAppearance(extension))?.profile.appearance.fontFamily).toBe('Shippori Mincho')
+})
+
+test('switches font suggestions and search examples with the display language and keeps the saved choice', async ({
+  page,
+  extension,
+  openSettingsPage,
+}) => {
+  const settings = await openSettingsPage({ appearance: { fontFamily: null } })
+  const savedFont = async () => (await savedAppearance(extension))?.profile.appearance.fontFamily
+  const trigger = settings.body().locator('[data-ylc-font-combobox-trigger]')
+  await trigger.click()
+  const search = settings.body().getByRole('combobox')
+  const options = settings.fonts().getByRole('option')
+  await expect(search).toBeFocused()
+  await search.fill('Japanese')
+  await expect(options.first()).toHaveText('Noto Sans JP')
+  await search.clear()
+  for (const [language, hint, family, sample] of [
+    ['zh_CN', '黑体', 'Noto Sans SC', '汉字'],
+    ['zh_TW', '明體', 'Noto Sans TC', '漢字'],
+    ['ar', 'نسخ', 'Noto Sans Arabic', 'أب'],
+    ['ko', '명조', 'Noto Sans KR', '한글'],
+  ] as const) {
+    await saveLanguage(extension, language)
+    await expect(search).toHaveAttribute('placeholder', new RegExp(hint))
+    await expect(options.nth(1)).toHaveText(family)
+    const glyph = options.nth(1).locator('.ylc-font-sample')
+    await expect(glyph).toHaveAttribute('data-sample', sample)
+    const image = decodePng(await glyph.screenshot({ animations: 'disabled' }))
+    expect(edgeEnergy(image, { x: 0, y: 0, width: image.width, height: image.height }), family).toBeGreaterThan(5)
+    await expect(search).toBeFocused()
+  }
+  expect(await savedFont()).toBeNull()
+  await search.fill('명조')
+  await expect(options).toHaveText(['Noto Serif KR', 'Nanum Myeongjo'])
+  await page.keyboard.press('Enter')
+  await expect.poll(savedFont).toBe('Noto Serif KR')
+  await saveLanguage(extension, 'en')
+  await expect(settings.font()).toHaveText('Noto Serif KR')
+  await settings.font().click()
+  await expect(settings.fonts().getByRole('option', { selected: true })).toHaveText('Noto Serif KR')
+  await page.keyboard.press('Escape')
+  await settings.undo().click()
+  await expect.poll(savedFont).toBeNull()
+})
+
 for (const window of [
   { width: 1280, height: 720 },
   { width: 400, height: 300 },
@@ -137,6 +208,45 @@ for (const window of [
     await expectChosen(0)
   })
 }
+
+test('shows the whole font search hint in a tall, narrow window', async ({ openSettingsPage }) => {
+  for (const language of ['ja', 'el']) {
+    const settings = await openSettingsPage({ language, viewport: { width: 320, height: 582 } })
+    await settings.body().locator('[data-ylc-font-combobox-trigger]').click()
+    const remaining = await settings
+      .body()
+      .getByRole('combobox')
+      .evaluate(input => {
+        const context = document.createElement('canvas').getContext('2d')
+        if (!context || !(input instanceof HTMLInputElement)) throw new Error('Cannot measure the search hint')
+        const style = getComputedStyle(input, '::placeholder')
+        context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+        return input.clientWidth - context.measureText(input.placeholder).width
+      })
+    expect(remaining, language).toBeGreaterThanOrEqual(0)
+  }
+})
+
+test('keeps the active font in view when the window shrinks and the search is cleared', async ({ page, openSettingsPage }) => {
+  const settings = await openSettingsPage({ viewport: { width: 1024, height: 768 }, appearance: { fontFamily: 'M PLUS Rounded 1c' } })
+  await settings.font().click()
+  const fonts = settings.fonts()
+  const search = settings.fontSearch()
+  await expect(search).toBeFocused()
+  for (const family of ['Hina Mincho', 'M PLUS Rounded 1c', 'Zen Kaku Gothic New']) {
+    await expectInside(fonts.getByRole('option', { name: family }), fonts)
+  }
+  await search.press('ArrowDown')
+  await page.setViewportSize({ width: 400, height: 300 })
+  await expectInside(settings.font(), settings.body(), { tolerance: 1 })
+  await expectInside(fonts, settings.body(), { tolerance: 1 })
+  await expectInside(fonts.getByRole('option', { name: 'Zen Kaku Gothic New' }), fonts)
+  await search.fill('zzz')
+  await expect(fonts).toHaveCount(0)
+  await search.clear()
+  await expectInside(fonts.getByRole('option', { selected: true }), fonts)
+  await expect(search).toBeFocused()
+})
 
 test('undoes typing in the search and a change of style separately', async ({ page, openSettingsPage }) => {
   const settings = await openSettingsPage({ appearance: { fontSize: 13 } })

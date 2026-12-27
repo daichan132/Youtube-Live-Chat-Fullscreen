@@ -21,6 +21,14 @@
       "fontFamily": "फॉन्ट फॅमिली",
       "fontFamilyDefault": "डीफॉल्ट",
       "fontSearch": "फॉन्ट शोधा",
+      "fontSearchHint": "उदा. मराठी, सेरिफ",
+      "fontKeywords": {
+        "sans": "सॅन्स सेरिफ",
+        "serif": "सेरिफ",
+        "rounded": "गोल",
+        "handwriting": "हस्ताक्षर",
+        "mono": "मोनोस्पेस"
+      },
       "fontNotFound": "तुमच्या शोधाशी जुळणारा कोणताही फॉन्ट नाही",
       "textShadow": "मजकुराची सावली",
       "fontSize": "फॉन्ट आकार",

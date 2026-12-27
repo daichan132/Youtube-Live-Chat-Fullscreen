@@ -21,6 +21,14 @@
       "fontFamily": "Шрифт",
       "fontFamilyDefault": "За замовчуванням",
       "fontSearch": "Пошук шрифтів",
+      "fontSearchHint": "напр. українська",
+      "fontKeywords": {
+        "sans": "без зарубок",
+        "serif": "із зарубками",
+        "rounded": "округлий",
+        "handwriting": "рукописний",
+        "mono": "моноширинний"
+      },
       "fontNotFound": "Відповідних шрифтів не знайдено",
       "textShadow": "Тінь тексту",
       "fontSize": "Розмір тексту",

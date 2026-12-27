@@ -21,6 +21,14 @@
       "fontFamily": "แบบอักษร",
       "fontFamilyDefault": "ค่าเริ่มต้น",
       "fontSearch": "ค้นหาแบบอักษร",
+      "fontSearchHint": "เช่น ไทย, มีเชิง",
+      "fontKeywords": {
+        "sans": "ไม่มีเชิง",
+        "serif": "มีเชิง",
+        "rounded": "โค้งมน",
+        "handwriting": "ลายมือ",
+        "mono": "ความกว้างคงที่"
+      },
       "fontNotFound": "ไม่พบแบบอักษรที่ตรงกับการค้นหา",
       "textShadow": "เงาข้อความ",
       "fontSize": "ขนาดข้อความ",

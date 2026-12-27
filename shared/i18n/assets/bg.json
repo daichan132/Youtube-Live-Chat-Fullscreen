@@ -21,6 +21,14 @@
       "fontFamily": "Шрифт",
       "fontFamilyDefault": "По подразбиране",
       "fontSearch": "Търсене на шрифтове",
+      "fontSearchHint": "напр. български",
+      "fontKeywords": {
+        "sans": "безсерифен",
+        "serif": "серифен",
+        "rounded": "заоблен",
+        "handwriting": "ръкописен",
+        "mono": "моноширинен"
+      },
       "fontNotFound": "Няма шрифтове, отговарящи на търсенето",
       "textShadow": "Сянка на текста",
       "fontSize": "Размер на шрифта",

@@ -34,6 +34,10 @@ Both triggers include the displayed value in their accessible name. Each trigger
 
 [FontFamilyInput](../../entrypoints/content/features/YTDLiveChatSetting/components/YLCChangeItems/FontFamilyInput.tsx) keeps focus in the combobox and identifies the active option with `aria-activedescendant`.
 
+- Opening the list or resizing the panel shows the active row with neighboring samples where space permits. The check marks the saved choice. The highlighted row is the one Enter would select.
+- [Search](../../shared/utils/fontFamilySearch.ts) ranks families for the extension's display language after Default. It accepts family names, localized aliases, full-width letters and language names in the UI language, English or the language itself. A language can precede a style, as in `Japanese serif`. Changing languages keeps the [canonical family name](../../shared/utils/fontFamilyPolicy.ts) and undo history intact.
+- [Sample groups](../../shared/utils/fontSamples.ts) pair each script with the families checked for its letters. Other families keep their own script. The same family can have several samples and always keeps its option ID. Browsing the [local sheet](../../entrypoints/settings/font-samples.webp) needs no font downloads.
+- After changing families, sample characters or their order, run `node scripts/render-font-samples.mjs` with Playwright Chromium installed. This [maintainer script](../../scripts/render-font-samples.mjs) requests only the sample characters from Google Fonts and checks for fallback glyphs. Builds use the checked-in image.
 - Arrow keys scroll the options list. A stationary pointer must not take over the selection as options scroll past it.
 - Report the result count through one live region. With no results, keep the empty message, remove the listbox relationship and ignore Enter. Selecting Default explicitly restores the default font. Confirming IME input must leave the saved font and history alone.
 - Selection returns focus to the trigger. Shift+Tab to the trigger keeps the list open. Tab from search continues to Text Size, skipping the list itself.

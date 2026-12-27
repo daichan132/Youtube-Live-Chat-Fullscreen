@@ -21,6 +21,14 @@
       "fontFamily": "ಫಾಂಟ್ ಫ್ಯಾಮಿಲಿ",
       "fontFamilyDefault": "ಡೀಫಾಲ್ಟ್",
       "fontSearch": "ಫಾಂಟ್‌ಗಳನ್ನು ಹುಡುಕಿ",
+      "fontSearchHint": "ಉದಾ. ಕನ್ನಡ",
+      "fontKeywords": {
+        "sans": "ಸ್ಯಾನ್ಸ್ ಸೆರಿಫ್",
+        "serif": "ಸೆರಿಫ್",
+        "rounded": "ದುಂಡು",
+        "handwriting": "ಕೈಬರಹ",
+        "mono": "ಮೊನೊಸ್ಪೇಸ್"
+      },
       "fontNotFound": "ನಿಮ್ಮ ಹುಡುಕಾಟಕ್ಕೆ ಹೊಂದುವ ಫಾಂಟ್‌ಗಳಿಲ್ಲ",
       "textShadow": "ಪಠ್ಯದ ನೆರಳು",
       "fontSize": "ಫಾಂಟ್ ಗಾತ್ರ",

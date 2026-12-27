@@ -21,6 +21,14 @@
       "fontFamily": "Tipo de letra",
       "fontFamilyDefault": "Predefinido",
       "fontSearch": "Pesquisar tipos de letra",
+      "fontSearchHint": "ex. japonês, serifa",
+      "fontKeywords": {
+        "sans": "sem serifa",
+        "serif": "serifa",
+        "rounded": "arredondada",
+        "handwriting": "manuscrita",
+        "mono": "monoespaçada"
+      },
       "fontNotFound": "Nenhum tipo de letra corresponde à pesquisa",
       "textShadow": "Sombra do texto",
       "fontSize": "Tamanho do tipo de letra",

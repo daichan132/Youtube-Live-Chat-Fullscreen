@@ -1,55 +1,28 @@
 import { useAtomValue } from 'jotai'
 import { type KeyboardEvent, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ensureFontLoaded } from '@/entrypoints/content/style/fontLoader'
-import { TbCheck } from '@/shared/components/icons'
+import { TbCheck, TbSearch } from '@/shared/components/icons'
 import { useShadowClickAway } from '@/shared/hooks/useShadowClickAway'
 import { formatMessage } from '@/shared/i18n/format'
-import { useT } from '@/shared/i18n/react'
+import { useLocaleCode, useT } from '@/shared/i18n/react'
 import { effectiveAppearanceAtoms } from '@/shared/state/profileSelectors'
 import { cn } from '@/shared/utils/cn'
 import { toQuotedFontFamily } from '@/shared/utils/fontFamilyFormat'
 import { ALLOWED_FONT_FAMILIES, normalizeFontFamily } from '@/shared/utils/fontFamilyPolicy'
+import { createFontSearch } from '@/shared/utils/fontFamilySearch'
+import { sampleColumns } from '@/shared/utils/fontSamples'
 import { useStyleHistoryCommands } from '../../styleHistoryCommands'
-import { getSettingScrollContainer, useEnsureSettingPanelVisibility } from './useEnsureSettingPanelVisibility'
+import { useEnsureSettingPanelVisibility } from './useEnsureSettingPanelVisibility'
 
-const normalizeSearchValue = (value: string) => value.toLowerCase().replace(/\s+/g, '')
 const PREVIEW_FALLBACK_FONT_FAMILY = 'Roboto, Arial, sans-serif'
 
 const toFontFamilyStyleValue = (fontFamily: string) => `${toQuotedFontFamily(fontFamily)}, ${PREVIEW_FALLBACK_FONT_FAMILY}`
 
-type FontFamilyOption = {
-  value: string
-  label: string
-}
-
-const FEATURED_FONT_VALUES = [
-  'Roboto',
-  'Noto Sans',
-  'Noto Sans JP',
-  'Zen Maru Gothic',
-  'M PLUS 1p',
-  'BIZ UDPGothic',
-  'Open Sans',
-  'Montserrat',
-  'Poppins',
-  'Inter',
-] as const
-
-const FEATURED_FONT_VALUE_SET = new Set<string>(FEATURED_FONT_VALUES)
-const DEFAULT_FONT_OPTION: FontFamilyOption = {
-  value: '',
-  label: '',
-}
-const FONT_FAMILY_OPTIONS: FontFamilyOption[] = ALLOWED_FONT_FAMILIES.map(fontFamily => ({
-  value: fontFamily,
-  label: fontFamily,
-}))
-
-const buildFontFamilyOptions = (defaultLabel: string) => {
-  const featuredOptions = FONT_FAMILY_OPTIONS.filter(option => FEATURED_FONT_VALUE_SET.has(option.value))
-  const regularOptions = FONT_FAMILY_OPTIONS.filter(option => !FEATURED_FONT_VALUE_SET.has(option.value))
-
-  return [{ ...DEFAULT_FONT_OPTION, label: defaultLabel }, ...featuredOptions, ...regularOptions]
+// Keep whole rows above and below the current font for comparison when space allows.
+const centerFontOption = (list: HTMLElement | null, option: Element | null | undefined) => {
+  if (!list || !(option instanceof HTMLElement) || !option.offsetHeight) return
+  const rowsAbove = Math.floor((list.clientHeight / option.offsetHeight - 1) / 2)
+  list.scrollTop = option.offsetTop - Math.max(0, rowsAbove) * option.offsetHeight
 }
 
 export const FontFamilyInput = () => {
@@ -68,10 +41,10 @@ export const FontFamilyInput = () => {
 
 const FontFamilyInputUI = ({ value, onCommit }: { value: string; onCommit: (fontFamily: string) => void }) => {
   const t = useT()
+  const locale = useLocaleCode()
   const [isOpen, setIsOpen] = useState(false)
   const [searchValue, setSearchValue] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
-  const [menuMaxHeight, setMenuMaxHeight] = useState<number>()
   const listboxId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -79,47 +52,17 @@ const FontFamilyInputUI = ({ value, onCommit }: { value: string; onCommit: (font
   const searchInputRef = useRef<HTMLInputElement>(null)
   const optionsRef = useRef<HTMLDivElement>(null)
   const activeOptionRef = useRef<HTMLButtonElement>(null)
-  useEnsureSettingPanelVisibility({ isOpen, anchorRef: triggerRef, popupRef: menuRef })
+  const centerActiveOption = useCallback(() => centerFontOption(optionsRef.current, activeOptionRef.current), [])
+  useEnsureSettingPanelVisibility({ isOpen, anchorRef: triggerRef, popupRef: menuRef, onResize: centerActiveOption })
 
   const defaultLabel = t('content.setting.fontFamilyDefault')
   const normalizedValue = useMemo(() => normalizeFontFamily(value), [value])
-  const options = useMemo(() => buildFontFamilyOptions(defaultLabel), [defaultLabel])
-  const optionIds = useMemo(
-    () => new Map(options.map((option, index) => [option.value, `${listboxId}-option-${index}`])),
-    [listboxId, options],
-  )
-  const selectedOption = useMemo(() => options.find(option => option.value === normalizedValue), [normalizedValue, options])
-  const displayLabel = selectedOption?.label ?? defaultLabel
-  const filteredOptions = useMemo(() => {
-    const normalizedSearchValue = normalizeSearchValue(searchValue)
-    if (!normalizedSearchValue) {
-      return options
-    }
-    return options.filter(option => normalizeSearchValue(option.label).includes(normalizedSearchValue))
-  }, [options, searchValue])
+  const search = useMemo(() => (isOpen ? createFontSearch(locale, t) : null), [isOpen, locale, t])
+  const filteredOptions = useMemo(() => search?.(searchValue) ?? [], [search, searchValue])
+  const optionId = (row: number) => `${listboxId}-option-${row + 1}`
   const hasSuggestions = filteredOptions.length > 0
   const activeOption = filteredOptions[activeIndex]
-  const activeOptionId = activeOption ? optionIds.get(activeOption.value) : undefined
-
-  useLayoutEffect(() => {
-    if (!isOpen) return
-    const anchor = triggerRef.current
-    const container = getSettingScrollContainer(anchor)
-    const updateHeight = () => {
-      const height = container?.clientHeight ?? window.innerHeight
-      const anchorHeight = anchor?.getBoundingClientRect().height ?? 0
-      // Reserve the trigger, popup gap and the scroll container's safe margins.
-      setMenuMaxHeight(Math.max(90, Math.floor(height - anchorHeight - 22)))
-    }
-    updateHeight()
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateHeight)
-    if (container) observer?.observe(container)
-    window.addEventListener('resize', updateHeight, { passive: true })
-    return () => {
-      observer?.disconnect()
-      window.removeEventListener('resize', updateHeight)
-    }
-  }, [isOpen])
+  const activeOptionId = activeOption ? optionId(activeOption.row) : undefined
 
   useLayoutEffect(() => {
     if (!isOpen) return
@@ -130,26 +73,27 @@ const FontFamilyInputUI = ({ value, onCommit }: { value: string; onCommit: (font
     const activeBounds = option.getBoundingClientRect()
     if (activeBounds.top < bounds.top) list.scrollTop += activeBounds.top - bounds.top
     else if (activeBounds.bottom > bounds.bottom) list.scrollTop += activeBounds.bottom - bounds.bottom
-  }, [activeIndex, filteredOptions, isOpen, menuMaxHeight])
+  }, [activeIndex, filteredOptions, isOpen])
 
   useEffect(() => {
     ensureFontLoaded(document, normalizedValue, 'ylc-selected-font-preview-style')
   }, [normalizedValue])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isOpen) return
-    const selectedIndex = filteredOptions.findIndex(option => option.value === normalizedValue)
-    if (selectedIndex >= 0) {
-      setActiveIndex(selectedIndex)
-      return
-    }
-    setActiveIndex(filteredOptions.length > 0 ? 0 : -1)
+    const index = Math.max(
+      0,
+      filteredOptions.findIndex(option => option.value === normalizedValue),
+    )
+    setActiveIndex(index)
+    const list = optionsRef.current
+    centerFontOption(list, list?.children[index])
   }, [filteredOptions, isOpen, normalizedValue])
 
   useEffect(() => {
     if (!isOpen) return
     const id = window.requestAnimationFrame(() => {
-      searchInputRef.current?.focus()
+      searchInputRef.current?.focus({ preventScroll: true })
       searchInputRef.current?.select()
     })
     return () => {
@@ -177,36 +121,21 @@ const FontFamilyInputUI = ({ value, onCommit }: { value: string; onCommit: (font
   const handleSearchKeyDown = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
       if (event.nativeEvent.isComposing) return
-      if (event.key === 'ArrowDown') {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()
-        if (!filteredOptions.length) return
-        setActiveIndex(prev => {
-          if (prev < 0) return 0
-          return (prev + 1) % filteredOptions.length
-        })
-        return
-      }
-
-      if (event.key === 'ArrowUp') {
-        event.preventDefault()
-        if (!filteredOptions.length) return
-        setActiveIndex(prev => {
-          if (prev < 0) return filteredOptions.length - 1
-          return prev === 0 ? filteredOptions.length - 1 : prev - 1
-        })
+        const count = filteredOptions.length
+        if (!count) return
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        setActiveIndex(index => (index + step + count) % count)
         return
       }
 
       if (event.key === 'Enter') {
         event.preventDefault()
-        const activeOption = activeIndex >= 0 ? filteredOptions[activeIndex] : undefined
-        if (activeOption) {
-          commitFontFamily(activeOption.value)
-        }
-        return
+        if (activeOption) commitFontFamily(activeOption.value)
       }
     },
-    [activeIndex, commitFontFamily, filteredOptions],
+    [activeOption, commitFontFamily, filteredOptions.length],
   )
 
   const handleToggleMenu = useCallback(() => {
@@ -214,7 +143,7 @@ const FontFamilyInputUI = ({ value, onCommit }: { value: string; onCommit: (font
     setIsOpen(prev => !prev)
   }, [])
 
-  const currentValue = displayLabel || defaultLabel
+  const currentValue = normalizedValue || defaultLabel
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: Escape bubbles from the focusable trigger and search within this composite.
@@ -254,29 +183,34 @@ const FontFamilyInputUI = ({ value, onCommit }: { value: string; onCommit: (font
       </button>
 
       {isOpen && (
-        <div
-          ref={menuRef}
-          className='ylc-font-combobox-menu ylc-theme-shadow-sm ylc-theme-border'
-          style={{ maxHeight: menuMaxHeight }}
-          data-ylc-font-combobox-menu='true'
-        >
-          <input
-            ref={searchInputRef}
-            className='ylc-font-combobox-search'
-            style={{ flexShrink: 0 }}
-            value={searchValue}
-            onChange={event => setSearchValue(event.target.value)}
-            onKeyDown={handleSearchKeyDown}
-            placeholder={t('content.setting.fontSearch')}
-            role='combobox'
-            aria-expanded={isOpen && hasSuggestions}
-            aria-autocomplete='list'
-            aria-controls={hasSuggestions ? listboxId : undefined}
-            aria-activedescendant={activeOptionId}
-            aria-label={t('content.setting.fontSearch')}
-            data-ylc-font-combobox-search='true'
-            data-testid='font-family-search'
-          />
+        <div ref={menuRef} className='ylc-font-combobox-menu ylc-theme-shadow-md' data-ylc-font-combobox-menu='true'>
+          <label className='ylc-font-combobox-query'>
+            <TbSearch size={17} />
+            <input
+              ref={searchInputRef}
+              className='ylc-font-combobox-search'
+              type='search'
+              autoComplete='off'
+              spellCheck={false}
+              value={searchValue}
+              onChange={event => setSearchValue(event.target.value)}
+              onKeyDown={handleSearchKeyDown}
+              placeholder={t('content.setting.fontSearchHint')}
+              role='combobox'
+              aria-expanded={isOpen && hasSuggestions}
+              aria-autocomplete='list'
+              aria-controls={hasSuggestions ? listboxId : undefined}
+              aria-activedescendant={activeOptionId}
+              aria-label={t('content.setting.fontSearch')}
+              data-ylc-font-combobox-search='true'
+              data-testid='font-family-search'
+            />
+            {searchValue && (
+              <bdi dir='ltr' className='ylc-font-combobox-count' aria-hidden='true'>
+                {filteredOptions.length} / {ALLOWED_FONT_FAMILIES.length + 1}
+              </bdi>
+            )}
+          </label>
           <span aria-live='polite' className='ylc-visually-hidden'>
             {formatMessage(t('content.aria.fontsFound'), { count: filteredOptions.length })}
           </span>
@@ -284,7 +218,6 @@ const FontFamilyInputUI = ({ value, onCommit }: { value: string; onCommit: (font
             <div
               ref={optionsRef}
               className='ylc-font-combobox-options'
-              style={{ minHeight: 0 }}
               role='listbox'
               aria-label={t('content.setting.fontFamily')}
               tabIndex={-1}
@@ -297,19 +230,26 @@ const FontFamilyInputUI = ({ value, onCommit }: { value: string; onCommit: (font
                   <button
                     key={option.value || '__default'}
                     ref={isActive ? activeOptionRef : undefined}
-                    id={optionIds.get(option.value)}
+                    id={optionId(option.row)}
                     type='button'
                     role='option'
                     tabIndex={-1}
                     aria-selected={isSelected}
                     className={cn(
                       'ylc-font-combobox-option ylc-theme-focus-ring-soft',
+                      !option.preferred && filteredOptions[index - 1]?.preferred && 'ylc-font-combobox-option-divider',
                       isActive && 'ylc-font-combobox-option-active',
                       isSelected && 'ylc-font-combobox-option-selected',
                     )}
                     onMouseMove={() => setActiveIndex(index)}
                     onClick={() => commitFontFamily(option.value)}
                   >
+                    <span
+                      aria-hidden='true'
+                      className={option.value ? 'ylc-font-sample' : 'ylc-font-sample-default'}
+                      data-sample={option.sample}
+                      style={option.value ? { maskPosition: option.maskPosition, maskSize: `${sampleColumns * 100}% auto` } : undefined}
+                    />
                     <span className='ylc-font-combobox-option-label'>{option.label}</span>
                     {isSelected && <TbCheck size={16} aria-hidden='true' />}
                   </button>

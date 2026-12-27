@@ -21,6 +21,14 @@
       "fontFamily": "Font",
       "fontFamilyDefault": "Bawaan",
       "fontSearch": "Cari font",
+      "fontSearchHint": "mis. Jepang, serif",
+      "fontKeywords": {
+        "sans": "tanpa kait",
+        "serif": "serif",
+        "rounded": "membulat",
+        "handwriting": "tulisan tangan",
+        "mono": "monospasi"
+      },
       "fontNotFound": "Tidak ada font yang cocok dengan pencarian Anda",
       "textShadow": "Bayangan teks",
       "fontSize": "Ukuran teks",

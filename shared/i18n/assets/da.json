@@ -21,6 +21,14 @@
       "fontFamily": "Skrifttype",
       "fontFamilyDefault": "Standardskrifttype",
       "fontSearch": "Søg efter skrifttyper",
+      "fontSearchHint": "fx dansk, serif",
+      "fontKeywords": {
+        "sans": "sans serif",
+        "serif": "serif",
+        "rounded": "afrundet",
+        "handwriting": "håndskrift",
+        "mono": "fast bredde"
+      },
       "fontNotFound": "Ingen skrifttyper matcher søgningen",
       "textShadow": "Tekstskygge",
       "fontSize": "Skriftstørrelse",

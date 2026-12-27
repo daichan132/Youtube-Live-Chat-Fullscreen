@@ -2,6 +2,7 @@
 @import "../../shared/styles/forms.css" layer(components);
 @import "./panel.css" layer(components);
 @import "./color-picker.css" layer(components);
+@import "./font-picker.css" layer(components);
 
 @source "../content/features/YTDLiveChatSetting/**/*.{ts,tsx}";
 @source "./**/*.{ts,tsx}";

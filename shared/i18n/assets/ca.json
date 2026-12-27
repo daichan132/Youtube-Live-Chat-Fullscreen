@@ -21,6 +21,14 @@
       "fontFamily": "Tipus de lletra",
       "fontFamilyDefault": "Per defecte",
       "fontSearch": "Cerca tipus de lletra",
+      "fontSearchHint": "p. ex. català, serif",
+      "fontKeywords": {
+        "sans": "sense serif",
+        "serif": "serif",
+        "rounded": "arrodonida",
+        "handwriting": "manuscrita",
+        "mono": "monoespaiada"
+      },
       "fontNotFound": "Cap tipus de lletra coincideix amb la cerca",
       "textShadow": "Ombra del text",
       "fontSize": "Mida de la lletra",

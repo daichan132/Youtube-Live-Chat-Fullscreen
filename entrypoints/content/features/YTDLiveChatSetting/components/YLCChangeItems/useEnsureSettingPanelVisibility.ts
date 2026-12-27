@@ -104,26 +104,32 @@ export const useEnsureSettingPanelVisibility = ({
   isOpen,
   anchorRef,
   popupRef,
+  onResize,
 }: {
   isOpen: boolean
   anchorRef: RefObject<HTMLElement | null>
   popupRef?: RefObject<HTMLElement | null>
+  onResize?: () => void
 }) => {
   useEffect(() => {
     if (!isOpen) return
 
-    let rafId1 = 0
-    let rafId2 = 0
-
-    rafId1 = window.requestAnimationFrame(() => {
-      rafId2 = window.requestAnimationFrame(() => {
-        revealElementsInSettingPanel(anchorRef.current, popupRef?.current ?? null)
-      })
-    })
-
-    return () => {
-      window.cancelAnimationFrame(rafId1)
-      window.cancelAnimationFrame(rafId2)
+    const container = getSettingScrollContainer(anchorRef.current)
+    const popup = popupRef?.current
+    const reveal = () => {
+      onResize?.()
+      revealElementsInSettingPanel(anchorRef.current, popup ?? null)
     }
-  }, [anchorRef, isOpen, popupRef])
+    if (!container || typeof ResizeObserver === 'undefined') {
+      const id = window.requestAnimationFrame(reveal)
+      return () => window.cancelAnimationFrame(id)
+    }
+
+    // The first notification covers opening. The panel can shrink independently
+    // of the popup, and filtering or clearing a search can resize just the popup.
+    const observer = new ResizeObserver(reveal)
+    observer.observe(container)
+    if (popup) observer.observe(popup)
+    return () => observer.disconnect()
+  }, [anchorRef, isOpen, onResize, popupRef])
 }

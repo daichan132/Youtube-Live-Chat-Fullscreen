@@ -21,6 +21,14 @@
       "fontFamily": "Фонт",
       "fontFamilyDefault": "Подразумевани",
       "fontSearch": "Претражи фонтове",
+      "fontSearchHint": "нпр. српски",
+      "fontKeywords": {
+        "sans": "без серифа",
+        "serif": "серифни",
+        "rounded": "заобљени",
+        "handwriting": "рукописни",
+        "mono": "фиксне ширине"
+      },
       "fontNotFound": "Нема фонтова који одговарају претрази",
       "textShadow": "Сенка текста",
       "fontSize": "Величина фонта",

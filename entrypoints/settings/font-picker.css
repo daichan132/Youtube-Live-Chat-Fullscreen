@@ -1,0 +1,289 @@
+.ylc-font-combobox {
+  --ylc-font-control: 36px;
+  --ylc-font-row: 40px;
+  --ylc-font-inset: 10px;
+  --ylc-font-gap: 8px;
+  position: relative;
+}
+
+.ylc-font-combobox-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--ylc-font-control);
+  padding: 0 11px;
+  border: var(--ylc-border-width) solid transparent;
+  border-radius: var(--ylc-radius-lg);
+  background: var(--ylc-control-surface);
+  color: var(--ylc-text-primary);
+  cursor: pointer;
+}
+
+.ylc-font-combobox-trigger::after {
+  content: "";
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-inline-start: 8px;
+  border-right: 1.5px solid var(--ylc-text-secondary);
+  border-bottom: 1.5px solid var(--ylc-text-secondary);
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.ylc-font-combobox-trigger:hover {
+  background: var(--ylc-control-surface-hover);
+}
+
+.ylc-font-combobox:has(.ylc-font-combobox-menu) .ylc-font-combobox-trigger {
+  border-color: var(--ylc-accent);
+  background: var(--ylc-accent-soft);
+  color: var(--ylc-accent-text);
+}
+
+.ylc-font-combobox:has(.ylc-font-combobox-menu) .ylc-font-combobox-trigger::after {
+  border-color: currentColor;
+  transform: translateY(1px) rotate(225deg);
+}
+
+.ylc-font-combobox-trigger-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ylc-font-combobox-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: var(--ylc-z-popover);
+  width: min(280px, 100cqi - 28px);
+  border-radius: var(--ylc-radius-xl);
+  background: var(--ylc-bg-surface-elevated);
+  box-sizing: border-box;
+  padding: var(--ylc-font-inset);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ylc-font-gap);
+}
+
+.ylc-font-combobox-query {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 10px;
+  border-radius: var(--ylc-radius-md);
+  background: var(--ylc-control-surface);
+  color: var(--ylc-text-secondary);
+  cursor: text;
+}
+
+.ylc-font-combobox-query:focus-within {
+  outline: 2px solid var(--ylc-focus-ring);
+  outline-offset: 1px;
+}
+
+.ylc-font-combobox-search {
+  flex: 1;
+  min-width: 0;
+  height: var(--ylc-font-control);
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ylc-text-primary);
+  font-size: 14px;
+}
+
+.ylc-font-combobox-search::placeholder {
+  color: var(--ylc-text-muted);
+}
+
+[data-ylc-theme="dark"] .ylc-font-combobox-search {
+  color-scheme: dark;
+}
+
+.ylc-font-combobox-count {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ylc-font-combobox-options {
+  /* Reserve the trigger, search and popup spacing. Keep at least one whole row. */
+  --ylc-font-space: calc(100cqh - 2 * var(--ylc-font-control) - 6px - 2 * var(--ylc-font-inset) - var(--ylc-font-gap));
+  --ylc-font-height: clamp(var(--ylc-font-row), var(--ylc-font-space), 280px);
+  position: relative;
+  max-height: var(--ylc-font-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Reveal the top shadow only after scrolling past the first option. */
+  background:
+    linear-gradient(var(--ylc-bg-surface-elevated), var(--ylc-bg-surface-elevated)) top / 100% 8px no-repeat local,
+    radial-gradient(farthest-side at top, var(--ylc-scroll-shadow), transparent) top / 100% 6px no-repeat;
+}
+
+@supports (height: round(down, 10px, 5px)) {
+  .ylc-font-combobox-options {
+    max-height: round(down, var(--ylc-font-height), var(--ylc-font-row));
+  }
+}
+
+.ylc-font-combobox-option {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 16px;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: var(--ylc-font-row);
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--ylc-radius-md);
+  background: transparent;
+  color: var(--ylc-text-primary);
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ylc-font-combobox-option-selected {
+  color: var(--ylc-accent-text);
+  font-weight: 600;
+}
+
+.ylc-font-combobox-option-divider {
+  position: relative;
+}
+
+.ylc-font-combobox-option-divider::after {
+  content: "";
+  position: absolute;
+  inset-inline: 8px;
+  top: 0;
+  height: 1px;
+  background: var(--ylc-border);
+}
+
+.ylc-font-combobox-option-active {
+  position: relative;
+  background: var(--ylc-accent-soft);
+}
+
+.ylc-font-combobox-option-active:not(.ylc-font-combobox-option-selected)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 1px;
+  top: 25%;
+  height: 50%;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ylc-accent-text);
+}
+
+.ylc-font-combobox-option-label {
+  overflow-wrap: anywhere;
+}
+
+/* The local sheet contains only glyph samples. Browsing the list loads no fonts. */
+.ylc-font-sample {
+  width: 40px;
+  height: 24px;
+  mask: url("./font-samples.webp") no-repeat;
+  background-color: currentColor;
+}
+
+.ylc-font-sample-default::before {
+  content: attr(data-sample);
+  display: block;
+  font-size: 18px;
+  line-height: 24px;
+  white-space: nowrap;
+  font-weight: 400;
+  text-align: center;
+}
+
+.ylc-font-combobox-empty {
+  padding: 12px 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@container ylc-panel (max-width: 420px) {
+  .ylc-font-combobox-menu {
+    width: calc(100cqi - 28px);
+  }
+}
+
+@container (max-width: 300px) {
+  .ylc-font-combobox {
+    --ylc-font-inset: 6px;
+  }
+
+  .ylc-font-combobox-search,
+  .ylc-font-combobox-option {
+    font-size: 13px;
+  }
+
+  .ylc-font-combobox-option {
+    padding-inline: 5px;
+    gap: 6px;
+  }
+}
+
+@container (max-height: 220px) {
+  .ylc-font-combobox {
+    --ylc-font-inset: 6px;
+    --ylc-font-gap: 6px;
+    --ylc-font-row: 36px;
+  }
+
+  .ylc-font-combobox-empty {
+    padding-block: 6px;
+  }
+}
+
+@media (pointer: coarse) {
+  .ylc-font-combobox {
+    --ylc-font-control: 44px;
+    --ylc-font-row: 44px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .ylc-font-combobox-trigger {
+    border-color: var(--ylc-border);
+  }
+
+  .ylc-font-combobox-query:not(:focus-within) {
+    outline: 1px solid var(--ylc-border);
+    outline-offset: -1px;
+  }
+}
+
+@media (forced-colors: active) {
+  .ylc-font-combobox-trigger,
+  .ylc-font-combobox-query {
+    border-color: ButtonText;
+    background: Canvas;
+  }
+
+  .ylc-font-combobox-menu {
+    outline: 1px solid ButtonText;
+  }
+
+  .ylc-font-combobox-option-active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .ylc-font-sample {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+}

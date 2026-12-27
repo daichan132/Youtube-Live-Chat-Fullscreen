@@ -21,6 +21,14 @@
       "fontFamily": "Yazı tipi",
       "fontFamilyDefault": "Varsayılan",
       "fontSearch": "Yazı tipi ara",
+      "fontSearchHint": "ör. Türkçe, tırnaklı",
+      "fontKeywords": {
+        "sans": "tırnaksız",
+        "serif": "tırnaklı",
+        "rounded": "yuvarlak",
+        "handwriting": "el yazısı",
+        "mono": "eş aralıklı"
+      },
       "fontNotFound": "Aramanızla eşleşen yazı tipi yok",
       "textShadow": "Metin gölgesi",
       "fontSize": "Metin boyutu",
