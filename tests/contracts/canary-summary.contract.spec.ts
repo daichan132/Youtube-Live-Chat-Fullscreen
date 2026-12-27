@@ -19,7 +19,34 @@ const require = createRequire(import.meta.url)
 const projectRoot = resolve(import.meta.dirname, '../..')
 const skipReason = 'Synthetic archive precondition is unavailable.'
 
+// Run the actual canary fixtures in two files on one worker. A hook registered
+// when a shared module is imported would only run in the first file.
+const compatibilityTest = `import { test as canary } from ${JSON.stringify(join(projectRoot, 'e2e/fixtures/canary.ts'))}
+const check = canary.extend({
+  _extensionDiagnostics: async ({}, use) => use(undefined),
+  page: async ({}, use) => {
+    let captures = 0
+    const page = {
+      fullscreen: true,
+      isClosed: () => false,
+      evaluate: async () => ({
+        playerProbe: 'player.v1.1', controlsProbe: 'controls.right.v1.1', chatProbe: 'chat.iframe.v2.1', archiveControlProbe: null,
+        mode: 'live', source: 'borrowed-live',
+        capabilities: { overlay: page.fullscreen, playerSwitch: true, nativeRestore: true },
+      }),
+      screenshot: async () => { captures++; return Buffer.from('fixture') },
+    }
+    await use(page)
+    if (captures !== 1) throw new Error('Expected one compatibility capture per test')
+  },
+})`
+
 const fixtureTests = {
+  compatibility: `${compatibilityTest}
+check('leaves fullscreen after the check', async ({ page, recordCompatibility }) => {
+  await recordCompatibility()
+  page.fullscreen = false
+})`,
   mixed: `test('local canary passes', () => {})
 test('local archive is skipped', () => { test.skip(true, ${JSON.stringify(skipReason)}) })`,
   failure: `test('local extension assertion fails', () => { throw new Error('Synthetic extension assertion failure') })`,
@@ -77,7 +104,8 @@ export default {
   ]),
   outputDir: ${JSON.stringify(join(directory, 'test-results'))},
   retries: ${scenario === 'flaky' || scenario === 'expectedFailureRetry' ? 1 : 0},
-  projects: [{ name: ${JSON.stringify(project)}, testDir: ${JSON.stringify(directory)}, testMatch: 'reporter.fixture.spec.ts' }],
+  workers: 1,
+  projects: [{ name: ${JSON.stringify(project)}, testDir: ${JSON.stringify(directory)}, testMatch: 'reporter*.fixture.spec.ts' }],
 }
 `,
     )
@@ -89,6 +117,13 @@ const { test } = playwright
 ${fixtureTests[scenario]}
 `,
     )
+    if (scenario === 'compatibility') {
+      await writeFile(
+        join(directory, 'reporter2.fixture.spec.ts'),
+        `${compatibilityTest}
+check('stays in fullscreen', async () => {})`,
+      )
+    }
 
     const result = await execute(process.execPath, [require.resolve('@playwright/test/cli'), 'test', '--config', configPath], {
       cwd: directory,
@@ -192,6 +227,12 @@ const passed: CanaryTestOutcome = {
 }
 
 describe('Real YouTube canary summary', () => {
+  it('records fullscreen compatibility once per scenario across files', async () => {
+    const result = await runReporterFixture(true, 'compatibility')
+    expect(result.exitCode, result.stdout + result.stderr).toBe(0)
+    expect(result.json.outcomes.map((outcome: CanaryTestOutcome) => outcome.compatibilityState)).toEqual(['passed', 'passed'])
+  }, 20_000)
+
   it.each([
     { lane: 'ordinary', requireClean: false },
     { lane: 'strict release', requireClean: true },

@@ -7,6 +7,7 @@ import type { RuntimeFailureCode } from '../../entrypoints/content/diagnostics/f
 import {
   archivePlayerChatToggleProbe,
   archiveSidebarOpenControlProbe,
+  nativeChatHostProbe,
   nativeChatIframeProbe,
   playerProbe,
   rightControlsProbe,
@@ -66,6 +67,7 @@ const readFingerprint = (probes: {
   player: typeof playerProbe
   controls: typeof rightControlsProbe
   chat: typeof nativeChatIframeProbe
+  chatHost: typeof nativeChatHostProbe
   archiveSidebar: typeof archiveSidebarOpenControlProbe
   archivePlayer: typeof archivePlayerChatToggleProbe
 }): CompatibilityFingerprint => {
@@ -99,7 +101,11 @@ const readFingerprint = (probes: {
         : frame
           ? 'unknown'
           : 'no-chat'
-  const archiveControlProbe = firstProbe(document, probes.archiveSidebar) ?? firstProbe(document, probes.archivePlayer)
+  // The player selectors also match ordinary video toggles. The adapter
+  // cannot use a player toggle to open chat without a native chat host.
+  const archiveControlProbe =
+    firstProbe(document, probes.archiveSidebar) ??
+    (firstProbe(document, probes.chatHost) ? firstProbe(document, probes.archivePlayer) : null)
 
   return {
     playerProbe: firstProbe(document, probes.player),
@@ -126,6 +132,7 @@ export const captureCompatibilityFingerprint = async (
       player: playerProbe,
       controls: rightControlsProbe,
       chat: nativeChatIframeProbe,
+      chatHost: nativeChatHostProbe,
       archiveSidebar: archiveSidebarOpenControlProbe,
       archivePlayer: archivePlayerChatToggleProbe,
     })

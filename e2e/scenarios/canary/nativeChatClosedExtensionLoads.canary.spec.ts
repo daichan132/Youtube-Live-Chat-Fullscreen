@@ -50,19 +50,18 @@ const expectSelectedLivePlayerReady = async (page: Page, videoId: string) => {
 }
 
 test.describe('native chat closed extension loads', { tag: '@live' }, () => {
-  test('extension chat loads when native chat is closed', async ({ page, overlay, liveUrl }) => {
+  test('extension chat loads when native chat is closed', async ({ page, overlay, livePageUrl }) => {
     test.setTimeout(140000)
 
-    if (!liveUrl) {
+    if (!livePageUrl) {
       test.skip(true, 'No live URL with playable chat found from configured targets/search.')
       return
     }
 
     const yt = new YouTubeWatchPage(page)
-    const selectedUrl = new URL(liveUrl)
+    const selectedUrl = new URL(livePageUrl)
     let selectedVideoId = selectedUrl.searchParams.get('v') ?? /^\/live\/([^/]+)\/?$/.exec(selectedUrl.pathname)?.[1] ?? null
 
-    await yt.goto(liveUrl)
     await expect
       .poll(
         async () => {

@@ -5,17 +5,15 @@ import { captureChatState, isNativeLiveChatPlayable } from '@e2e/support/diagnos
 import { meetsExternalYouTubePrecondition } from '@e2e/support/externalYouTubePreconditions'
 
 test.describe('fullscreen chat auto open', { tag: '@live' }, () => {
-  test('auto show fullscreen chat when enabled', async ({ page, overlay, liveUrl }) => {
+  test('auto show fullscreen chat when enabled', async ({ page, overlay, livePageUrl, recordCompatibility }) => {
     test.setTimeout(160000)
 
-    if (!liveUrl) {
+    if (!livePageUrl) {
       test.skip(true, 'No live URL with chat found.')
       return
     }
 
     const yt = new YouTubeWatchPage(page)
-
-    await yt.goto(liveUrl)
 
     const nativeChatFrameReady = await meetsExternalYouTubePrecondition('native-chat-frame', () => yt.expectNativeChat())
     if (!nativeChatFrameReady) {
@@ -41,6 +39,7 @@ test.describe('fullscreen chat auto open', { tag: '@live' }, () => {
     await overlay.expectSwitchReady()
     await expect(overlay.switchButton()).toHaveAttribute('aria-pressed', 'true', { timeout: 15000 })
     await overlay.expectChatLoaded({ timeout: 15000 })
+    await recordCompatibility()
 
     await yt.expectFullscreenExited()
     await overlay.expectNothing({ timeout: TIMEOUT.EXTENSION_CHAT })
