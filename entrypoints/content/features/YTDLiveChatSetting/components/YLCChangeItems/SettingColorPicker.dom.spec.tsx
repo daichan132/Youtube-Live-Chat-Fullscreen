@@ -71,4 +71,62 @@ describe('SettingColorPicker', () => {
     fireEvent.mouseDown(getByRole('button', { name: 'Outside' }))
     expect(queryByRole('dialog')).toBeNull()
   })
+
+  it('keeps the selected hue and saturation at black until brightness increases', () => {
+    const onChange = vi.fn()
+    const view = render(<SettingColorPicker rgba={{ r: 0, g: 0, b: 0, a: 0.6 }} label='Text' onChange={onChange} />)
+    fireEvent.click(view.getByRole('button', { name: /^Text/ }))
+    const hue = view.getByRole('slider', { name: 'Hue' })
+    const plane = view.getByRole('slider', { name: 'Color' })
+    fireEvent.keyDown(hue, { key: 'ArrowRight' })
+    fireEvent.keyDown(plane, { key: 'ArrowRight' })
+    expect(hue).toHaveAttribute('aria-valuenow', '18')
+    expect(plane).toHaveAttribute('aria-valuetext', 'Saturation 5%, Brightness 0%')
+    expect(onChange).not.toHaveBeenCalled()
+    fireEvent.keyDown(plane, { key: 'ArrowUp' })
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ r: 13, g: 12, b: 12, a: 0.6 })
+  })
+
+  it('keeps the red endpoint on the right through a preview and accepts an external replacement', () => {
+    const onChange = vi.fn()
+    const picker = (r: number, g: number, b: number) => <SettingColorPicker rgba={{ r, g, b, a: 1 }} label='Text' onChange={onChange} />
+    const view = render(picker(255, 0, 0))
+    fireEvent.click(view.getByRole('button', { name: /^Text/ }))
+    const hue = view.getByRole('slider', { name: 'Hue' })
+    for (let i = 0; i < 21; i++) fireEvent.keyDown(hue, { key: 'ArrowRight' })
+    expect(onChange).toHaveBeenNthCalledWith(1, { r: 255, g: 77, b: 0, a: 1 })
+    expect(onChange).toHaveBeenCalledTimes(20)
+    expect(onChange).toHaveBeenLastCalledWith({ r: 255, g: 0, b: 0, a: 1 })
+    view.rerender(picker(255, 0, 0))
+    expect(hue).toHaveAttribute('aria-valuenow', '360')
+    view.rerender(picker(0, 255, 0))
+    expect(hue).toHaveAttribute('aria-valuenow', '120')
+    expect(onChange).toHaveBeenCalledTimes(20)
+  })
+
+  it('ends a drag only once, even when cancellation is followed by lost capture', () => {
+    const start = vi.fn()
+    const end = vi.fn()
+    const view = render(
+      <SettingColorPicker
+        rgba={{ r: 0, g: 0, b: 0, a: 1 }}
+        label='Text'
+        onChange={vi.fn()}
+        onInteractionStart={start}
+        onInteractionEnd={end}
+      />,
+    )
+    fireEvent.click(view.getByRole('button', { name: /^Text/ }))
+    const alpha = view.getByRole('slider', { name: 'Alpha' })
+    vi.spyOn(alpha, 'setPointerCapture').mockImplementation(() => {})
+    const touch = { pointerId: 3, pointerType: 'touch', button: 0, isPrimary: true }
+    fireEvent.pointerDown(alpha, touch)
+    fireEvent.pointerDown(alpha, { ...touch, pointerId: 4, isPrimary: false })
+    fireEvent.pointerUp(alpha, { ...touch, pointerId: 4, isPrimary: false })
+    expect(start).toHaveBeenCalledOnce()
+    expect(end).not.toHaveBeenCalled()
+    fireEvent.pointerCancel(alpha, touch)
+    fireEvent.lostPointerCapture(alpha, touch)
+    expect(end).toHaveBeenCalledOnce()
+  })
 })

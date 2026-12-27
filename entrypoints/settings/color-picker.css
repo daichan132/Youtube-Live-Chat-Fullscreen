@@ -1,5 +1,3 @@
-/* react-colorful installs its base styles in the settings document.
-   Scope the popover overrides so they win even when the picker mounts later. */
 .ylc-color-popover {
   box-sizing: border-box;
   width: 224px;
@@ -11,60 +9,116 @@
   box-shadow: var(--ylc-shadow-md);
 }
 
-.ylc-color-popover .react-colorful {
+.ylc-color-controls {
+  display: flex;
+  position: relative;
+  flex-direction: column;
   width: 100%;
   height: 176px;
   gap: 12px;
+  user-select: none;
+  cursor: default;
 }
 
-.ylc-color-popover .react-colorful__saturation {
+.ylc-color-plane {
+  position: relative;
+  flex-grow: 1;
   min-height: 0;
-  border: 0;
   border-radius: var(--ylc-radius-lg);
+  background-image: linear-gradient(0deg, #000 0, transparent), linear-gradient(90deg, #fff, #fff0);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 5%);
 }
 
-.ylc-color-popover .react-colorful__hue,
-.ylc-color-popover .react-colorful__alpha {
+.ylc-color-hue,
+.ylc-color-alpha {
+  position: relative;
   flex-shrink: 0;
   height: 12px;
   border-radius: 9999px;
 }
 
+.ylc-color-hue {
+  background-image: linear-gradient(90deg, #f00 0, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00);
+}
+
+.ylc-color-axis,
+.ylc-color-thumb-fill,
+.ylc-color-alpha-gradient {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
 /* The transparent end of the alpha track is white; without an edge it vanishes on a light card. */
-.ylc-color-popover .react-colorful__alpha-gradient {
+.ylc-color-alpha-gradient {
+  pointer-events: none;
   box-shadow: inset 0 0 0 1px var(--ylc-preview-border-strong);
 }
 
-.ylc-color-popover .react-colorful__pointer {
+.ylc-color-axis {
+  touch-action: none;
+  outline: none;
+}
+
+.ylc-color-thumb-fill {
+  pointer-events: none;
+}
+
+.ylc-color-thumb {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
   width: 18px;
   height: 18px;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  border-radius: 50%;
+  background-color: white;
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.55),
     0 1px 3px rgba(0, 0, 0, 0.16);
 }
 
-.react-colorful__interactive:focus-visible {
+.ylc-color-alpha,
+.ylc-color-alpha .ylc-color-thumb {
+  background-color: white;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill-opacity='.05' d='M0 8H8V16H0ZM8 0H16V8H8Z'/%3E%3C/svg%3E");
+}
+
+.ylc-color-hue .ylc-color-thumb {
+  z-index: 2;
+}
+
+.ylc-color-plane .ylc-color-thumb {
+  z-index: 3;
+}
+
+.ylc-color-axis:focus .ylc-color-thumb {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.ylc-color-axis:focus-visible {
   outline: 2px solid var(--ylc-focus-ring, Highlight);
   outline-offset: 3px;
 }
 
-.react-colorful__interactive:focus-visible .react-colorful__pointer {
+.ylc-color-axis:focus-visible .ylc-color-thumb {
   box-shadow:
     0 0 0 2px #fff,
     0 0 0 4px #111;
 }
 
 @media (pointer: coarse) {
-  .ylc-color-popover .react-colorful {
+  .ylc-color-controls {
     height: 212px;
   }
 
-  .ylc-color-popover .react-colorful__hue,
-  .ylc-color-popover .react-colorful__alpha {
+  .ylc-color-hue,
+  .ylc-color-alpha {
     height: 44px;
   }
 
-  .ylc-color-popover .react-colorful__pointer {
+  .ylc-color-thumb {
     width: 24px;
     height: 24px;
   }
@@ -72,7 +126,7 @@
 
 @media (forced-colors: active) {
   /* Preserve the edited colors while using system colors for focus. */
-  .react-colorful {
+  .ylc-color-controls {
     forced-color-adjust: none;
   }
 

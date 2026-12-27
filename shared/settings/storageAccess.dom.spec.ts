@@ -62,6 +62,30 @@ it('shares one local storage listener across subscribers and releases it with th
   expect(browser.storage.local.onChanged.hasListeners()).toBe(false)
 })
 
+it('ignores reordered object keys but detects ordered presets and changes to unknown stored fields', async () => {
+  const { createSettingsRepository } = await import('./repository')
+  const listen = vi.spyOn(browser.storage.local.onChanged, 'addListener')
+  const subscriber = handlers()
+  const stop = createSettingsRepository('reader', null).watch(subscriber)
+  const changed = listen.mock.calls[0]?.[0]
+  if (!changed) throw new Error('Missing storage listener')
+  const presets = ['standard', 'dark'].map(id => ({ kind: 'builtin', id }))
+  const oldValue = { schemaVersion: 1, writerId: 'other', value: { presets, extra: { flag: true, name: null } } }
+  const notify = (value: unknown) =>
+    changed({ [APPEARANCE_STORAGE_KEY]: { oldValue, newValue: { value, writerId: 'other', schemaVersion: 1 } } })
+
+  notify({ extra: { name: null, flag: true }, presets: presets.map(({ id, kind }) => ({ id, kind })) })
+  expect(subscriber.onAppearance).not.toHaveBeenCalled()
+  notify({ ...oldValue.value, presets: [...presets].reverse() })
+  expect(subscriber.onAppearance).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ presets: [...presets].reverse() }), 'external')
+
+  // These edits normalize to the same profile, but are distinct storage commits.
+  notify({ presets, extra: { flag: true, label: null } })
+  notify({ presets })
+  expect(subscriber.onAppearance).toHaveBeenCalledTimes(3)
+  stop()
+})
+
 it('still delivers later domains of a bulk edit when a subscriber throws', async () => {
   const { createSettingsRepository } = await import('./repository')
   const listen = vi.spyOn(browser.storage.local.onChanged, 'addListener')

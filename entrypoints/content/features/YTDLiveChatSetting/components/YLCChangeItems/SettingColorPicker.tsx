@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import type { RgbaColor } from 'react-colorful'
-import { RgbaColorPicker } from 'react-colorful'
 import { useShadowClickAway } from '@/shared/hooks/useShadowClickAway'
 import { useT } from '@/shared/i18n/react'
 import type { RGBA } from '@/shared/settings/model'
-import { formatColorValue, getPreviewBorderColor, toRgba } from './colorUtils'
+import { ColorControls } from './ColorControls'
+import { formatColorValue, getPreviewBorderColor } from './colorUtils'
 import { useEnsureSettingPanelVisibility } from './useEnsureSettingPanelVisibility'
 
 type SettingColorPickerProps = {
   rgba: RGBA
   label: string
-  onChange: (color: RgbaColor) => void
+  onChange: (color: RGBA) => void
   onInteractionStart?: () => void
   onInteractionEnd?: () => void
 }
@@ -26,6 +25,7 @@ export const SettingColorPicker = ({ rgba, label, onChange, onInteractionStart, 
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const dragPointer = useRef<number | null>(null)
   const previewBorderColor = getPreviewBorderColor(rgba)
   const closePicker = useCallback((returnFocus = false) => {
     setDisplay(false)
@@ -50,7 +50,10 @@ export const SettingColorPicker = ({ rgba, label, onChange, onInteractionStart, 
   useEffect(() => {
     if (!display) return
     // Closing or removing the picker finishes the current gesture once.
-    return () => onInteractionEnd?.()
+    return () => {
+      dragPointer.current = null
+      onInteractionEnd?.()
+    }
   }, [display, onInteractionEnd])
 
   const handleLocalKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
@@ -63,6 +66,11 @@ export const SettingColorPicker = ({ rgba, label, onChange, onInteractionStart, 
     if (!display) return
     if (event.relatedTarget instanceof Node && rootRef.current?.contains(event.relatedTarget)) return
     closePicker()
+  }
+  const finishDrag = (event: React.PointerEvent) => {
+    if (dragPointer.current !== event.pointerId) return
+    dragPointer.current = null
+    onInteractionEnd?.()
   }
 
   return (
@@ -112,10 +120,14 @@ export const SettingColorPicker = ({ rgba, label, onChange, onInteractionStart, 
           aria-describedby={fieldLabelId}
           onKeyDown={handleLocalKeyDown}
           onBlur={handleFocusLeave}
-          onPointerDownCapture={onInteractionStart}
-          onPointerUpCapture={onInteractionEnd}
-          onPointerCancelCapture={onInteractionEnd}
-          onLostPointerCapture={onInteractionEnd}
+          onPointerDownCapture={event => {
+            if (!event.isPrimary || event.button !== 0) return
+            dragPointer.current = event.pointerId
+            onInteractionStart?.()
+          }}
+          onPointerUpCapture={finishDrag}
+          onPointerCancelCapture={finishDrag}
+          onLostPointerCapture={finishDrag}
           onKeyDownCapture={event => {
             if (COLOR_ADJUSTMENT_KEYS.has(event.key)) onInteractionStart?.()
           }}
@@ -123,8 +135,7 @@ export const SettingColorPicker = ({ rgba, label, onChange, onInteractionStart, 
             if (COLOR_ADJUSTMENT_KEYS.has(event.key)) onInteractionEnd?.()
           }}
         >
-          {/* The library's slider names and value text are English, even in a translated dialog. */}
-          <RgbaColorPicker lang='en' dir='ltr' color={toRgba(rgba)} onChange={onChange} onChangeEnd={onInteractionEnd} />
+          <ColorControls color={rgba} onChange={onChange} />
         </div>
       ) : null}
     </div>

@@ -1,4 +1,3 @@
-import { dequal } from 'dequal/lite'
 import { type Browser, browser } from 'wxt/browser'
 import { type LocaleCode, resolveLanguageCode } from '@/shared/i18n/language'
 import { isThemeMode } from '@/shared/theme/themeMode'
@@ -84,6 +83,23 @@ const isUsableDomainValue = (domain: PersistenceDomain, value: unknown) => {
     case 'locale':
       return typeof value === 'string'
   }
+}
+
+// Storage events contain raw JSON. Compare before normalization so a change to
+// the writer or to a field from another version still supersedes a local retry.
+const sameStoredValue = (left: unknown, right: unknown): boolean => {
+  if (left === right) return true
+  if (Array.isArray(left)) {
+    if (!Array.isArray(right) || left.length !== right.length) return false
+    for (let index = 0; index < left.length; index++) {
+      if (!sameStoredValue(left[index], right[index])) return false
+    }
+    return true
+  }
+  if (!isRecord(left) || !isRecord(right)) return Number.isNaN(left) && Number.isNaN(right)
+  if (left.constructor !== right.constructor) return false
+  const keys = Object.keys(left)
+  return keys.length === Object.keys(right).length && keys.every(key => Object.hasOwn(right, key) && sameStoredValue(left[key], right[key]))
 }
 
 type RepositoryDependencies = {
@@ -177,7 +193,7 @@ export const createSettingsRepository = (
       if (!isStoredEnvelope(next) || next.writerId === writerId || !isUsableDomainValue(domain, next.value)) continue
       // Unchanged entries may accompany an edit. Only a changed envelope
       // (including a different writer) can supersede a pending local retry.
-      if (dequal(next, change.oldValue)) continue
+      if (sameStoredValue(next, change.oldValue)) continue
       try {
         acceptExternalCommit(domain)
         notifyCommitted(domain, next.value, 'external')

@@ -45,6 +45,35 @@ test('saves the opacity at the clicked position, including after the picker reop
   }
 })
 
+test('previews an opacity drag outside the picker and undoes the whole drag in one step', async ({ page, extension, openSettingsPage }) => {
+  const settings = await openSettingsPage({ appearance: { fontColor: { r: 31, g: 129, b: 212, a: 0.6 } } })
+  const savedAlpha = async () => (await savedAppearance(extension))?.profile.appearance.fontColor.a
+  const trigger = settings.color('Text Color')
+  await trigger.click()
+  const track = settings.pickerSlider('Alpha')
+  await track.scrollIntoViewIfNeeded()
+  const { x, y, width, height } = await boundsOf(track)
+  await page.mouse.move(x + width / 4, y + height / 2)
+  await page.mouse.down()
+  try {
+    await expect(track).toHaveAttribute('aria-valuenow', '25')
+    await page.mouse.move(x + width + 30, y, { steps: 5 })
+    await expect(track).toHaveAttribute('aria-valuenow', '100')
+    await page.mouse.move(x + (3 * width) / 4, y + height + 30, { steps: 5 })
+    await expect(trigger).toHaveAccessibleName('Text Color #1F81D4 · 75%')
+    expect(await savedAlpha()).toBe(0.6)
+  } finally {
+    await page.mouse.up()
+  }
+  await expect.poll(savedAlpha).toBe(0.75)
+  await page.keyboard.press('Escape')
+  await settings.undo().click()
+  await expect.poll(savedAlpha).toBe(0.6)
+  await expect(settings.undo()).toBeDisabled()
+  await settings.redo().click()
+  await expect.poll(savedAlpha).toBe(0.75)
+})
+
 test('opens every color picker inside a narrow window', async ({ page, openSettingsPage }) => {
   const window = { width: 320, height: 420 }
   const settings = await openSettingsPage({ viewport: window })

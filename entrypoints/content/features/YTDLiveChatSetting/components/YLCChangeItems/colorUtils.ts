@@ -1,8 +1,47 @@
-import type { RgbaColor } from 'react-colorful'
 import type { RGBA } from '@/shared/settings/model'
 
-export const toRgba = (c: RGBA): RgbaColor => ({ r: c.r, g: c.g, b: c.b, a: c.a })
-export const fromRgba = (c: RgbaColor): RGBA => ({ r: c.r, g: c.g, b: c.b, a: c.a })
+// Hue uses degrees, saturation and brightness use percentages, and alpha runs from 0 to 1.
+export type HSVA = { h: number; s: number; v: number; a: number }
+
+export const rgbaToHsva = ({ r, g, b, a }: RGBA): HSVA => {
+  const max = Math.max(r, g, b)
+  const range = max - Math.min(r, g, b)
+  const v = (max / 255) * 100
+  if (!range) return { h: 0, s: 0, v, a }
+
+  const sector = max === r ? (g - b) / range : max === g ? 2 + (b - r) / range : 4 + (r - g) / range
+  return { h: 60 * (sector < 0 ? sector + 6 : sector), s: (range / max) * 100, v, a }
+}
+
+export const hsvaToRgba = ({ h, s, v, a }: HSVA): RGBA => {
+  const hue = (h / 360) * 6
+  const sector = Math.floor(hue)
+  const progress = hue - sector
+  const brightness = v / 100
+  const saturation = s / 100
+  // Each channel follows the same six-sector hue wheel, shifted by 120 degrees.
+  const channel = (offset: number) => {
+    switch ((sector + offset) % 6) {
+      case 1:
+        return Math.round(brightness * (1 - saturation * progress) * 255)
+      case 2:
+      case 3:
+        return Math.round(brightness * (1 - saturation) * 255)
+      case 4:
+        return Math.round(brightness * (1 - saturation * (1 - progress)) * 255)
+      default:
+        return Math.round(brightness * 255)
+    }
+  }
+  return { r: channel(0), g: channel(4), b: channel(2), a: Math.round(a * 100) / 100 }
+}
+
+// The swatches and alpha gradient use whole HSL units. Keep that rounding out of stored colors.
+export const pickerHsl = ({ h, s, v }: HSVA): string => {
+  const lightness = ((200 - s) * v) / 200
+  const saturation = lightness === 0 || lightness === 100 ? 0 : (v - lightness) / Math.min(lightness, 100 - lightness)
+  return `${Math.round(h)} ${Math.round(saturation * 100)}% ${Math.round(lightness)}%`
+}
 
 const toHexComponent = (value: number) =>
   Math.max(0, Math.min(255, Math.round(value)))

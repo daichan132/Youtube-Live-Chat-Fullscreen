@@ -190,7 +190,7 @@ During chrome transitions, `ChatScrollAnchor` keeps bottom followers at the late
 
 The popup, settings and overlay share typography, theme variables and the `.ylc-visually-hidden` utility in [controls.css](../../shared/styles/controls.css). Keep descriptions and live-region attributes on the controls that own them.
 
-- The [popup](../../entrypoints/popup/main.css) and [settings](../../entrypoints/settings/main.css) share [form controls](../../shared/styles/forms.css). Settings adds [panel and preset styles](../../entrypoints/settings/panel.css) in the `components` layer. [Color picker overrides](../../entrypoints/settings/color-picker.css) stay outside that layer to override the unlayered styles installed by `react-colorful`.
+- The [popup](../../entrypoints/popup/main.css) and [settings](../../entrypoints/settings/main.css) share [form controls](../../shared/styles/forms.css). Settings adds [panel and preset styles](../../entrypoints/settings/panel.css) and [color picker styles](../../entrypoints/settings/color-picker.css) in the `components` layer.
 - The [content stylesheet](../../entrypoints/content/content.css) adds the [overlay rail and placement controls](../../entrypoints/content/overlay/controls.css). Its Tailwind scan excludes the settings components because they render in the separate settings document.
 
 ### Shared design choices

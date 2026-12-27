@@ -11,8 +11,8 @@ test('still shows the colors that are being chosen', async ({ page, openSettings
   const swatch = settings.color('Text Color').locator('.ylc-color-swatch-fill')
   await expect(swatch).toHaveCSS('background-color', 'rgb(200, 40, 90)')
   await settings.color('Text Color').click()
-  for (const part of ['saturation', 'hue', 'alpha-gradient']) {
-    await expect(page.locator(`.react-colorful__${part}`)).toHaveCSS('background-image', /gradient/)
+  for (const part of ['plane', 'hue', 'alpha-gradient']) {
+    await expect(settings.colorPicker().locator(`.ylc-color-${part}`)).toHaveCSS('background-image', /gradient/)
   }
 
   await page.keyboard.press('Escape')

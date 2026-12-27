@@ -2390,16 +2390,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-colorful@npm:^5.9.0":
-  version: 5.9.0
-  resolution: "react-colorful@npm:5.9.0"
-  peerDependencies:
-    react: ">=16.8.0"
-    react-dom: ">=16.8.0"
-  checksum: 10c0/ee14419c86f9df8a5abb9f1f65ad3046e4c9a592f5ac93f56fdb9b4c31ebe551dacfbaacec7301bf76f79c3d1885f83de84555ebab93fd1ea83e745a62ddb373
-  languageName: node
-  linkType: hard
-
 "react-dom@npm:^19.3.1":
   version: 19.3.1
   resolution: "react-dom@npm:19.3.1"
@@ -3282,13 +3272,11 @@ __metadata:
     "@types/react-dom": "npm:19.3.0"
     "@vitest/coverage-v8": "npm:5.1.2"
     "@wxt-dev/module-react": "npm:1.2.2"
-    dequal: "npm:^2.0.3"
     jotai: "npm:^3.1.1"
     jsdom: "npm:31.3.0"
     lefthook: "npm:2.3.3"
     playwright-core: "npm:1.66.1"
     react: "npm:^19.3.1"
-    react-colorful: "npm:^5.9.0"
     react-dom: "npm:^19.3.1"
     tailwindcss: "npm:4.3.5"
     typescript: "npm:7.1.2"
