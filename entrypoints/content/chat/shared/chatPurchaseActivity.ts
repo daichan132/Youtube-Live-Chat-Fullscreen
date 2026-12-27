@@ -1,3 +1,4 @@
+import { chatElementsByTag } from '@/entrypoints/content/platform/youtube/chatDocument'
 import {
   chatPurchaseBoundarySelector,
   chatPurchaseBoundaryTags,
@@ -9,6 +10,7 @@ import {
   matchesProbe,
 } from '@/entrypoints/content/platform/youtube/selectorCatalog'
 import { hasNativeVisibleAncestry } from './chatChromeVisibility'
+import { hasChatMutation } from './chatMutations'
 import { isAccessibleNode } from './isAccessibleNode'
 
 const PURCHASE_STATE_ATTRIBUTES = [
@@ -34,7 +36,7 @@ export const hasOpenChatPurchaseUI = (body: HTMLElement, previouslyOpen = false)
   // The browser maintains live tag collections. Check attributes and visibility
   // on the current candidates even before their mutation records are delivered.
   for (const tag of chatPurchaseBoundaryTags) {
-    for (const element of body.getElementsByTagName(tag) as HTMLCollectionOf<HTMLElement>) {
+    for (const element of chatElementsByTag(body, tag)) {
       if (!element.matches(chatPurchaseControlSelector)) continue
       if (element.hasAttribute(chatPurchasePickerOpenAttribute) && matchesProbe(element, chatPurchaseInputProbe)) {
         if (hasNativeVisibleAncestry(element, body)) return true
@@ -62,12 +64,16 @@ const touchesPurchaseBoundary = (node: Node) => {
   return element.querySelector(chatPurchaseBoundarySelector) !== null
 }
 
-const mutationMayChangePurchaseUI = (mutation: MutationRecord) => {
-  const target = mutation.target.nodeType === Node.ELEMENT_NODE ? (mutation.target as Element) : mutation.target.parentElement
+const insidePurchaseUI = (node: Node) => {
+  const target = node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement
   for (let candidate = target; candidate; candidate = candidate.parentElement) {
     if (isChatPurchaseBoundary(candidate)) return true
   }
-  if (mutation.type === 'attributes') return target ? touchesPurchaseBoundary(target) : false
+  return false
+}
+
+const mutationMayChangePurchaseUI = (mutation: MutationRecord) => {
+  if (mutation.type === 'attributes') return touchesPurchaseBoundary(mutation.target)
   for (const node of mutation.addedNodes) if (touchesPurchaseBoundary(node)) return true
   for (const node of mutation.removedNodes) if (touchesPurchaseBoundary(node)) return true
   return false
@@ -102,7 +108,7 @@ const observeBody = (body: HTMLElement) => {
     if (failure) throw failure.error
   }
   const observer = new MutationObserver(mutations => {
-    if (mutations.some(mutationMayChangePurchaseUI)) refresh()
+    if (hasChatMutation(mutations, insidePurchaseUI, mutationMayChangePurchaseUI)) refresh()
   })
   const onTransitionEnd = (event: Event) => {
     if (event.target && touchesPurchaseBoundary(event.target as Node)) refresh()

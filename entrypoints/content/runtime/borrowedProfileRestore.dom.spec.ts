@@ -43,7 +43,7 @@ const borrow = (attachImmediately = true) => {
   resources.push(reconciler)
   scopes.push(scope)
   reconciler.setProfile(DEFAULT_CHAT_PROFILE)
-  reconciler.createIframe({ kind: 'available', videoId, mode: 'archive', source: { kind: 'archive_borrow', iframe } }, scope.generation)
+  reconciler.createIframe({ kind: 'available', videoId, mode: 'archive', ownership: 'borrowed' }, iframe, scope.generation)
   const onLoad = () => {
     reconciler.initializeIframe(scope, onLoad)
   }

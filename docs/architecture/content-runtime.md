@@ -74,7 +74,7 @@ DOM nodes never enter diagnostic reports or pure model transitions.
 
 Chat availability uses structural error renderers first. When both the normal chat renderer and its item list are ready, it does not read the accumulated message text: viewer posts are not evidence that chat is disabled. Loading documents without a ready item list retain the plain error-text fallback.
 
-`chatDocument.ts` owns document access and `observeLiveChatDocument`. Each observation checks the first entry in the browser's live tag collections for the renderer, message list and unavailable state. A newly mounted error takes effect even beside a ready list. The text fallback runs only while the list is unready, so a viewer quoting an error cannot disable an active chat. Live/archive classification belongs to `collectPageObservation`.
+`chatDocument.ts` owns document access and `observeLiveChatDocument`. It keeps live tag collections in a weak map keyed by the current document or body. Availability, layout and purchase checks read the current entries on every pass. This picks up additions and removals before mutation delivery, including a new error beside a ready list. A replacement body gets its own collections. Live/archive classification belongs to `collectPageObservation`.
 
 ## Selectors and page observation
 
@@ -82,7 +82,7 @@ YouTube selectors used for runtime compatibility live in `platform/youtube/selec
 
 [`collectPageObservation`](../../entrypoints/content/platform/youtube/collectPageObservation.ts) shares the route, player data, native hosts, and iframe candidates within one pass. Archive controls need a host for the current video. The next observation and any action after a page event read fresh evidence. For each iframe, the document, its URL and referrer, and the frame source must still match before the adapter can reuse parsed URL data. The host and declared video attributes remain live.
 
-[`chatControls.ts`](../../entrypoints/content/platform/youtube/chatControls.ts) locates the sidebar slots, right controls and player roots once per observation, then searches those subtrees. YouTube can retain several roots during navigation. Keep the catalog's fallback order and diagnostic IDs, with document order as the tie breaker within each fallback. Check visibility, disabled state and the current host again before acting.
+[`chatControls.ts`](../../entrypoints/content/platform/youtube/chatControls.ts) locates the sidebar slots, right controls and player roots once per observation. It queries ID and class roots separately and scans each outermost player subtree once, including any nested right controls. YouTube can retain several roots during navigation. Candidates follow the catalog's fallback order and diagnostic IDs, with document order as the tie breaker within each fallback. Check visibility, disabled state and the current host again before acting.
 
 Compatibility fingerprints identify each probe using its catalog ID followed by the candidate suffix. A live-time or live-badge probe is separate evidence and cannot stand in for a missing player probe. Fingerprint code derives these IDs from the catalog rather than maintaining broader prefix strings.
 
@@ -94,6 +94,8 @@ The catalog also defines observer boundaries. Active-state selectors and observe
 - mutation wake-up uses stable `.ytp-time-display` and `.ytp-live-badge` boundaries, so removing the active class still triggers reconciliation.
 
 The runtime MutationObserver watches only attributes and subtrees capable of changing route, player, chat, or live/archive classification. Unrelated animation and text mutations are ignored.
+
+For consecutive changes to the same target in a single observer callback, the runtime, layout and purchase observers check the target's ancestry once. Each record still contributes its added and removed nodes. The next callback checks ancestry afresh.
 
 Auto-placement has its own player-scoped observer. It runs only while geometry is unpinned and reacts to changes at or inside caption, controls, menu, and end-screen obstacles, including `characterData` changes inside captions. It is not part of `ChatRuntime` reconciliation.
 
@@ -142,7 +144,11 @@ Chat source classification accepts only the exact `https://www.youtube.com` orig
 
 A managed live iframe is not itself proof that the player is still live. When the player no longer confirms live and YouTube exposes an archive open control, observation treats the managed iframe as superseded. The model releases that live lease, opens the archive panel, and waits for a playable replay iframe instead of keeping the ended live source active.
 
-`transitionRuntimeModel` converts the decision, enabled state, and current lease snapshot into a `RuntimePlan`. Plans express intent (`monitoring`, `presentation`, `chat`, `layout`, `retry`, and optional archive-panel opening), not DOM commands. Every resource field supports `preserve`, which means “do not touch this owner this tick.”
+`resolveChatDecision` receives page evidence and a flag indicating whether the current observation has a chat iframe. An available decision contains only the video ID, mode and ownership. The type permits managed chat only for live streams. `ResourceReconciler` uses the same observation's targets to compare borrowed iframe identity. The lease factory builds the managed URL only when creating a new iframe.
+
+`transitionRuntimeModel` converts the decision, enabled state and current lease snapshot into a `RuntimePlan`. The plan describes monitoring, presentation, chat, layout, retry and optional archive-panel opening. Each resource field supports `preserve`, which leaves that owner untouched for this pass.
+
+Acquisition synchronizes presentation and layout once per observation. `settleRuntimeLeaseInitialization` updates the state and retry schedule using those targets. Only retry exhaustion requires another resource pass to release the iframe and clear the presentation. The runtime publishes the resulting view once. The iframe load listener retains the scope that registered it, so a late load from an earlier generation cannot reset the current retry schedule.
 
 The five runtime statuses are `inactive`, `searching`, `active`, `recovering`, and `unavailable`. Loading is true only while searching or recovering.
 
@@ -209,6 +215,8 @@ Each search or recovery cycle schedules at most 12 retry waits: the first four d
 An unexpected reconcile exception or synchronous resource-update exception from a profile, carrier, or interaction setter records `UNEXPECTED_RUNTIME_ERROR`, clears owned resources best-effort, resets the model and generation scope, and permits one recovery attempt. Requested profile, carrier, and interaction values remain available to the next generation. Successful setter calls do not reset the recovery budget, and a reentrant failure cannot make an outer reconcile appear successful. A second exception stops instead of looping.
 
 Diagnostic reports contain the extension version, browser family, sanitized evidence, current state, lease summary, failure code, and a bounded trace. They exclude URLs, video IDs, chat text, user names, and other user-specific content.
+
+The trace compares generation, page state, capabilities and ordered probe IDs with the preceding observation. For plan changes it compares only the fixed action names and the archive-open flag. Repeated successful initialization therefore leaves earlier diagnostic events in the trace. Retry and lease events are recorded separately.
 
 ## Teardown paths
 

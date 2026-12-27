@@ -1,4 +1,5 @@
 import { isChromeElement, readChatChrome, readChatLayout } from '@/entrypoints/content/chat/shared/chatChromeVisibility'
+import { hasChatMutation } from '@/entrypoints/content/chat/shared/chatMutations'
 import { hasOpenChatPurchaseUI, observeChatPurchaseUI } from '@/entrypoints/content/chat/shared/chatPurchaseActivity'
 import { getAccessibleIframeDocument, isAccessibleNode } from '@/entrypoints/content/chat/shared/isAccessibleNode'
 import {
@@ -64,8 +65,7 @@ const measure = (elements: HTMLElement[]) => {
 const sameElements = (left: HTMLElement[], right: HTMLElement[]) =>
   left.length === right.length && left.every((element, index) => element === right[index])
 
-const mutationMayChangeChrome = (mutation: MutationRecord, elements: HTMLElement[]) => {
-  if (elements.some(element => element === mutation.target || element.contains(mutation.target))) return true
+const changesChromeChildren = (mutation: MutationRecord, elements: HTMLElement[]) => {
   for (const node of mutation.removedNodes) {
     if (elements.some(element => node === element || node.contains(element))) return true
   }
@@ -246,12 +246,13 @@ export const createChatChromeLease = (): ChatChromeLease => {
     return element.querySelector(chatDocumentTags.itemList) !== null
   }
 
-  const affectsLayout = (mutation: MutationRecord) => {
-    if (touchesLayout(mutation.target)) return true
+  const changesLayoutChildren = (mutation: MutationRecord) => {
     for (const node of mutation.addedNodes) if (changesMessageList(node)) return true
     for (const node of mutation.removedNodes) if (changesMessageList(node)) return true
     return false
   }
+
+  const touchesMeasuredChrome = (target: Node) => elements.some(element => element === target || element.contains(target))
 
   const ensureTargetObserver = () => {
     if (!body) return
@@ -263,10 +264,10 @@ export const createChatChromeLease = (): ChatChromeLease => {
     if (targetObserver || requestedIntent === 'inactive') return
     targetObserver = new MutationObserver(mutations => {
       if (!body) return
-      if (mutations.some(affectsLayout)) applyRequestedIntent()
+      if (hasChatMutation(mutations, touchesLayout, changesLayoutChildren)) applyRequestedIntent()
       if (mutations.every(mutation => mutation.type === 'attributes')) return
       if (!body.classList.contains(IFRAME_CHAT_ONLY_CLASS)) return
-      if (!mutations.some(mutation => mutationMayChangeChrome(mutation, elements))) return
+      if (!hasChatMutation(mutations, touchesMeasuredChrome, mutation => changesChromeChildren(mutation, elements))) return
       const nextElements = readChatChrome(body).visible
       const chromeElements = [...new Set([...elements, ...nextElements])]
       const touchesChrome = mutations.some(mutation =>

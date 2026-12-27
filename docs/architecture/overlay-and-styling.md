@@ -124,13 +124,17 @@ The effective profile reaches [`ResourceReconciler.ts`](../../entrypoints/conten
 2. [`applyStylePatch.ts`](../../entrypoints/content/style/applyStylePatch.ts) writes those properties and delegates font loading to [`fontLoader.ts`](../../entrypoints/content/style/fontLoader.ts).
 3. [`styles/index.ts`](../../entrypoints/content/features/YTDLiveChatIframe/styles/index.ts) combines the ordered CSS modules on the first usable chat attachment and reuses that text for later attachments. [`iframeInitializer.ts`](../../entrypoints/content/features/YTDLiveChatIframe/utils/iframeInitializer.ts) injects the stylesheet once per document using a marker attribute.
 
-For each root or body, the writer remembers the requested property values and the resulting inline style. When both still match, it skips the individual declaration reads. A new element, an edited style, or changed settings trigger a comparison that accounts for browser serialization and `!important` priorities. Native theme colors are still resolved on each application when requested.
+`prepareChatProfile` compiles the effective profile on first use and keeps just the latest immutable patch. A new settings or preview profile starts fresh. In YouTube-default mode each application reads the current membership color and recompiles if the resolved color changes or disappears. The prepared profile holds no references to chat documents.
+
+For each root or body, the writer remembers the requested property values and the resulting inline style. An unchanged prepared patch can skip the property comparison when the inline style still matches. A new element, an edited style or changed settings trigger a comparison that accounts for browser serialization and `!important` priorities. Mutable patches are compared with a copy of the previous values.
 
 The compiler owns color, spacing, font size, display flags, and blur values. YouTube's default membership color is read only when that mode is selected; custom colors compile directly from the profile. Font requests accept only names allowed by [`fontFamilyPolicy.ts`](../../shared/utils/fontFamilyPolicy.ts).
 
 Keep [iframe CSS modules](../../entrypoints/content/features/YTDLiveChatIframe/styles/README.md) self-contained and ordered, without CSS `@import` or cascade layers. The separate font-loader stylesheet can use an absolute Google Fonts import. Hiding the iframe or its ancestors can throttle updates. Limit direct `display: none` in those modules to YouTube's native close control and user-hidden polls, pins and regular viewer messages.
 
 [MemberFilter](../../entrypoints/content/runtime/resources/MemberFilter.ts) watches new rows and late handle updates as soon as filtering is enabled, even before any member posts. It marks only direct text rows in the item list and keeps member, owner and moderator rows, paid messages and membership events. Matching composer and row @handles exempt the viewer. Display names alone are ambiguous. Keep handles local to the document observer and out of storage and logs. Detach disconnects observation and clears the row markers.
+
+When a batch only adds or removes text rows in one message list, the filter checks the new rows still in that list. A mixed batch, a recycled row or a change to the author label's ID triggers a fresh composer check. If the viewer handle changed, the filter updates all direct text rows.
 
 ### Text and chat surfaces
 

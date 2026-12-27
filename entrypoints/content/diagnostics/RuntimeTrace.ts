@@ -1,3 +1,4 @@
+import type { PageEvidence } from '../platform/youtube/types'
 import type { RuntimeFailureCode } from './failureCodes'
 
 export const MAX_DIAGNOSTIC_EVENTS = 128
@@ -23,6 +24,21 @@ export type DiagnosticEvent = {
 }
 
 type TraceInput = Omit<DiagnosticEvent, 'elapsedMs'>
+
+// A generation already distinguishes videos. Compare only diagnostic evidence,
+// without serializing a snapshot or retaining any additional DOM targets.
+export const sameObservationEvidence = (previous: PageEvidence | undefined, next: PageEvidence) =>
+  previous?.generation === next.generation &&
+  previous.route === next.route &&
+  previous.fullscreen === next.fullscreen &&
+  previous.videoMode === next.videoMode &&
+  previous.chatAvailability === next.chatAvailability &&
+  previous.sourceKind === next.sourceKind &&
+  previous.probeIds.length === next.probeIds.length &&
+  previous.probeIds.every((id, index) => id === next.probeIds[index]) &&
+  (Object.keys(next.capabilities) as (keyof PageEvidence['capabilities'])[]).every(
+    key => previous.capabilities[key] === next.capabilities[key],
+  )
 
 export class RuntimeTrace {
   private readonly startedAt: number

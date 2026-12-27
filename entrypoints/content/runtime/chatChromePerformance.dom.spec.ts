@@ -4,6 +4,7 @@ import {
   IFRAME_CHAT_ONLY_TARGET_HEIGHT_VAR,
 } from '@/entrypoints/content/features/YTDLiveChatIframe/constants/styleContract'
 import { readChatLayout } from '../chat/shared/chatChromeVisibility'
+import { hasOpenChatPurchaseUI } from '../chat/shared/chatPurchaseActivity'
 import { chatChromeSelector } from '../platform/youtube/selectorCatalog'
 import { createChatChromeLease } from './resources/ChatChromeLease'
 
@@ -22,6 +23,63 @@ afterEach(() => {
 })
 
 describe('chat chrome mutation work', () => {
+  it('checks shared layout and header ancestry once per burst on a single message list', async () => {
+    const { iframe, doc } = createIframeDocument()
+    const items = doc.createElement('div')
+    items.id = 'items'
+    doc.body.firstElementChild?.append(items)
+    const header = doc.createElement('yt-live-chat-header-renderer')
+    const panel = doc.createElement('div')
+    panel.id = 'input-panel'
+    doc.body.append(header, panel)
+    const lease = createChatChromeLease()
+    try {
+      lease.sync(iframe, 'collapsed')
+      await Promise.resolve()
+      const layout = vi.spyOn(items, 'contains')
+      const chrome = vi.spyOn(header, 'contains')
+      for (let index = 0; index < 100; index++) items.append(doc.createElement('yt-live-chat-text-message-renderer'))
+      await Promise.resolve()
+      expect(layout.mock.calls.length).toBeLessThanOrEqual(3)
+      expect(chrome.mock.calls.length).toBeLessThanOrEqual(1)
+
+      // The same target still needs a fresh check in a later delivery.
+      const next = doc.createElement('yt-live-chat-header-renderer')
+      vi.spyOn(next, 'getBoundingClientRect').mockReturnValue({ height: 71 } as DOMRect)
+      header.remove()
+      items.append(doc.createTextNode(''), next)
+      await Promise.resolve()
+      expect(next.style.getPropertyValue(IFRAME_CHAT_ONLY_TARGET_HEIGHT_VAR)).toBe('71px')
+    } finally {
+      lease.release()
+    }
+  })
+
+  it('shares live tag collections across layout and offer checks without caching the matching elements', () => {
+    const { doc } = createIframeDocument()
+    const lookups = vi.spyOn(doc.body, 'getElementsByTagName')
+    expect(readChatLayout(doc.body).chrome.visible).toEqual([])
+    expect(hasOpenChatPurchaseUI(doc.body)).toBe(false)
+    const tags = new Set(lookups.mock.calls.map(([tag]) => tag))
+    expect(tags.size).toBeGreaterThan(0)
+
+    const input = doc.createElement('yt-live-chat-message-input-renderer')
+    input.setAttribute('product-picker-open', '')
+    doc.body.append(input)
+    expect(readChatLayout(doc.body).chrome.visible).toEqual([input])
+    expect(hasOpenChatPurchaseUI(doc.body)).toBe(true)
+    input.remove()
+    expect(readChatLayout(doc.body).chrome.visible).toEqual([])
+    expect(hasOpenChatPurchaseUI(doc.body)).toBe(false)
+    expect(lookups).toHaveBeenCalledTimes(tags.size)
+
+    const next = doc.createElement('body')
+    doc.body.replaceWith(next)
+    next.append(input)
+    expect(hasOpenChatPurchaseUI(next)).toBe(true)
+    expect(readChatLayout(next).chrome.visible).toEqual([input])
+  })
+
   it('keeps native priority and document order for retained panels and mixed fallback inputs', () => {
     const { doc } = createIframeDocument()
     doc.body.innerHTML = `

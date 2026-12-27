@@ -107,9 +107,10 @@ export const chatMessageScrollerProbe = {
   probeId: 'chat.message-scroller.v1',
   selectors: [`${chatDocumentTags.itemList} #item-scroller`],
 } as const
+export const chatItemsSelector = `${chatDocumentTags.itemList} #items`
 export const chatMessageItemProbe = {
   probeId: 'chat.message-item.v1',
-  selectors: [`${chatDocumentTags.itemList} #items > *`],
+  selectors: [`${chatItemsSelector} > *`],
 } as const
 export const chatUnavailableMessageProbe = {
   probeId: 'chat.unavailable-message.v1',
@@ -205,13 +206,13 @@ export const archiveSidebarOpenControlProbe = {
   probeId: 'chat.archive.sidebar.v1',
   selectors: [...sidebarSlots.flatMap(slot => sidebarButtons.map(button => `${slot} ${button}`)), ...sidebarSlots],
 } as const
-export const archivePlayerControlGroups = [rightControlsProbe.selectors[0], playerProbe.selectors[0]].map(root => ({
-  root,
-  selectors: ['toggle-button-view-model', 'button-view-model'].map(model => `${root} ${model} button[aria-pressed="false"]`),
-}))
+export const archivePlayerRoots = [rightControlsProbe.selectors[0], playerProbe.selectors[0]]
+export const archivePlayerButtonSelector = 'button[aria-pressed="false"]'
 export const archivePlayerChatToggleProbe = {
   probeId: 'chat.archive.player.v2',
-  selectors: archivePlayerControlGroups.flatMap(group => group.selectors),
+  selectors: archivePlayerRoots.flatMap(root =>
+    ['toggle-button-view-model', 'button-view-model'].map(model => `${root} ${model} ${archivePlayerButtonSelector}`),
+  ),
 } as const
 
 export const youtubeSelectorCatalog = {
@@ -280,6 +281,6 @@ export const queryAllProbes = <T extends Element>(root: ParentNode, probe: Selec
   return { elements: [...elements], probeIds }
 }
 
-export const chatTextRowSelector = `${chatDocumentTags.itemList} #items > ${chatTextMessageTag}`
+export const chatTextRowSelector = `${chatItemsSelector} > ${chatTextMessageTag}`
 export const chatAuthorHandleSelector = 'yt-live-chat-author-chip #author-name'
 export const chatComposerSelector = chatMessageInputTag

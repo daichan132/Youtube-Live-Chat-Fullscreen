@@ -4,7 +4,7 @@ import {
   type IframeAttachmentState,
 } from '@/entrypoints/content/features/YTDLiveChatIframe/utils/iframeAttachment'
 import type { PageTargets } from '../../platform/youtube/types'
-import type { ChatSource } from '../types'
+import type { AvailableDecision } from '../types'
 
 export type ChatIframeLease = {
   readonly generation: number
@@ -56,18 +56,12 @@ export const createBorrowedIframeLease = (
 export const createManagedIframeLease = (url: string, videoId: string, generation = 0): ChatIframeLease =>
   createLease(createManagedLiveIframe(url), videoId, 'managed-live', generation)
 
-export const createIframeLease = (source: ChatSource, videoId: string, generation = 0): ChatIframeLease => {
-  switch (source.kind) {
-    case 'live_direct':
-      return createManagedIframeLease(source.url, videoId, generation)
-    case 'live_borrow':
-      return createBorrowedIframeLease(source.iframe, videoId, 'live', generation)
-    case 'archive_borrow':
-      return createBorrowedIframeLease(source.iframe, videoId, 'replay', generation)
-    default: {
-      const unhandled: never = source
-      void unhandled
-      throw new Error('Unsupported chat source')
-    }
+export const createIframeLease = (decision: AvailableDecision, iframe: HTMLIFrameElement | null, generation: number): ChatIframeLease => {
+  if (decision.ownership === 'managed') {
+    const url = new URL('https://www.youtube.com/live_chat')
+    url.searchParams.set('v', decision.videoId)
+    return createManagedIframeLease(url.toString(), decision.videoId, generation)
   }
+  if (!iframe) throw new Error('Missing borrowed chat iframe')
+  return createBorrowedIframeLease(iframe, decision.videoId, decision.mode === 'archive' ? 'replay' : 'live', generation)
 }

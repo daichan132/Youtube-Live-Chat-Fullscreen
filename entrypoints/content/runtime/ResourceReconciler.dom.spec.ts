@@ -3,8 +3,8 @@ import { SHADOW_HOST_ID, SWITCH_BUTTON_CONTAINER_ID } from '@/entrypoints/conten
 import { createSessionScope } from '../bootstrap/SessionScope'
 import type { PageObservation } from '../platform/youtube/types'
 import { ResourceReconciler } from './ResourceReconciler'
-import type { ChatDecision } from './resolveChatDecision'
 import type { RuntimePlan } from './runtimeModel'
+import type { AvailableDecision } from './types'
 
 vi.mock('wxt/browser', () => ({
   browser: { runtime: { getURL: (path: string) => `chrome-extension://test/${path}` } },
@@ -80,11 +80,11 @@ const acquireNativeChat = (mode: 'live' | 'archive') => {
       archiveOpenControl: null,
     },
   }
-  const decision: Extract<ChatDecision, { kind: 'available' }> = {
+  const decision: AvailableDecision = {
     kind: 'available',
     videoId: 'video-1',
     mode,
-    source: mode === 'archive' ? { kind: 'archive_borrow', iframe } : { kind: 'live_borrow', iframe },
+    ownership: 'borrowed',
   }
   const activePlan: RuntimePlan = {
     monitoring: 'active',
@@ -100,12 +100,12 @@ const acquireNativeChat = (mode: 'live' | 'archive') => {
     scope.dispose()
   })
   // React supplies a carrier after the presentation has mounted its Shadow Root.
-  const { targets } = resources.reconcilePlan(activePlan, observation, scope, onLoad)
+  const { targets } = resources.reconcilePlan(activePlan, observation.targets, scope, onLoad)
   if (!targets.overlayRoot) throw new Error('Expected a mounted chat overlay')
   const carrier = document.createElement('div')
   targets.overlayRoot.append(carrier)
   resources.setOverlayContainer(carrier)
-  resources.reconcilePlan(activePlan, observation, scope, onLoad)
+  resources.reconcilePlan(activePlan, observation.targets, scope, onLoad)
 
   expect(carrier.querySelector('iframe')).toBe(iframe)
   expect(nativeHost.querySelector('iframe')).toBeNull()
@@ -131,7 +131,7 @@ describe('ResourceReconciler owned DOM lifecycle', () => {
     expect(document.documentElement).toHaveClass('ylc-fullscreen-chat-fix')
     expect(document.getElementById('ylc-fullscreen-chat-layout-fix')).not.toBeNull()
 
-    const disabled = resources.reconcilePlan(switchOnlyPlan, observation, scope, onLoad)
+    const disabled = resources.reconcilePlan(switchOnlyPlan, observation.targets, scope, onLoad)
 
     expect(nativeHost.firstChild).toBe(iframe)
     expect(iframe.nextSibling).toBe(nativeSibling)
@@ -149,13 +149,13 @@ describe('ResourceReconciler owned DOM lifecycle', () => {
     const { resources, scope, observation, nativeHost, iframe } = acquireNativeChat('archive')
     nativeHost.remove()
     observation.targets.nativeChatHost = null
-    resources.reconcilePlan(switchOnlyPlan, observation, scope, onLoad)
+    resources.reconcilePlan(switchOnlyPlan, observation.targets, scope, onLoad)
 
     expect(iframe.isConnected).toBe(false)
     expect(resources.getDiagnosticSnapshot().restoringChatCount).toBe(1)
     const otherVideoHost = createNativeHost('other-video')
     observation.targets.nativeChatHost = otherVideoHost
-    resources.reconcilePlan(preservePlan, observation, scope, onLoad)
+    resources.reconcilePlan(preservePlan, observation.targets, scope, onLoad)
     expect(otherVideoHost.querySelector('iframe')).toBeNull()
     expect(iframe.isConnected).toBe(false)
     expect(resources.getDiagnosticSnapshot().restoringChatCount).toBe(1)
@@ -164,8 +164,8 @@ describe('ResourceReconciler owned DOM lifecycle', () => {
     const rebuiltSibling = document.createElement('span')
     rebuiltHost.append(rebuiltSibling)
     observation.targets.nativeChatHost = rebuiltHost
-    resources.reconcilePlan(preservePlan, observation, scope, onLoad)
-    resources.reconcilePlan(preservePlan, observation, scope, onLoad)
+    resources.reconcilePlan(preservePlan, observation.targets, scope, onLoad)
+    resources.reconcilePlan(preservePlan, observation.targets, scope, onLoad)
 
     expect(rebuiltHost.firstChild).toBe(iframe)
     expect(iframe.nextSibling).toBe(rebuiltSibling)
@@ -178,16 +178,16 @@ describe('ResourceReconciler owned DOM lifecycle', () => {
     const { resources, scope, observation, nativeHost, iframe } = acquireNativeChat('archive')
     nativeHost.remove()
     observation.targets.nativeChatHost = null
-    resources.reconcilePlan(switchOnlyPlan, observation, scope, onLoad)
+    resources.reconcilePlan(switchOnlyPlan, observation.targets, scope, onLoad)
     expect(resources.getDiagnosticSnapshot().restoringChatCount).toBe(1)
 
-    resources.reconcilePlan(stopPlan, observation, scope, onLoad)
+    resources.reconcilePlan(stopPlan, observation.targets, scope, onLoad)
 
     expect(resources.getDiagnosticSnapshot().restoringChatCount).toBe(0)
     expect(document.getElementById(SWITCH_BUTTON_CONTAINER_ID)).toBeNull()
     const rebuiltHost = createNativeHost()
     observation.targets.nativeChatHost = rebuiltHost
-    resources.reconcilePlan(switchOnlyPlan, observation, scope, onLoad)
+    resources.reconcilePlan(switchOnlyPlan, observation.targets, scope, onLoad)
     expect(rebuiltHost.querySelector('iframe')).toBeNull()
     expect(iframe.isConnected).toBe(false)
   })
@@ -204,7 +204,7 @@ describe('ResourceReconciler owned DOM lifecycle', () => {
       const { resources, scope, observation, nativeHost, iframe: original } = acquireNativeChat('live')
       nativeHost.remove()
       observation.targets.nativeChatHost = null
-      resources.reconcilePlan(switchOnlyPlan, observation, scope, onLoad)
+      resources.reconcilePlan(switchOnlyPlan, observation.targets, scope, onLoad)
       expect(resources.getDiagnosticSnapshot().restoringChatCount).toBe(1)
       expect(original.isConnected).toBe(true)
 
@@ -216,7 +216,7 @@ describe('ResourceReconciler owned DOM lifecycle', () => {
       observation.targets.nativeChatHost = replacementHost
       observation.targets.nativeChatIframe = replacement
       observation.targets.chatIframe = replacement
-      resources.reconcilePlan(preservePlan, observation, scope, onLoad)
+      resources.reconcilePlan(preservePlan, observation.targets, scope, onLoad)
       expect(replacementHost.querySelectorAll('iframe')).toHaveLength(1)
       expect(replacementHost.contains(replacement)).toBe(true)
       expect(resources.getDiagnosticSnapshot().restoringChatCount).toBe(1)
@@ -228,11 +228,11 @@ describe('ResourceReconciler owned DOM lifecycle', () => {
         ...preservePlan,
         chat: {
           kind: 'acquire',
-          decision: { kind: 'available', videoId: 'video-1', mode: 'live', source: { kind: 'live_borrow', iframe: replacement } },
+          decision: { kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'borrowed' },
         },
       }
-      resources.reconcilePlan(activePlan, observation, scope, onLoad)
-      resources.reconcilePlan(preservePlan, observation, scope, onLoad)
+      resources.reconcilePlan(activePlan, observation.targets, scope, onLoad)
+      resources.reconcilePlan(preservePlan, observation.targets, scope, onLoad)
       expect(newCarrier.contains(replacement)).toBe(true)
       expect(replacementHost.querySelector('iframe')).toBeNull()
       expect(original.isConnected).toBe(true)
@@ -242,22 +242,22 @@ describe('ResourceReconciler owned DOM lifecycle', () => {
         const third = document.createElement('iframe')
         third.src = '/live_chat?v=video-1'
         replacementHost.append(third)
-        resources.reconcilePlan(switchOnlyPlan, observation, scope, onLoad)
+        resources.reconcilePlan(switchOnlyPlan, observation.targets, scope, onLoad)
         expect(original.isConnected).toBe(false)
         expect(replacement.isConnected).toBe(true)
         expect(replacementHost.contains(third)).toBe(true)
         expect(replacementHost.querySelectorAll('iframe')).toHaveLength(1)
         expect(resources.getDiagnosticSnapshot().restoringChatCount).toBe(1)
-        resources.reconcilePlan(stopPlan, observation, scope, onLoad)
+        resources.reconcilePlan(stopPlan, observation.targets, scope, onLoad)
         expect(replacement.isConnected).toBe(false)
         expect(replacementHost.contains(third)).toBe(true)
       } else {
-        resources.reconcilePlan(switchOnlyPlan, observation, scope, onLoad)
+        resources.reconcilePlan(switchOnlyPlan, observation.targets, scope, onLoad)
         expect(replacementHost.contains(replacement)).toBe(true)
         expect(original.isConnected).toBe(true)
         expect(resources.getDiagnosticSnapshot().restoringChatCount).toBe(1)
         replacement.remove()
-        resources.reconcilePlan(preservePlan, observation, scope, onLoad)
+        resources.reconcilePlan(preservePlan, observation.targets, scope, onLoad)
         expect(replacementHost.contains(original)).toBe(true)
         expect(resources.getDiagnosticSnapshot().restoringChatCount).toBe(0)
       }

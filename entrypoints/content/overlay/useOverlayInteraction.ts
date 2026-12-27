@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { OverlayInteractionState } from '../runtime/types'
 
-export type OverlayInteractionState = 'idle' | 'hovering-chat' | 'hovering-controls' | 'dragging' | 'resizing' | 'settings-open'
+export type { OverlayInteractionState } from '../runtime/types'
 
 type HoverRegion = 'none' | 'chat' | 'controls'
 type Gesture = 'none' | 'dragging' | 'resizing'

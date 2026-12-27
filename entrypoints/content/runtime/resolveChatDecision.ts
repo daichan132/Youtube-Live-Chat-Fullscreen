@@ -1,11 +1,5 @@
-import type { PageEvidence, PageTargets } from '../platform/youtube/types'
-import type { ChatSource } from './types'
-
-export const getManagedLiveChatUrl = (videoId: string) => {
-  const url = new URL('https://www.youtube.com/live_chat')
-  url.searchParams.set('v', videoId)
-  return url.toString()
-}
+import type { PageEvidence } from '../platform/youtube/types'
+import type { AvailableDecision } from './types'
 
 export type ChatDecision =
   | {
@@ -18,73 +12,44 @@ export type ChatDecision =
       mode: 'live' | 'archive' | null
       canToggle: boolean
     }
-  | {
-      kind: 'available'
-      videoId: string
-      mode: 'live' | 'archive'
-      source: ChatSource
-    }
+  | AvailableDecision
   | {
       kind: 'unavailable'
       videoId: string
     }
 
-export const resolveChatDecision = (evidence: PageEvidence, targets: PageTargets): ChatDecision => {
+export const resolveChatDecision = (evidence: PageEvidence, hasChatIframe: boolean): ChatDecision => {
   if (evidence.route === 'other') return { kind: 'inactive', reason: 'not-watch-page' }
   if (!evidence.fullscreen) return { kind: 'inactive', reason: 'not-fullscreen' }
   if (!evidence.videoId) return { kind: 'pending', videoId: null, mode: null, canToggle: false }
   if (evidence.chatAvailability === 'unavailable') return { kind: 'unavailable', videoId: evidence.videoId }
 
   if (evidence.sourceKind === 'native-replay') {
-    if (!targets.chatIframe || evidence.chatAvailability !== 'ready') {
+    if (!hasChatIframe || evidence.chatAvailability !== 'ready') {
       return {
         kind: 'pending',
         videoId: evidence.videoId,
         mode: 'archive',
-        canToggle: targets.chatIframe !== null || evidence.capabilities.canOpenArchiveChat,
+        canToggle: hasChatIframe || evidence.capabilities.canOpenArchiveChat,
       }
     }
     return {
       kind: 'available',
       videoId: evidence.videoId,
       mode: 'archive',
-      source: { kind: 'archive_borrow', iframe: targets.chatIframe },
+      ownership: 'borrowed',
     }
   }
 
-  if ((evidence.sourceKind === 'native-live' || evidence.sourceKind === 'managed-live') && targets.chatIframe) {
-    if (evidence.sourceKind === 'managed-live') {
-      return {
-        kind: 'available',
-        videoId: evidence.videoId,
-        mode: 'live',
-        source: {
-          kind: 'live_direct',
-          url: getManagedLiveChatUrl(evidence.videoId),
-        },
-      }
-    }
-    return {
-      kind: 'available',
-      videoId: evidence.videoId,
-      mode: 'live',
-      source: {
-        kind: 'live_borrow',
-        iframe: targets.chatIframe,
-      },
-    }
+  if (evidence.sourceKind === 'native-live' && hasChatIframe) {
+    return { kind: 'available', videoId: evidence.videoId, mode: 'live', ownership: 'borrowed' }
   }
 
-  if (evidence.videoMode === 'live' && evidence.capabilities.canCreateManagedLiveChat) {
-    return {
-      kind: 'available',
-      videoId: evidence.videoId,
-      mode: 'live',
-      source: {
-        kind: 'live_direct',
-        url: getManagedLiveChatUrl(evidence.videoId),
-      },
-    }
+  if (
+    (evidence.sourceKind === 'managed-live' && hasChatIframe) ||
+    (evidence.videoMode === 'live' && evidence.capabilities.canCreateManagedLiveChat)
+  ) {
+    return { kind: 'available', videoId: evidence.videoId, mode: 'live', ownership: 'managed' }
   }
 
   if (evidence.capabilities.canOpenArchiveChat) {

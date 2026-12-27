@@ -1,4 +1,5 @@
 import type { ChatDecision } from './resolveChatDecision'
+import type { AvailableDecision } from './types'
 
 export type RuntimeState =
   | { status: 'inactive'; reason: 'disabled' | 'not-watch-page' | 'not-fullscreen' }
@@ -15,11 +16,7 @@ export type RuntimeModelView = {
   loading: boolean
 }
 
-export type RuntimeLeaseSnapshot = {
-  videoId: string
-  kind: 'borrowed' | 'managed'
-  iframe: unknown
-}
+export type RuntimeLeaseSnapshot = Pick<AvailableDecision, 'videoId' | 'ownership'>
 
 export type RuntimeModel = {
   state: RuntimeState
@@ -29,7 +26,6 @@ export type RuntimeModel = {
   observing: boolean
 }
 
-type AvailableDecision = Extract<ChatDecision, { kind: 'available' }>
 type Preserve = { kind: 'preserve' }
 
 export type RuntimePlan = {
@@ -206,7 +202,7 @@ export const transitionRuntimeModel = (
         : null
     const state: RuntimeState =
       lease && input.decision.videoId === lease.videoId && recoveringMode
-        ? { status: 'recovering', videoId: lease.videoId, mode: recoveringMode, sourceKind: lease.kind }
+        ? { status: 'recovering', videoId: lease.videoId, mode: recoveringMode, sourceKind: lease.ownership }
         : { status: 'searching', videoId: input.decision.videoId }
     const showOverlay = input.decision.canToggle || Boolean(lease)
     next = { ...next, state, view: createView(state, input.decision.canToggle, showOverlay) }
@@ -227,13 +223,15 @@ export const settleRuntimeLeaseInitialization = (
   model: RuntimeModel,
   input: { decision: AvailableDecision; lease: RuntimeLeaseSnapshot | null; initialized: boolean },
 ): RuntimeModelTransition => {
-  const plan = createPlan({ presentation: 'overlay-and-switch', layout: 'floating' })
+  // Acquisition already reconciled the overlay, switch and layout. Only
+  // retry exhaustion can require another change to those resources.
+  const plan = createPlan()
   if (input.initialized) {
     const state: RuntimeState = {
       status: 'active',
       videoId: input.decision.videoId,
       mode: input.decision.mode,
-      sourceKind: input.lease?.kind ?? 'borrowed',
+      sourceKind: input.lease?.ownership ?? 'borrowed',
     }
     const next = resetRetry({ ...model, state, view: createView(state, true, true) }, plan)
     return { model: next, plan }
@@ -244,7 +242,7 @@ export const settleRuntimeLeaseInitialization = (
         status: 'recovering',
         videoId: input.decision.videoId,
         mode: input.decision.mode,
-        sourceKind: input.lease.kind,
+        sourceKind: input.lease.ownership,
       }
     : { status: 'searching', videoId: input.decision.videoId }
   let next: RuntimeModel = { ...model, state, view: createView(state, true, true) }

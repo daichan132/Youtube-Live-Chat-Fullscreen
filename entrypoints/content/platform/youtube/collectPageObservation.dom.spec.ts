@@ -3,7 +3,7 @@ import { YLC_OWNED_ATTR, YLC_SOURCE_ATTR, YLC_SOURCE_LIVE } from '@/entrypoints/
 import { collectPageObservation } from './collectPageObservation'
 import {
   archivePlayerChatToggleProbe,
-  archivePlayerControlGroups,
+  archivePlayerRoots,
   archiveSidebarOpenControlProbe,
   nativeChatHostProbe,
   nativeChatIframeProbe,
@@ -59,7 +59,7 @@ describe('collectPageObservation', () => {
     expect(collectPageObservation().targets.archiveOpenControl).toBeNull()
     for (const selector of [
       ...nativeChatOpenSlotProbe.selectors,
-      ...archivePlayerControlGroups.map(group => group.root),
+      ...archivePlayerRoots,
       ...archiveSidebarOpenControlProbe.selectors,
       ...archivePlayerChatToggleProbe.selectors,
     ]) {

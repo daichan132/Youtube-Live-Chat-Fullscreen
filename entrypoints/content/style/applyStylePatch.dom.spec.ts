@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CHAT_PROFILE } from '@/shared/settings/defaults'
 import { IFRAME_CHAT_BODY_CLASS } from '../features/YTDLiveChatIframe/constants/styleContract'
-import { applyChatProfileToDocument, applyStylePatch, readYouTubeMembershipDefaultColor } from './applyStylePatch'
+import { applyStylePatch, prepareChatProfile, readYouTubeMembershipDefaultColor } from './applyStylePatch'
 import { YLC_FONT_COLOR_PROPERTIES } from './chatStyleProperties'
 import type { ChatStylePatch } from './compileStylePatch'
 
@@ -56,7 +56,7 @@ describe('applyStylePatch', () => {
 
     expect(readYouTubeMembershipDefaultColor(iframeDocument)).toEqual({ r: 22, g: 163, b: 74, a: 1 })
 
-    applyChatProfileToDocument(iframeDocument, profile)
+    prepareChatProfile(profile).apply(iframeDocument)
 
     expect(iframeDocument.documentElement.style.getPropertyValue('--extension-yt-live-membership-name-color')).toBe('rgba(22, 163, 74, 1)')
     expect(profile.appearance.membershipNameColor).toEqual({ mode: 'youtube-default' })
@@ -72,7 +72,7 @@ describe('applyStylePatch', () => {
       },
     }
 
-    applyChatProfileToDocument(iframeDocument, profile)
+    prepareChatProfile(profile).apply(iframeDocument)
 
     expect(iframeDocument.documentElement.style.getPropertyValue('--extension-yt-live-backdrop-filter')).toBe('blur(12px)')
     expect(iframeDocument.body.style.getPropertyValue('backdrop-filter')).toBe('blur(12px)')
@@ -95,7 +95,9 @@ describe('applyStylePatch DOM writes', () => {
     }
 
     try {
-      for (let index = 0; index < 100; index += 1) applyChatProfileToDocument(doc, profile)
+      const prepared = prepareChatProfile(profile)
+      const first = prepared.apply(doc)
+      for (let index = 1; index < 100; index += 1) expect(prepared.apply(doc)).toBe(first)
 
       expect(computedStyle.mock.calls.length).toBe(0)
       expect(doc.documentElement.style.getPropertyValue('--extension-yt-live-membership-name-color')).toBe('rgba(12, 34, 56, 0.8)')
@@ -118,14 +120,21 @@ describe('applyStylePatch DOM writes', () => {
     const computedStyle = vi.spyOn(doc.defaultView, 'getComputedStyle')
 
     try {
-      applyChatProfileToDocument(doc, DEFAULT_CHAT_PROFILE)
+      const prepared = prepareChatProfile(DEFAULT_CHAT_PROFILE)
+      const first = prepared.apply(doc)
+      expect(prepared.apply(doc)).toBe(first)
       expect(doc.documentElement.style.getPropertyValue('--extension-yt-live-membership-name-color')).toBe('rgba(22, 163, 74, 1)')
       doc.documentElement.classList.add('dark')
 
-      applyChatProfileToDocument(doc, DEFAULT_CHAT_PROFILE)
+      expect(prepared.apply(doc)).not.toBe(first)
 
-      expect(computedStyle).toHaveBeenCalledTimes(2)
+      expect(computedStyle).toHaveBeenCalledTimes(3)
       expect(doc.documentElement.style.getPropertyValue('--extension-yt-live-membership-name-color')).toBe('rgba(42, 183, 94, 1)')
+      theme.remove()
+      prepared.apply(doc)
+      expect(doc.documentElement.style.getPropertyValue('--extension-yt-live-membership-name-color')).toBe(
+        'var(--yt-live-chat-sponsor-color)',
+      )
     } finally {
       iframe.remove()
     }
@@ -135,13 +144,14 @@ describe('applyStylePatch DOM writes', () => {
     const doc = document.implementation.createHTMLDocument('')
     const rootWrite = vi.spyOn(doc.documentElement.style, 'setProperty')
     const bodyWrite = vi.spyOn(doc.body.style, 'setProperty')
-    const compiled = applyChatProfileToDocument(doc, DEFAULT_CHAT_PROFILE)
+    const prepared = prepareChatProfile(DEFAULT_CHAT_PROFILE)
+    const compiled = prepared.apply(doc)
     expect(rootWrite).toHaveBeenCalledTimes(Object.keys(compiled.documentProperties).length)
     expect(bodyWrite).toHaveBeenCalledTimes(Object.keys(compiled.bodyProperties).length)
     rootWrite.mockClear()
     bodyWrite.mockClear()
 
-    applyChatProfileToDocument(doc, DEFAULT_CHAT_PROFILE)
+    expect(prepared.apply(doc)).toBe(compiled)
 
     expect(rootWrite).not.toHaveBeenCalled()
     expect(bodyWrite).not.toHaveBeenCalled()
@@ -150,17 +160,18 @@ describe('applyStylePatch DOM writes', () => {
   it('skips declaration reads for an unchanged profile but rechecks a modified root', () => {
     const doc = document.implementation.createHTMLDocument('')
     const root = doc.documentElement
-    applyChatProfileToDocument(doc, DEFAULT_CHAT_PROFILE)
+    const prepared = prepareChatProfile(DEFAULT_CHAT_PROFILE)
+    prepared.apply(doc)
     const rootPriority = vi.spyOn(root.style, 'getPropertyPriority')
     const bodyPriority = vi.spyOn(doc.body.style, 'getPropertyPriority')
 
-    applyChatProfileToDocument(doc, structuredClone(DEFAULT_CHAT_PROFILE))
+    prepareChatProfile(structuredClone(DEFAULT_CHAT_PROFILE)).apply(doc)
     expect(rootPriority).not.toHaveBeenCalled()
     expect(bodyPriority).not.toHaveBeenCalled()
 
     root.style.setProperty('font-family', 'serif', 'important')
     rootPriority.mockClear()
-    applyChatProfileToDocument(doc, DEFAULT_CHAT_PROFILE)
+    prepared.apply(doc)
     expect(rootPriority).toHaveBeenCalledWith('font-family')
     expect(root.style.fontFamily).toBe('Roboto, Arial, sans-serif')
     expect(bodyPriority).not.toHaveBeenCalled()

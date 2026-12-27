@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import type { ChatDecision } from './resolveChatDecision'
 import {
   createInitialRuntimeModel,
   markRuntimeRetryFired,
@@ -9,35 +8,21 @@ import {
   stopRuntimeModel,
   transitionRuntimeModel,
 } from './runtimeModel'
+import type { AvailableDecision } from './types'
 
-const iframe = (identity: string) => ({ identity }) as unknown as HTMLIFrameElement
-
-const available = (
-  videoId: string,
-  mode: 'live' | 'archive',
-  sourceIframe = iframe(`${videoId}-${mode}`),
-): Extract<ChatDecision, { kind: 'available' }> =>
-  mode === 'live'
-    ? {
-        kind: 'available',
-        videoId,
-        mode,
-        source: { kind: 'live_borrow', iframe: sourceIframe },
-      }
-    : {
-        kind: 'available',
-        videoId,
-        mode,
-        source: { kind: 'archive_borrow', iframe: sourceIframe },
-      }
-
-const leaseFor = (decision: Extract<ChatDecision, { kind: 'available' }>): RuntimeLeaseSnapshot => ({
-  videoId: decision.videoId,
-  kind: 'borrowed',
-  iframe: decision.source.kind === 'live_direct' ? iframe('managed') : decision.source.iframe,
+const available = (videoId: string, mode: 'live' | 'archive'): AvailableDecision => ({
+  kind: 'available',
+  videoId,
+  mode,
+  ownership: 'borrowed',
 })
 
-const activate = (decision: Extract<ChatDecision, { kind: 'available' }>) => {
+const leaseFor = (decision: AvailableDecision): RuntimeLeaseSnapshot => ({
+  videoId: decision.videoId,
+  ownership: decision.ownership,
+})
+
+const activate = (decision: AvailableDecision) => {
   const lease = leaseFor(decision)
   const planned = transitionRuntimeModel(createInitialRuntimeModel(), {
     enabled: true,
@@ -75,6 +60,7 @@ describe('runtimeModel', () => {
       lease: leaseFor(decision),
       initialized: true,
     })
+    expect(settled.plan).toMatchObject({ chat: { kind: 'preserve' }, presentation: 'preserve', layout: 'preserve' })
     expect(settled.model.state).toMatchObject({
       status: 'active',
       videoId: decision.videoId,
@@ -173,19 +159,6 @@ describe('runtimeModel', () => {
     expect(transition.model.view).toMatchObject({ status: 'searching', showOverlay: false })
   })
 
-  it('replaces a borrowed lease when the same video resolves to a different iframe', () => {
-    const first = available('video-1', 'live', iframe('first-source'))
-    const active = activate(first)
-    const second = available('video-1', 'live', iframe('replacement-source'))
-    const transition = transitionRuntimeModel(active.model, {
-      enabled: true,
-      decision: second,
-      lease: active.lease,
-    })
-
-    expect(transition.plan.chat).toEqual({ kind: 'acquire', decision: second })
-  })
-
   it('keeps one matching lease during temporary source loss', () => {
     const decision = available('video-1', 'live')
     const active = activate(decision)
@@ -204,19 +177,15 @@ describe('runtimeModel', () => {
   })
 
   it('plans release of a managed live lease while opening replay for the same video', () => {
-    const decision: Extract<ChatDecision, { kind: 'available' }> = {
+    const decision: AvailableDecision = {
       kind: 'available',
       videoId: 'video-1',
       mode: 'live',
-      source: {
-        kind: 'live_direct',
-        url: 'https://www.youtube.com/live_chat?v=video-1',
-      },
+      ownership: 'managed',
     }
     const lease: RuntimeLeaseSnapshot = {
       videoId: 'video-1',
-      kind: 'managed',
-      iframe: iframe('managed-live'),
+      ownership: 'managed',
     }
     const planned = transitionRuntimeModel(createInitialRuntimeModel(), {
       enabled: true,
@@ -311,7 +280,12 @@ describe('runtimeModel', () => {
       retryPending: true,
       state: { status: 'recovering', videoId: 'video-1' },
     })
-    expect(failed.plan.retry).toMatchObject({ kind: 'scheduled', delayMs: 250 })
+    expect(failed.plan).toMatchObject({
+      chat: { kind: 'preserve' },
+      presentation: 'preserve',
+      layout: 'preserve',
+      retry: { kind: 'scheduled', delayMs: 250 },
+    })
 
     const reset = resetRuntimeRetry(failed.model)
     expect(reset.plan.retry).toEqual({ kind: 'none' })

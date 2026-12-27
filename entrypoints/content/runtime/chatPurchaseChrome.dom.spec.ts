@@ -133,6 +133,20 @@ describe('native purchase chrome protection', () => {
     expect(doc.body).toHaveClass(IFRAME_CHAT_ONLY_CLASS)
   })
 
+  it('observes a later addition or removal even when the same target received an unrelated update', async () => {
+    const { iframe, doc, controller, panelPages, mountPanel } = createFixture()
+    controller.sync(iframe, 'inactive')
+    panelPages.append(doc.createElement('span'))
+    const offer = mountPanel()
+    await settleMutation()
+    expect(doc.body).toHaveClass(IFRAME_PURCHASE_ACTIVE_CLASS)
+    panelPages.append(doc.createElement('span'))
+    offer.remove()
+    await settleMutation()
+    expect(doc.body).not.toHaveClass(IFRAME_PURCHASE_ACTIVE_CLASS)
+    controller.release()
+  })
+
   it('checks new and replaced offers before the mutation observer runs', () => {
     const { doc, mountPanel } = createFixture()
     expect(hasOpenChatPurchaseUI(doc.body)).toBe(false)

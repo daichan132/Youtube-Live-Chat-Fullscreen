@@ -1,7 +1,8 @@
+import { areRGBAEqual } from '@/shared/settings/equality'
 import type { ChatProfile, RGBA } from '@/shared/settings/model'
 import { IFRAME_CHAT_BODY_CLASS, IFRAME_HIDE_POLLS_AND_PINS_CLASS } from '../features/YTDLiveChatIframe/constants/styleContract'
 import { YLC_FONT_COLOR_PROPERTIES } from './chatStyleProperties'
-import { type ChatStyleEnvironment, type ChatStylePatch, compileStylePatch } from './compileStylePatch'
+import { type ChatStylePatch, compileStylePatch } from './compileStylePatch'
 import { ensureFontLoaded } from './fontLoader'
 import { refreshPinnedMessageEllipsis } from './refreshPinnedMessageEllipsis'
 
@@ -57,12 +58,13 @@ const refreshedPrimaryColors = new WeakMap<HTMLElement, string>()
 
 const applyProperties = (element: HTMLElement, properties: Readonly<Record<string, string>>) => {
   const applied = appliedStyles.get(element)
-  // A fresh patch can request the same values. The inline attribute also
-  // reflects CSSOM edits and priorities, including those made by YouTube.
+  // Prepared patches have immutable properties. Fresh or mutable patches
+  // still need a value comparison. Check the inline attribute in both cases
+  // so edits by YouTube, including changes to CSS priorities, are repaired.
   if (
     applied &&
     element.getAttribute('style') === applied.attribute &&
-    Object.keys(properties).every(key => properties[key] === applied.requested[key])
+    (applied.requested === properties || Object.keys(properties).every(key => properties[key] === applied.requested[key]))
   ) {
     return
   }
@@ -81,7 +83,8 @@ const applyProperties = (element: HTMLElement, properties: Readonly<Record<strin
     if (serialized === value && priority === '') normalized.delete(property)
     else normalized.set(property, { requested: value, serialized, priority })
   }
-  appliedStyles.set(element, { attribute: element.getAttribute('style'), requested: { ...properties }, normalized })
+  const requested = Object.isFrozen(properties) ? properties : { ...properties }
+  appliedStyles.set(element, { attribute: element.getAttribute('style'), requested, normalized })
 }
 
 export const applyStylePatch = (document: Document, patch: ChatStylePatch) => {
@@ -104,14 +107,27 @@ export const applyStylePatch = (document: Document, patch: ChatStylePatch) => {
   }
 }
 
-export const applyChatProfileToDocument = (document: Document, profile: ChatProfile, environment: Partial<ChatStyleEnvironment> = {}) => {
-  const patch = compileStylePatch(profile, {
-    membershipDefaultColor:
-      profile.appearance.membershipNameColor.mode === 'youtube-default'
-        ? (environment.membershipDefaultColor ?? readYouTubeMembershipDefaultColor(document))
-        : null,
-  })
-  document.body?.classList.toggle(IFRAME_HIDE_POLLS_AND_PINS_CLASS, !profile.appearance.showPollsAndPinnedMessages)
-  applyStylePatch(document, patch)
-  return patch
+const sameColor = (a: RGBA | null, b: RGBA | null) => (a && b ? areRGBAEqual(a, b) : a === b)
+
+// One lazy patch per effective profile. YouTube's membership color can
+// change without a settings update, even in the same chat document.
+export const prepareChatProfile = (profile: ChatProfile) => {
+  let cached: { color: RGBA | null; patch: ChatStylePatch } | undefined
+  const { appearance, display } = profile
+  return {
+    display,
+    hideRegularMessages: appearance.hideRegularMessages,
+    apply(document: Document) {
+      const color = appearance.membershipNameColor.mode === 'youtube-default' ? readYouTubeMembershipDefaultColor(document) : null
+      if (!cached || !sameColor(cached.color, color)) {
+        const patch = compileStylePatch(profile, { membershipDefaultColor: color })
+        Object.freeze(patch.documentProperties)
+        Object.freeze(patch.bodyProperties)
+        cached = { color, patch: Object.freeze(patch) }
+      }
+      document.body?.classList.toggle(IFRAME_HIDE_POLLS_AND_PINS_CLASS, !appearance.showPollsAndPinnedMessages)
+      applyStylePatch(document, cached.patch)
+      return cached.patch
+    },
+  }
 }

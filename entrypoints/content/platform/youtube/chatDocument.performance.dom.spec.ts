@@ -23,7 +23,11 @@ describe('chat availability observation', () => {
     }
 
     expect(query).not.toHaveBeenCalled()
-    expect(tags.mock.calls).toHaveLength(300)
+    expect(tags.mock.calls).toEqual([
+      ['yt-live-chat-renderer'],
+      ['yt-live-chat-item-list-renderer'],
+      ['yt-live-chat-unavailable-message-renderer'],
+    ])
     expect(bodyText).not.toHaveBeenCalled()
 
     const unavailable = doc.createElement('yt-live-chat-unavailable-message-renderer')
@@ -41,6 +45,13 @@ describe('chat availability observation', () => {
 
     doc.body.innerHTML = '<yt-live-chat-renderer>Chat is disabled</yt-live-chat-renderer>'
     expect(observeLiveChatDocument(doc)).toEqual({ ready: false, unavailable: true })
+
+    const nextBody = doc.createElement('body')
+    nextBody.innerHTML =
+      '<yt-live-chat-renderer><yt-live-chat-item-list-renderer></yt-live-chat-item-list-renderer></yt-live-chat-renderer>'
+    doc.body.replaceWith(nextBody)
+    expect(observeLiveChatDocument(doc)).toEqual({ ready: true, unavailable: false })
+    expect(tags).toHaveBeenCalledTimes(4)
   })
 
   it.each(unavailablePhrases)('keeps a normal chat available when a viewer writes %s', phrase => {

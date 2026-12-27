@@ -1,4 +1,5 @@
 import { IFRAME_CHAT_ONLY_CLASS } from '@/entrypoints/content/features/YTDLiveChatIframe/constants/styleContract'
+import { chatElementsByTag } from '@/entrypoints/content/platform/youtube/chatDocument'
 import {
   chatChromeHeaderSelector,
   chatChromeInputFallbackSelector,
@@ -48,14 +49,12 @@ const createLayoutCheck = (body: HTMLElement) => {
   return (element: HTMLElement) => hasVisibleAncestry(element, body, check)
 }
 
-const byTag = (body: HTMLElement, tag: string) => body.getElementsByTagName(tag) as HTMLCollectionOf<HTMLElement>
-
 // Native tag collections stay current even before the observer fires. Query by
 // ID separately so two retained input panels are still considered in page order.
 export const readChatChrome = (body: HTMLElement, visible = createLayoutCheck(body)) => {
-  const headers = [...byTag(body, chatChromeHeaderSelector)]
+  const headers = [...chatElementsByTag(body, chatChromeHeaderSelector)]
   const panels = [...body.querySelectorAll<HTMLElement>(chatChromeInputPanelSelector)]
-  const fallbacks = chatChromeInputFallbackTags.flatMap(tag => [...byTag(body, tag)])
+  const fallbacks = chatChromeInputFallbackTags.flatMap(tag => [...chatElementsByTag(body, tag)])
   const header = headers.find(visible)
   const panel = panels.find(visible)
   const inputs = panel
@@ -68,7 +67,7 @@ export const readChatChrome = (body: HTMLElement, visible = createLayoutCheck(bo
 
 export const readChatLayout = (body: HTMLElement) => {
   const visible = createLayoutCheck(body)
-  const lists = [...byTag(body, chatDocumentTags.itemList)]
+  const lists = [...chatElementsByTag(body, chatDocumentTags.itemList)]
   const content = lists.find(visible)
   return { content: content ?? lists[0] ?? null, contentVisible: content !== undefined, chrome: readChatChrome(body, visible) }
 }

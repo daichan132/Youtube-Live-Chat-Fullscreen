@@ -3,8 +3,8 @@ import { createSessionScope, type SessionScope } from '../bootstrap/SessionScope
 import type { PageObservation } from '../platform/youtube/types'
 import { ChatRuntimeImpl } from './ChatRuntime'
 import { ResourceReconciler } from './ResourceReconciler'
-import type { ChatDecision } from './resolveChatDecision'
 import type { ChatIframeLease } from './resources/ChatIframeLease'
+import type { AvailableDecision } from './types'
 
 const scopes: SessionScope[] = []
 const runtimes: ChatRuntimeImpl[] = []
@@ -24,11 +24,11 @@ const makeLease = (state: ChatIframeLease['state'] = 'attached') =>
     abandonRestore: vi.fn(),
   }) satisfies ChatIframeLease
 
-const decisionFor = (lease: ChatIframeLease): Extract<ChatDecision, { kind: 'available' }> => ({
+const decisionFor = (lease: ChatIframeLease): AvailableDecision => ({
   kind: 'available',
   videoId: lease.videoId,
   mode: 'live',
-  source: { kind: 'live_borrow', iframe: lease.iframe },
+  ownership: 'borrowed',
 })
 
 const observation = (): PageObservation => ({
@@ -78,7 +78,7 @@ describe('resource cleanup failure isolation', () => {
       release: vi.fn(),
     }
     const resources = new ResourceReconciler({ createLease: () => lease, chatChrome: chrome })
-    resources.createIframe(decisionFor(lease), 1)
+    resources.createIframe(decisionFor(lease), lease.iframe, 1)
 
     expect(() => resources.releaseIframe(null)).toThrow('chrome failed')
     expect(lease.release).toHaveBeenCalledOnce()
@@ -97,7 +97,7 @@ describe('resource cleanup failure isolation', () => {
       release: vi.fn(),
     }
     const resources = new ResourceReconciler({ createLease: () => lease, chatChrome: chrome })
-    resources.createIframe(decisionFor(lease), 1)
+    resources.createIframe(decisionFor(lease), lease.iframe, 1)
 
     expect(() => resources.releaseIframe(null)).toThrow('chrome failed')
     expect(resources.lease).toBe(lease)
@@ -128,7 +128,7 @@ describe('resource cleanup failure isolation', () => {
       scope,
       vi.fn(),
     )
-    resources.createIframe(decisionFor(lease), 1)
+    resources.createIframe(decisionFor(lease), lease.iframe, 1)
 
     expect(() => resources.clear()).toThrow('iframe failed')
     expect(layout.release).toHaveBeenCalledOnce()
@@ -147,9 +147,9 @@ describe('resource cleanup failure isolation', () => {
     })
     const createLease = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second)
     const resources = new ResourceReconciler({ createLease, chatChrome: { sync: vi.fn(), release: vi.fn() } })
-    resources.createIframe(decisionFor(first), 1)
+    resources.createIframe(decisionFor(first), first.iframe, 1)
     resources.releaseIframe(null)
-    resources.createIframe(decisionFor(second), 1)
+    resources.createIframe(decisionFor(second), second.iframe, 1)
     resources.releaseIframe(null)
 
     expect(() => resources.clear()).toThrow('restore failed')
@@ -171,9 +171,9 @@ describe('resource cleanup failure isolation', () => {
       })
     const createLease = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second)
     const resources = new ResourceReconciler({ createLease, chatChrome: { sync: vi.fn(), release: vi.fn() } })
-    resources.createIframe(decisionFor(first), 1)
+    resources.createIframe(decisionFor(first), first.iframe, 1)
     resources.releaseIframe(null)
-    resources.createIframe(decisionFor(second), 1)
+    resources.createIframe(decisionFor(second), second.iframe, 1)
 
     expect(() => resources.releaseIframe(null)).toThrow('restore failed')
     expect(resources.lease).toBeNull()

@@ -100,6 +100,39 @@ describe('YouTube archive control observation', () => {
     expect(result.replay?.visible).toBe(false)
   })
 
+  it('searches nested player controls once and keeps separate roots in fallback order', () => {
+    const host = createHost()
+    const { player, button } = playerButton('Show chat')
+    const controls = player.querySelector('.ytp-right-controls')
+    if (!controls) throw new Error('Missing player controls')
+    const separate = controls.cloneNode(true) as HTMLElement
+    const replay = separate.querySelector('button')
+    if (!replay) throw new Error('Missing replay button')
+    replay.setAttribute('aria-label', 'Chat replay')
+    player.after(separate)
+    const inPlayer = vi.spyOn(player, 'querySelectorAll')
+    const nested = vi.spyOn(controls, 'querySelectorAll')
+    const outside = vi.spyOn(separate, 'querySelectorAll')
+
+    const result = collectArchiveChatControls(host)
+    expect(result.player?.element).toBe(button)
+    expect(result.replay?.element).toBe(replay)
+    expect(result.replay?.probeId).toBe('chat.archive.player.v2.1')
+    expect(inPlayer).toHaveBeenCalledOnce()
+    expect(nested).not.toHaveBeenCalled()
+    expect(outside).toHaveBeenCalledOnce()
+
+    const replacement = player.cloneNode(true) as HTMLElement
+    separate.before(replacement)
+    button.setAttribute('aria-pressed', 'true')
+    expect(collectArchiveChatControls(host).player?.element).toBe(replacement.querySelector('button'))
+
+    player.classList.add('ytp-right-controls')
+    inPlayer.mockClear()
+    collectArchiveChatControls(host)
+    expect(inPlayer).toHaveBeenCalledOnce()
+  })
+
   it('recognizes a structurally linked localized control without English or Japanese labels', () => {
     const host = createHost()
     host.id = 'current-chat'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { PageEvidence, PageTargets } from '../platform/youtube/types'
+import type { PageEvidence } from '../platform/youtube/types'
 import { resolveChatDecision } from './resolveChatDecision'
 
 const evidence = (overrides: Partial<PageEvidence> = {}): PageEvidence => ({
@@ -22,19 +22,9 @@ const evidence = (overrides: Partial<PageEvidence> = {}): PageEvidence => ({
   ...overrides,
 })
 
-const targets: PageTargets = {
-  player: null,
-  fullscreenRoot: null,
-  rightControls: null,
-  nativeChatHost: null,
-  nativeChatIframe: null,
-  chatIframe: null,
-  archiveOpenControl: null,
-}
-
 describe('resolveChatDecision archive transitions', () => {
   it('keeps an ended live video pending while replay UI is still materializing', () => {
-    expect(resolveChatDecision(evidence(), targets)).toEqual({
+    expect(resolveChatDecision(evidence(), false)).toEqual({
       kind: 'pending',
       videoId: 'ended-live',
       mode: 'archive',
@@ -49,7 +39,7 @@ describe('resolveChatDecision archive transitions', () => {
           videoMode: 'vod',
           chatAvailability: 'unavailable',
         }),
-        targets,
+        false,
       ),
     ).toEqual({ kind: 'unavailable', videoId: 'ended-live' })
   })

@@ -317,6 +317,7 @@ describe('ChatRuntime unexpected error recovery', () => {
     current.targets.fullscreenRoot = current.targets.player
     const readObservation = vi.fn(() => current)
     const iframe = document.createElement('iframe')
+    current.targets.chatIframe = iframe
     const carrier = document.createElement('div')
     document.body.append(carrier)
     const attach = vi.fn(() => {
@@ -328,10 +329,10 @@ describe('ChatRuntime unexpected error recovery', () => {
         kind: 'available',
         videoId: 'video-1',
         mode: 'live',
-        source: { kind: 'live_borrow', iframe },
+        ownership: 'borrowed',
       }),
       portalHost: { sync: () => ({ overlayRoot: null, switchContainer: null }), clear: vi.fn() },
-      createLease: (_source, videoId, generation) => {
+      createLease: ({ videoId }, _iframe, generation) => {
         let state: 'created' | 'released' = 'created'
         return {
           iframe,

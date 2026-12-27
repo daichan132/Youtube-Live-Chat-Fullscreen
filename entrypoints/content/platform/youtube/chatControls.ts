@@ -1,7 +1,8 @@
 import { getCurrentLiveChatHost, isChatHostForCurrentVideo } from '../../chat/shared/iframeDom'
 import {
+  archivePlayerButtonSelector,
   archivePlayerChatToggleProbe,
-  archivePlayerControlGroups,
+  archivePlayerRoots,
   archiveSidebarButtonSelector,
   archiveSidebarOpenControlProbe,
   chatControlMetadataBoundaryProbe,
@@ -79,26 +80,25 @@ const isControlVisible = (element: HTMLElement) => {
   return style.display !== 'none' && style.visibility !== 'hidden' && element.getClientRects().length > 0
 }
 
-// Search small native subtrees, retaining the catalog's fallback order and
-// document order within each fallback. SPA handoffs can leave multiple roots.
-const sidebarTargets = (slots: HTMLElement[]) => {
-  if (slots.length === 0) return []
-  const candidates = slots.flatMap(slot => [slot, ...slot.querySelectorAll<HTMLElement>(archiveSidebarButtonSelector)])
-  return archiveSidebarOpenControlProbe.selectors.map(selector => candidates.filter(target => target.matches(selector)))
+// Right controls are normally inside the player, but YouTube can retain
+// separate roots during navigation. Search each subtree only once.
+const playerRootSelector = archivePlayerRoots.join(', ')
+const playerCandidates = () => {
+  // Keep the document queries separate so the browser can use its ID and class indexes.
+  const roots = archivePlayerRoots.flatMap(selector => [...document.querySelectorAll<HTMLElement>(selector)])
+  const outer = [...new Set(roots)].filter(root => !root.parentElement?.closest(playerRootSelector))
+  outer.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+  return outer.flatMap(root => [...root.querySelectorAll<HTMLElement>(archivePlayerButtonSelector)])
 }
 
-const playerTargets = () =>
-  archivePlayerControlGroups.flatMap(({ root, selectors }) => {
-    const roots = [...document.querySelectorAll<HTMLElement>(root)]
-    return selectors.map(selector => roots.flatMap(element => [...element.querySelectorAll<HTMLElement>(selector)]))
-  })
-
-const collectControls = (probe: SelectorProbe, targets: HTMLElement[][], host: HTMLElement, requireChatLabel: boolean) => {
+const collectControls = (probe: SelectorProbe, targets: HTMLElement[], host: HTMLElement, requireChatLabel: boolean) => {
   const seen = new Set<HTMLElement>()
   const controls: ArchiveChatControl[] = []
   let hasDisabledControl = false
-  for (const [index, group] of targets.entries()) {
-    for (const target of group) {
+  // The catalog's fallback order outranks document order.
+  for (const [index, selector] of probe.selectors.entries()) {
+    for (const target of targets) {
+      if (seen.has(target) || !target.matches(selector)) continue
       // Resolve an icon-button wrapper to its actual control. Otherwise a
       // disabled child skipped by one selector could reappear as its wrapper.
       const buttons = target.matches('button') ? [target] : [...target.querySelectorAll<HTMLElement>('button')]
@@ -132,8 +132,9 @@ export const collectArchiveChatControls = (host: YouTubeLiveChatFrameElement | n
   // Neither sidebar nor player controls are actionable without a current native host.
   if (!host) return { sidebar: null, player: null, native: null, replay: null, fallbackHost: null, canOpen: false }
   const slots = queryAllProbes<HTMLElement>(document, nativeChatOpenSlotProbe).elements
-  const sidebarResult = collectControls(archiveSidebarOpenControlProbe, sidebarTargets(slots), host, false)
-  const playerResult = collectControls(archivePlayerChatToggleProbe, playerTargets(), host, true)
+  const sidebarCandidates = slots.flatMap(slot => [slot, ...slot.querySelectorAll<HTMLElement>(archiveSidebarButtonSelector)])
+  const sidebarResult = collectControls(archiveSidebarOpenControlProbe, sidebarCandidates, host, false)
+  const playerResult = collectControls(archivePlayerChatToggleProbe, playerCandidates(), host, true)
   const sidebar = preferVisible(sidebarResult.controls)
   const player = preferVisible(playerResult.controls)
   const native = sidebar ?? player

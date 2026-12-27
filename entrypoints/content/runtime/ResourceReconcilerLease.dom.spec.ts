@@ -2,13 +2,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CHAT_PROFILE } from '@/shared/settings/defaults'
 import { createSessionScope } from '../bootstrap/SessionScope'
 import { ResourceReconciler } from './ResourceReconciler'
-import type { ChatDecision } from './resolveChatDecision'
 import { type ChatIframeLease, createIframeLease } from './resources/ChatIframeLease'
 import type { RuntimePlan } from './runtimeModel'
+import type { AvailableDecision } from './types'
 
 vi.mock('wxt/browser', () => ({
   browser: { runtime: { getURL: (path: string) => `chrome-extension://test/${path}` } },
 }))
+
+const targetsFor = (iframe: HTMLIFrameElement | null) => ({
+  player: null,
+  fullscreenRoot: null,
+  rightControls: null,
+  nativeChatHost: iframe?.parentElement ?? null,
+  nativeChatIframe: iframe,
+  chatIframe: iframe,
+  archiveOpenControl: null,
+})
 
 const createFakeLease = (iframe: HTMLIFrameElement) => {
   let state: ChatIframeLease['state'] = 'created'
@@ -39,7 +49,7 @@ const createFakeLease = (iframe: HTMLIFrameElement) => {
   return { lease }
 }
 
-const acquirePlan = (decision: Extract<ChatDecision, { kind: 'available' }>): RuntimePlan => ({
+const acquirePlan = (decision: AvailableDecision): RuntimePlan => ({
   monitoring: 'active',
   presentation: 'overlay-and-switch',
   chat: { kind: 'acquire', decision },
@@ -65,13 +75,14 @@ describe('ResourceReconciler', () => {
     document.body.append(host)
     const resources = new ResourceReconciler()
     const scope = createSessionScope(1)
+    const targets = targetsFor(iframe)
     const plan: RuntimePlan = {
-      ...acquirePlan({ kind: 'available', videoId: 'video-1', mode: 'live', source: { kind: 'live_borrow', iframe } }),
+      ...acquirePlan({ kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'borrowed' }),
       presentation: 'preserve',
       layout: 'none',
     }
     try {
-      expect(resources.reconcilePlan(plan, null, scope, vi.fn()).initialization?.success).toBe(false)
+      expect(resources.reconcilePlan(plan, targets, scope, vi.fn()).initialization?.success).toBe(false)
       expect(resources.lease?.state).toBe('created')
       resources.reconcilePlan({ ...plan, chat: { kind: 'none', ensureNativeVisible: false } }, null, scope, vi.fn())
       expect(host.contains(iframe)).toBe(true)
@@ -100,7 +111,7 @@ describe('ResourceReconciler', () => {
     const scope = createSessionScope(1)
     resources.setProfile(DEFAULT_CHAT_PROFILE)
     resources.setOverlayContainer(document.createElement('div'))
-    resources.createIframe({ kind: 'available', videoId: 'video-1', mode: 'live', source: { kind: 'live_borrow', iframe } }, 1)
+    resources.createIframe({ kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'borrowed' }, iframe, 1)
     try {
       expect(resources.initializeIframe(scope, vi.fn())).toBe(false)
       expect(lease.captureDocumentStyle).not.toHaveBeenCalled()
@@ -124,7 +135,7 @@ describe('ResourceReconciler', () => {
     const replacement = document.implementation.createHTMLDocument('chat')
     const { lease } = createFakeLease(iframe)
     const resources = new ResourceReconciler({ createLease: () => lease })
-    resources.createIframe({ kind: 'available', videoId: 'video-1', mode: 'live', source: { kind: 'live_borrow', iframe } }, 1)
+    resources.createIframe({ kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'borrowed' }, iframe, 1)
     lease.attach(document.createElement('div'))
     Object.defineProperty(iframe, 'contentDocument', { configurable: true, value: replacement })
     const write = vi.spyOn(replacement.documentElement.style, 'setProperty')
@@ -175,7 +186,7 @@ describe('ResourceReconciler', () => {
       const scope = createSessionScope(1)
       resources.setProfile(DEFAULT_CHAT_PROFILE)
       resources.setOverlayContainer(carrier)
-      const makePlan = (decision: Extract<ChatDecision, { kind: 'available' }>): RuntimePlan => ({
+      const makePlan = (decision: AvailableDecision): RuntimePlan => ({
         ...acquirePlan(decision),
         presentation: 'preserve',
         layout: 'none',
@@ -184,22 +195,14 @@ describe('ResourceReconciler', () => {
         kind: 'available',
         videoId: 'video-1',
         mode: 'live',
-        source: { kind: 'live_borrow', iframe },
+        ownership: 'borrowed',
       })
-      const replay = makePlan({ kind: 'available', videoId: 'video-1', mode: 'archive', source: { kind: 'archive_borrow', iframe } })
+      const replay = makePlan({ kind: 'available', videoId: 'video-1', mode: 'archive', ownership: 'borrowed' })
       const currentHost = hostMissing ? document.createElement('ytd-live-chat-frame') : host
       currentHost.setAttribute('video-id', 'video-1')
-      const targets = {
-        player: null,
-        fullscreenRoot: null,
-        rightControls: null,
-        nativeChatHost: currentHost,
-        nativeChatIframe: iframe,
-        chatIframe: iframe,
-        archiveOpenControl: null,
-      }
+      const targets = { ...targetsFor(iframe), nativeChatHost: currentHost }
       try {
-        expect(resources.reconcilePlan(live, null, scope, vi.fn()).initialization?.success).toBe(true)
+        expect(resources.reconcilePlan(live, targets, scope, vi.fn()).initialization?.success).toBe(true)
         const lease = resources.lease
         if (!lease) throw new Error('Expected a borrowed live lease')
         expect(lease.kind).toBe('borrowed-live')
@@ -207,7 +210,7 @@ describe('ResourceReconciler', () => {
         if (hostMissing) host.remove()
         currentDocument = makeDocument('live_chat_replay')
         const replayDocument = iframe.contentDocument
-        expect(resources.reconcilePlan(replay, null, scope, vi.fn()).initialization?.success).toBe(true)
+        expect(resources.reconcilePlan(replay, targets, scope, vi.fn()).initialization?.success).toBe(true)
         expect(resources.lease).toBe(lease)
         expect(lease.state).toBe('attached')
         expect(resources.getDiagnosticSnapshot().chat.kind).toBe('borrowed-replay')
@@ -222,7 +225,7 @@ describe('ResourceReconciler', () => {
         expect(currentHost.querySelector('iframe')).toBeNull()
         currentDocument = makeDocument('live_chat')
         const laterLiveDocument = iframe.contentDocument
-        expect(resources.reconcilePlan(live, null, scope, vi.fn()).initialization?.success).toBe(true)
+        expect(resources.reconcilePlan(live, targets, scope, vi.fn()).initialization?.success).toBe(true)
         expect(resources.lease).toBe(lease)
         expect(resources.getDiagnosticSnapshot().chat.kind).toBe('borrowed-live')
         expect(iframe.contentWindow).toBe(context)
@@ -252,17 +255,11 @@ describe('ResourceReconciler', () => {
       const createLease = vi.fn(createIframeLease)
       const resources = new ResourceReconciler({ createLease })
       const scope = createSessionScope(1)
-      const decision: Extract<ChatDecision, { kind: 'available' }> = {
-        kind: 'available',
-        videoId: 'video-1',
-        mode: kind === 'archive_borrow' ? 'archive' : 'live',
-        source:
-          kind === 'live_direct'
-            ? { kind, url: 'https://www.youtube.com/live_chat?v=video-1' }
-            : kind === 'live_borrow'
-              ? { kind, iframe }
-              : { kind, iframe },
-      }
+      const decision: AvailableDecision =
+        kind === 'live_direct'
+          ? { kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'managed' }
+          : { kind: 'available', videoId: 'video-1', mode: kind === 'archive_borrow' ? 'archive' : 'live', ownership: 'borrowed' }
+      const targets = targetsFor(kind === 'live_direct' ? null : iframe)
       const plan: RuntimePlan = {
         ...acquirePlan(decision),
         presentation: 'preserve',
@@ -270,13 +267,15 @@ describe('ResourceReconciler', () => {
       }
       resources.setOverlayContainer(carrier)
       try {
-        resources.reconcilePlan(plan, null, scope, vi.fn())
+        resources.reconcilePlan(plan, targets, scope, vi.fn())
         const firstLease = resources.lease
         const firstIframe = carrier.querySelector('iframe')
         expect(firstLease).not.toBeNull()
         expect(firstIframe).toBe(firstLease?.iframe)
+        if (kind === 'live_direct') expect(firstIframe?.src).toBe('https://www.youtube.com/live_chat?v=video-1')
+        else expect(firstIframe).toBe(iframe)
 
-        resources.reconcilePlan(plan, null, scope, vi.fn())
+        resources.reconcilePlan(plan, targets, scope, vi.fn())
 
         expect(resources.lease).toBe(firstLease)
         expect(carrier.querySelectorAll('iframe')).toHaveLength(1)

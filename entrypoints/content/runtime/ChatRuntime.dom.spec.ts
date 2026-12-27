@@ -2,11 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CHAT_PROFILE } from '@/shared/settings/defaults'
 import type { PageObservation } from '../platform/youtube/types'
 import * as nativeChat from '../utils/nativeChat'
-import { ChatRuntimeImpl, mutationTouchesChatBoundary } from './ChatRuntime'
+import { ChatRuntimeImpl, mutationsTouchChatBoundary } from './ChatRuntime'
 import type { ChatDecision } from './resolveChatDecision'
 import type { ChatIframeLease } from './resources/ChatIframeLease'
 import type { PresentationLease } from './resources/PresentationLease'
-import type { ChatSource } from './types'
 
 vi.mock('wxt/browser', () => ({
   browser: {
@@ -67,11 +66,6 @@ const createSnapshot = (overrides: Partial<TestSnapshot> = {}): PageObservation 
   }
 }
 
-const createBorrowSource = (iframe: HTMLIFrameElement): ChatSource => ({
-  kind: 'live_borrow',
-  iframe,
-})
-
 const createLease = (iframe: HTMLIFrameElement, videoId = 'video-1'): ChatIframeLease => {
   Object.defineProperty(iframe, 'contentDocument', {
     configurable: true,
@@ -112,7 +106,7 @@ const createHarness = (options: { decisions: ChatDecision[]; snapshots?: PageObs
     sync: vi.fn(() => ({ overlayRoot: null, switchContainer: null })),
     clear: vi.fn(),
   }
-  const defaultSnapshot = createSnapshot()
+  const defaultSnapshot = createSnapshot({ chatIframe: options.leases?.[0]?.iframe ?? null })
   const readSnapshot = vi.fn(() => options.snapshots?.[Math.min(snapshotIndex++, options.snapshots.length - 1)] ?? defaultSnapshot)
   const resolveDecision = vi.fn(() => {
     const decision = options.decisions[Math.min(decisionIndex++, options.decisions.length - 1)]
@@ -178,7 +172,7 @@ describe('ChatRuntime', () => {
       type: 'attributes',
       target: animatedLabel,
     } as unknown as MutationRecord
-    expect(mutationTouchesChatBoundary(irrelevantMutation)).toBe(false)
+    expect(mutationsTouchChatBoundary([irrelevantMutation])).toBe(false)
 
     const rightControls = document.createElement('div')
     rightControls.className = 'ytp-right-controls'
@@ -188,7 +182,7 @@ describe('ChatRuntime', () => {
       addedNodes: [rightControls],
       removedNodes: [],
     } as unknown as MutationRecord
-    expect(mutationTouchesChatBoundary(boundaryMutation)).toBe(true)
+    expect(mutationsTouchChatBoundary([boundaryMutation])).toBe(true)
 
     const appShell = document.createElement('div')
     appShell.appendChild(player)
@@ -199,7 +193,12 @@ describe('ChatRuntime', () => {
       addedNodes: [unrelatedNode],
       removedNodes: [],
     } as unknown as MutationRecord
-    expect(mutationTouchesChatBoundary(ancestorMutation)).toBe(false)
+    expect(mutationsTouchChatBoundary([ancestorMutation])).toBe(false)
+    const match = vi.spyOn(appShell, 'matches')
+    const removedBoundary = { ...ancestorMutation, addedNodes: [], removedNodes: [rightControls] } as unknown as MutationRecord
+    expect(mutationsTouchChatBoundary([...Array<MutationRecord>(100).fill(ancestorMutation), removedBoundary])).toBe(true)
+    expect(match).toHaveBeenCalledOnce()
+    match.mockRestore()
 
     const emptiedBoundary = {
       type: 'childList',
@@ -207,7 +206,7 @@ describe('ChatRuntime', () => {
       addedNodes: [],
       removedNodes: [unrelatedNode],
     } as unknown as MutationRecord
-    expect(mutationTouchesChatBoundary(emptiedBoundary)).toBe(true)
+    expect(mutationsTouchChatBoundary([emptiedBoundary])).toBe(true)
   })
 
   it('reobserves a native chat iframe when it finishes loading before fullscreen', () => {
@@ -234,7 +233,7 @@ describe('ChatRuntime', () => {
     const lease = createLease(iframe)
     const harness = createHarness({
       decisions: [
-        { kind: 'available', videoId: 'video-1', mode: 'live', source: createBorrowSource(iframe) },
+        { kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'borrowed' },
         { kind: 'unavailable', videoId: 'video-1' },
       ],
       leases: [lease],
@@ -265,7 +264,7 @@ describe('ChatRuntime', () => {
       kind: 'available',
       videoId: 'video-1',
       mode: 'live',
-      source: createBorrowSource(iframe),
+      ownership: 'borrowed',
     }
     const harness = createHarness({
       decisions: [available, { kind: 'pending', videoId: 'video-1', mode: 'live', canToggle: true }, available],
@@ -290,6 +289,59 @@ describe('ChatRuntime', () => {
     harness.runtime.stop()
   })
 
+  it('refreshes presentation once per observation without filling the trace with unchanged plans', () => {
+    const iframe = document.createElement('iframe')
+    const lease = createLease(iframe)
+    const harness = createHarness({
+      decisions: [{ kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'borrowed' }],
+      leases: [lease],
+    })
+    try {
+      flushFrame()
+      expect(harness.runtime.getSnapshot().status).toBe('active')
+      const notify = () => {
+        document.dispatchEvent(new Event('yt-page-data-updated'))
+        flushFrame()
+      }
+      notify()
+      const events = harness.runtime.getDiagnosticReport().events
+      expect(events.some(({ event }) => event === 'lease-acquired')).toBe(true)
+      for (let index = 0; index < 70; index++) notify()
+      expect(harness.portalHost.sync).toHaveBeenCalledTimes(harness.readSnapshot.mock.calls.length)
+      expect(harness.runtime.getDiagnosticReport().events).toEqual(events)
+      expect(harness.carrier.querySelector('iframe')).toBe(iframe)
+    } finally {
+      harness.runtime.stop()
+    }
+  })
+
+  it('records capability and ordered probe changes even when the decision stays the same', () => {
+    const initial = createSnapshot()
+    const probes = ['player.v1.1', 'controls.right.v1.1']
+    const evidence = { ...initial.evidence, probeIds: probes }
+    const capabilities = { ...evidence.capabilities, canOpenArchiveChat: true }
+    const harness = createHarness({
+      decisions: [{ kind: 'unavailable', videoId: 'video-1' }],
+      snapshots: [
+        { ...initial, evidence },
+        { ...initial, evidence: { ...evidence, probeIds: [...probes], capabilities: { ...evidence.capabilities } } },
+        { ...initial, evidence: { ...evidence, capabilities } },
+        { ...initial, evidence: { ...evidence, capabilities, probeIds: [...probes].reverse() } },
+      ],
+    })
+    try {
+      flushFrame()
+      for (let index = 0; index < 3; index++) {
+        document.dispatchEvent(new Event('yt-page-data-updated'))
+        flushFrame()
+      }
+      const changes = harness.runtime.getDiagnosticReport().events.filter(({ event }) => event === 'observation-changed')
+      expect(changes.map(change => change.probeIds)).toEqual([probes, probes, ['controls.right.v1.1', 'player.v1.1']])
+    } finally {
+      harness.runtime.stop()
+    }
+  })
+
   it.each([
     ['before', true],
     ['after', false],
@@ -300,7 +352,7 @@ describe('ChatRuntime', () => {
     let loaded = false
     Object.defineProperty(iframe, 'contentDocument', { configurable: true, get: () => (loaded ? document : null) })
     const harness = createHarness({
-      decisions: [{ kind: 'available', videoId: 'video-1', mode: 'live', source: createBorrowSource(iframe) }],
+      decisions: [{ kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'borrowed' }],
       leases: [lease],
     })
     if (!overlayFirst) harness.runtime.setOverlayContainer(null)
@@ -322,7 +374,7 @@ describe('ChatRuntime', () => {
     const harness = createHarness({
       decisions: [
         { kind: 'pending', videoId: 'video-1', mode: 'live', canToggle: true },
-        { kind: 'available', videoId: 'video-1', mode: 'live', source: createBorrowSource(iframe) },
+        { kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'borrowed' },
       ],
       leases: [createLease(iframe)],
     })
@@ -351,16 +403,16 @@ describe('ChatRuntime', () => {
           kind: 'available',
           videoId: 'video-1',
           mode: 'live',
-          source: createBorrowSource(firstIframe),
+          ownership: 'borrowed',
         },
         {
           kind: 'available',
           videoId: 'video-2',
           mode: 'live',
-          source: createBorrowSource(secondIframe),
+          ownership: 'borrowed',
         },
       ],
-      snapshots: [createSnapshot(), createSnapshot({ videoId: 'video-2', chatIframe: secondIframe })],
+      snapshots: [createSnapshot({ chatIframe: firstIframe }), createSnapshot({ videoId: 'video-2', chatIframe: secondIframe })],
       leases: [firstLease, secondLease],
     })
 
@@ -547,7 +599,8 @@ describe('ChatRuntime', () => {
     harness.runtime.stop()
   })
 
-  it('releases old resources before a player and iframe replacement for the same video', () => {
+  it.each([true, false])('releases the previous iframe before replacing it for the same video (new player %s)', replacePlayer => {
+    const player = document.createElement('div')
     const firstIframe = document.createElement('iframe')
     firstIframe.src = '/live_chat?v=video-1'
     const secondIframe = document.createElement('iframe')
@@ -555,21 +608,11 @@ describe('ChatRuntime', () => {
     const firstLease = createLease(firstIframe)
     const secondLease = createLease(secondIframe)
     const harness = createHarness({
-      decisions: [
-        {
-          kind: 'available',
-          videoId: 'video-1',
-          mode: 'live',
-          source: createBorrowSource(firstIframe),
-        },
-        {
-          kind: 'available',
-          videoId: 'video-1',
-          mode: 'live',
-          source: createBorrowSource(secondIframe),
-        },
+      decisions: [{ kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'borrowed' }],
+      snapshots: [
+        createSnapshot({ player, chatIframe: firstIframe }),
+        createSnapshot({ player: replacePlayer ? document.createElement('div') : player, chatIframe: secondIframe }),
       ],
-      snapshots: [createSnapshot({ chatIframe: firstIframe }), createSnapshot({ chatIframe: secondIframe })],
       leases: [firstLease, secondLease],
     })
 
@@ -582,8 +625,14 @@ describe('ChatRuntime', () => {
     if (releaseOrder === undefined || createOrder === undefined) throw new Error('Missing lease invocation order.')
     expect(releaseOrder).toBeLessThan(createOrder)
     expect(harness.createLeaseFactory).toHaveBeenCalledTimes(2)
-    expect(harness.runtime.getGeneration()).toBe(2)
-    expect(harness.portalHost.clear).toHaveBeenCalled()
+    const generation = replacePlayer ? 2 : 1
+    expect(harness.createLeaseFactory).toHaveBeenLastCalledWith(
+      expect.objectContaining({ ownership: 'borrowed' }),
+      secondIframe,
+      generation,
+    )
+    expect(harness.runtime.getGeneration()).toBe(generation)
+    expect(harness.portalHost.clear).toHaveBeenCalledTimes(replacePlayer ? 1 : 0)
     expect(harness.carrier.querySelectorAll('iframe')).toHaveLength(1)
     expect(harness.carrier.querySelector('iframe')).toBe(secondIframe)
     harness.runtime.stop()
@@ -598,8 +647,8 @@ describe('ChatRuntime', () => {
     const secondLease = createLease(secondIframe)
     const harness = createHarness({
       decisions: [
-        { kind: 'available', videoId: 'video-1', mode: 'live', source: createBorrowSource(firstIframe) },
-        { kind: 'available', videoId: 'video-1', mode: 'live', source: createBorrowSource(secondIframe) },
+        { kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'borrowed' },
+        { kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'borrowed' },
       ],
       snapshots: [createSnapshot({ chatIframe: firstIframe }), createSnapshot({ chatIframe: secondIframe })],
       leases: [firstLease, secondLease],
@@ -643,7 +692,7 @@ describe('ChatRuntime', () => {
       kind: 'available',
       videoId: 'video-1',
       mode: 'archive',
-      source: { kind: 'archive_borrow', iframe },
+      ownership: 'borrowed',
     }
     const harness = createHarness({
       decisions: [available, available],
@@ -700,11 +749,11 @@ describe('ChatRuntime', () => {
           kind: 'available',
           videoId: 'video-1',
           mode: 'archive',
-          source: { kind: 'archive_borrow', iframe },
+          ownership: 'borrowed',
         },
         { kind: 'inactive', reason: 'not-fullscreen' },
       ],
-      snapshots: [createSnapshot(), createSnapshot({ isFullscreen: false })],
+      snapshots: [createSnapshot({ chatIframe: iframe }), createSnapshot({ isFullscreen: false })],
       leases: [lease],
     })
 
@@ -813,29 +862,56 @@ describe('ChatRuntime', () => {
   it('bounds recent archive history, prunes expired entries and clears it on stop', () => {
     const open = vi.spyOn(nativeChat, 'openArchiveNativeChatPanel').mockReturnValue(true)
     const player = document.createElement('div')
-    const videoIds = Array.from({ length: 20 }, (_, index) => `video-${index}`)
+    const distinct = Array.from({ length: 17 }, (_, index) => `video-${index}`)
+    const videoIds = [...distinct, 'video-1', 'video-0']
     const harness = createHarness({
       snapshots: videoIds.map(videoId => createSnapshot({ videoId, player })),
       decisions: videoIds.map(videoId => ({ kind: 'pending', videoId, mode: 'archive', canToggle: true })),
     })
-    const recent = (harness.runtime as unknown as { recentArchiveOpens: Map<string, number> }).recentArchiveOpens
     try {
-      vi.advanceTimersByTime(50)
-      for (const _videoId of videoIds.slice(1)) {
-        document.dispatchEvent(new Event('yt-page-data-updated'))
-        vi.advanceTimersByTime(50)
-      }
-      expect(open).toHaveBeenCalledTimes(videoIds.length)
-      expect(recent.size).toBe(16)
+      flushFrame()
+      for (const _videoId of distinct.slice(1)) dispatchNavigation()
+      expect(open).toHaveBeenCalledTimes(17)
+
+      // The 16 newest videos still have a cooldown. Only video-0 was evicted.
+      dispatchNavigation()
+      expect(open).toHaveBeenCalledTimes(17)
+      dispatchNavigation()
+      expect(open).toHaveBeenCalledTimes(18)
 
       vi.setSystemTime(Date.now() + 2001)
       dispatchNavigation()
-      expect(recent.size).toBe(1)
+      expect(open).toHaveBeenCalledTimes(19)
       harness.runtime.stop()
-      expect(recent.size).toBe(0)
+      harness.runtime.start()
+      flushFrame()
+      expect(open).toHaveBeenCalledTimes(20)
     } finally {
       harness.runtime.stop()
       open.mockRestore()
+    }
+  })
+
+  it('releases an unready iframe and its presentation once when initialization exhausts its retry budget', () => {
+    const iframe = document.createElement('iframe')
+    const lease = createLease(iframe)
+    Object.defineProperty(iframe, 'contentDocument', { configurable: true, value: null })
+    const harness = createHarness({
+      decisions: [{ kind: 'available', videoId: 'video-1', mode: 'live', ownership: 'borrowed' }],
+      leases: [lease],
+    })
+    try {
+      flushFrame()
+      expect(harness.runtime.getSnapshot()).toMatchObject({ status: 'recovering', loading: true })
+      expect(harness.portalHost.clear).not.toHaveBeenCalled()
+      vi.runAllTimers()
+      expect(harness.runtime.getSnapshot()).toMatchObject({ status: 'unavailable', loading: false, showOverlay: false, showSwitch: false })
+      expect(harness.portalHost.sync).toHaveBeenCalledTimes(13)
+      expect(harness.portalHost.clear).toHaveBeenCalledOnce()
+      expect(lease.release).toHaveBeenCalledOnce()
+      expect(harness.carrier.querySelector('iframe')).toBeNull()
+    } finally {
+      harness.runtime.stop()
     }
   })
 
@@ -864,7 +940,7 @@ describe('ChatRuntime', () => {
       kind: 'available',
       videoId: 'video-1',
       mode: 'live',
-      source: createBorrowSource(iframe),
+      ownership: 'borrowed',
     }
     const harness = createHarness({
       decisions: [available, { kind: 'pending', videoId: 'video-1', mode: 'live', canToggle: true }],
