@@ -1,4 +1,6 @@
+import { atom } from 'jotai'
 import type { RGBA } from '@/shared/settings/model'
+import { backgroundColorAtom, fontColorAtom } from '@/shared/state/overlaySelectors'
 import { contrast, luminance } from '../style/colorContrast'
 
 type RGB = Pick<RGBA, 'r' | 'g' | 'b'>
@@ -24,3 +26,5 @@ export const getControlPalette = (backgroundColor: RGBA, fontColor: RGBA) => {
     '--ylc-overlay-control-hover': rgba(ink, 0.1),
   }
 }
+
+export const controlPaletteAtom = atom(get => getControlPalette(get(backgroundColorAtom), get(fontColorAtom)))

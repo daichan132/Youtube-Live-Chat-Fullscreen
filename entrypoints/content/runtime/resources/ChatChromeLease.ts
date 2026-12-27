@@ -1,6 +1,6 @@
-import { hasNativeVisibleAncestry, isChromeElement } from '@/entrypoints/content/chat/shared/chatChromeVisibility'
+import { isChromeElement, readChatChrome, readChatLayout } from '@/entrypoints/content/chat/shared/chatChromeVisibility'
 import { hasOpenChatPurchaseUI, observeChatPurchaseUI } from '@/entrypoints/content/chat/shared/chatPurchaseActivity'
-import { isAccessibleNode } from '@/entrypoints/content/chat/shared/isAccessibleNode'
+import { getAccessibleIframeDocument, isAccessibleNode } from '@/entrypoints/content/chat/shared/isAccessibleNode'
 import {
   IFRAME_CHAT_ONLY_BOTTOM_PADDING_VAR,
   IFRAME_CHAT_ONLY_CLASS,
@@ -13,12 +13,8 @@ import {
 } from '@/entrypoints/content/features/YTDLiveChatIframe/constants/styleContract'
 import {
   chatChromeHeaderSelector,
-  chatChromeInputFallbackSelector,
-  chatChromeInputFallbackTags,
-  chatChromeInputPanelId,
   chatChromeSelector,
-  chatItemListRendererProbe,
-  chatRendererProbe,
+  chatDocumentTags,
   chatTextMessageTag,
 } from '@/entrypoints/content/platform/youtube/selectorCatalog'
 import { preserveChatScroll } from './ChatScrollAnchor'
@@ -38,31 +34,10 @@ const CHROME_CLASSES = [
 ]
 
 const isMoving = (body: HTMLElement) =>
-  [...body.querySelectorAll<HTMLElement>(`${chatRendererProbe.selectors[0]}, ${chatChromeSelector}`)].some(element =>
+  [...body.querySelectorAll<HTMLElement>(`${chatDocumentTags.renderer}, ${chatChromeSelector}`)].some(element =>
     // Read by name: the objects belong to the iframe, and jsdom has no animations.
     element.getAnimations?.().some(animation => 'transitionProperty' in animation && animation.playState === 'running'),
   )
-
-const getBody = (iframe: HTMLIFrameElement | null) => {
-  try {
-    return iframe?.contentDocument?.body ?? null
-  } catch {
-    return null
-  }
-}
-
-export const resolveChatOnlyChromeElements = (
-  body: HTMLElement,
-  candidates = [...body.querySelectorAll<HTMLElement>(chatChromeSelector)],
-) => {
-  const visible = candidates.filter(element => hasNativeVisibleAncestry(element, body, true))
-  const header = visible.find(element => element.localName === chatChromeHeaderSelector)
-  const input = visible.find(element => element.id === chatChromeInputPanelId)
-  const fallbacks = visible.filter(
-    element => chatChromeInputFallbackTags.includes(element.localName) && !element.parentElement?.closest(chatChromeInputFallbackSelector),
-  )
-  return [header, ...(input ? [input] : fallbacks)].filter((element): element is HTMLElement => element != null)
-}
 
 const clearMeasurements = (elements: HTMLElement[]) => {
   for (const element of elements) {
@@ -266,9 +241,9 @@ export const createChatChromeLease = (): ChatChromeLease => {
     if (content && node.contains(content)) return true
     if (node.nodeType !== Node.ELEMENT_NODE) return false
     const element = node as Element
-    if (element.localName === chatItemListRendererProbe.selectors[0]) return true
+    if (element.localName === chatDocumentTags.itemList) return true
     if (!element.childElementCount || element.localName.endsWith('-message-renderer')) return false
-    return element.querySelector(chatItemListRendererProbe.selectors[0]) !== null
+    return element.querySelector(chatDocumentTags.itemList) !== null
   }
 
   const affectsLayout = (mutation: MutationRecord) => {
@@ -292,7 +267,7 @@ export const createChatChromeLease = (): ChatChromeLease => {
       if (mutations.every(mutation => mutation.type === 'attributes')) return
       if (!body.classList.contains(IFRAME_CHAT_ONLY_CLASS)) return
       if (!mutations.some(mutation => mutationMayChangeChrome(mutation, elements))) return
-      const nextElements = resolveChatOnlyChromeElements(body)
+      const nextElements = readChatChrome(body).visible
       const chromeElements = [...new Set([...elements, ...nextElements])]
       const touchesChrome = mutations.some(mutation =>
         chromeElements.some(element => element === mutation.target || element.contains(mutation.target)),
@@ -310,16 +285,8 @@ export const createChatChromeLease = (): ChatChromeLease => {
   }
 
   const bind = (nextIframe: HTMLIFrameElement | null) => {
-    const nextBody = getBody(nextIframe)
-    let nextDocument = nextBody?.ownerDocument ?? null
-    if (!nextDocument) {
-      try {
-        nextDocument = nextIframe?.contentDocument ?? null
-      } catch {
-        // Cross-origin navigation is outside this document lease's ownership.
-      }
-    }
-    if (!isAccessibleNode(nextDocument)) nextDocument = null
+    const nextDocument = getAccessibleIframeDocument(nextIframe)
+    const nextBody = nextDocument?.body ?? null
     if (nextIframe === iframe && nextDocument === chatDocument && nextBody === body) {
       ensureTargetObserver()
       return false
@@ -387,12 +354,9 @@ export const createChatChromeLease = (): ChatChromeLease => {
     if (observedPurchase !== undefined) setPurchaseOpen(observedPurchase)
     const targetBody = body
     if (!targetBody || requestedIntent === 'inactive' || requestedIntent === 'hold') return
-    const candidates = [...targetBody.querySelectorAll<HTMLElement>(chatItemListRendererProbe.selectors[0])]
-    const visibleContent = candidates.find(element => hasNativeVisibleAncestry(element, targetBody, true))
-    const nextContent = visibleContent ?? candidates[0] ?? null
-    const nextVisible = visibleContent !== undefined
-    knownChrome = [...targetBody.querySelectorAll<HTMLElement>(chatChromeSelector)]
-    const nextChrome = resolveChatOnlyChromeElements(targetBody, knownChrome)
+    const { content: nextContent, contentVisible: nextVisible, chrome } = readChatLayout(targetBody)
+    knownChrome = chrome.candidates
+    const nextChrome = chrome.visible
     if (content !== nextContent || contentVisible !== nextVisible) {
       clearChromePresentation()
     } else if (!sameElements(visibleChrome, nextChrome) && targetBody.classList.contains(IFRAME_CHAT_ONLY_MODE_CLASS)) {

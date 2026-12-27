@@ -1,4 +1,4 @@
-import { isAccessibleNode } from '../chat/shared/isAccessibleNode'
+import { getAccessibleIframeDocument, isAccessibleNode } from '../chat/shared/isAccessibleNode'
 
 type OverlayScope = Element | Document | ShadowRoot
 
@@ -10,13 +10,7 @@ export const observeOverlayChatDocument = (scope: OverlayScope, attach: (frame: 
 
   const bind = () => {
     const nextFrame = scope.querySelector<HTMLIFrameElement>('iframe[data-ylc-chat]')
-    let nextDocument: Document | null = null
-    try {
-      nextDocument = nextFrame?.contentDocument ?? null
-    } catch {
-      // Native navigation can temporarily make the borrowed document inaccessible.
-    }
-    if (!isAccessibleNode(nextDocument)) nextDocument = null
+    const nextDocument = getAccessibleIframeDocument(nextFrame)
     if (nextFrame === frame && nextDocument === chatDocument) return
     if (isAccessibleNode(chatDocument)) release?.()
     release = undefined

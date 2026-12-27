@@ -2,34 +2,33 @@ import { useAtomValue } from 'jotai'
 import { type CSSProperties, useCallback, useId, useState } from 'react'
 import { CHAT_PANEL_LAYER } from '@/shared/constants/zIndex'
 import { useT } from '@/shared/i18n/react'
-import { effectiveProfileAtom } from '@/shared/state'
+import { backgroundColorAtom, blurAtom } from '@/shared/state/overlaySelectors'
 import { useChatRuntimeInstance } from '../runtime/ChatRuntimeContext'
-import { getControlPalette } from './controlPalette'
-import { useChatInputFocus } from './useChatInputFocus'
-import { useChatPurchaseActivity } from './useChatPurchaseActivity'
+import { controlPaletteAtom } from './controlPalette'
+import { type ChatActivityHandlers, useChatActivity } from './useChatActivity'
 
-type ChatViewportProps = {
+type ChatViewportProps = ChatActivityHandlers & {
   loading: boolean
   visible: boolean
   purchaseActive?: boolean
-  onPurchaseActivityChange?: (active: boolean) => void
-  onInputFocusChange?: (focused: boolean) => void
 }
 
 const LOADING_OVERLAY_STYLE = {
   zIndex: CHAT_PANEL_LAYER.interactionOverlay,
 } as const
 
-const ignorePurchaseActivity = (_active: boolean) => {}
-const ignoreInputFocus = (_focused: boolean) => {}
+const LoadingBubble = () => {
+  const palette = useAtomValue(controlPaletteAtom)
+  return (
+    <div className='ylc-loading-bubble' style={palette as CSSProperties}>
+      <span />
+      <span />
+      <span />
+    </div>
+  )
+}
 
-export const ChatViewport = ({
-  loading,
-  visible,
-  purchaseActive = false,
-  onPurchaseActivityChange = ignorePurchaseActivity,
-  onInputFocusChange = ignoreInputFocus,
-}: ChatViewportProps) => {
+export const ChatViewport = ({ loading, visible, purchaseActive = false, ...activity }: ChatViewportProps) => {
   const chatRuntime = useChatRuntimeInstance()
   const t = useT()
   const carrierId = useId()
@@ -41,13 +40,12 @@ export const ChatViewport = ({
     },
     [chatRuntime],
   )
-  useChatPurchaseActivity(carrier, onPurchaseActivityChange)
-  useChatInputFocus(carrier, onInputFocusChange)
-  const appearance = useAtomValue(effectiveProfileAtom).appearance
+  useChatActivity(carrier, activity)
+  const backgroundColor = useAtomValue(backgroundColorAtom)
+  const blur = useAtomValue(blurAtom)
   const showLoading = loading && !purchaseActive
   const chatVisible = visible && !showLoading
-  const backgroundColor = appearance.backgroundColor
-  const backdropFilter = appearance.blur > 0 ? `blur(${appearance.blur}px)` : 'none'
+  const backdropFilter = blur > 0 ? `blur(${blur}px)` : 'none'
 
   return (
     <>
@@ -76,11 +74,7 @@ export const ChatViewport = ({
           style={LOADING_OVERLAY_STYLE}
         >
           {/* The chat's own colors may be see-through. Those of its controls stay readable over any video. */}
-          <div className='ylc-loading-bubble' style={getControlPalette(backgroundColor, appearance.fontColor) as CSSProperties}>
-            <span />
-            <span />
-            <span />
-          </div>
+          <LoadingBubble />
         </div>
       ) : null}
       {/* <output> carries an implicit role=status. A live region announces its content, never its name, and

@@ -3,6 +3,7 @@ import {
   IFRAME_CHAT_ONLY_CLASS,
   IFRAME_CHAT_ONLY_TARGET_HEIGHT_VAR,
 } from '@/entrypoints/content/features/YTDLiveChatIframe/constants/styleContract'
+import { readChatLayout } from '../chat/shared/chatChromeVisibility'
 import { chatChromeSelector } from '../platform/youtube/selectorCatalog'
 import { createChatChromeLease } from './resources/ChatChromeLease'
 
@@ -21,6 +22,60 @@ afterEach(() => {
 })
 
 describe('chat chrome mutation work', () => {
+  it('keeps native priority and document order for retained panels and mixed fallback inputs', () => {
+    const { doc } = createIframeDocument()
+    doc.body.innerHTML = `
+      <yt-live-chat-item-list-renderer hidden></yt-live-chat-item-list-renderer>
+      <yt-live-chat-item-list-renderer id="active"></yt-live-chat-item-list-renderer>
+      <yt-live-chat-header-renderer hidden></yt-live-chat-header-renderer>
+      <yt-live-chat-header-renderer id="header"></yt-live-chat-header-renderer>
+      <div id="input-panel" hidden></div>
+      <yt-live-chat-sign-in-prompt-renderer id="signin"></yt-live-chat-sign-in-prompt-renderer>
+      <yt-live-chat-restricted-participation-renderer id="restricted">
+        <yt-live-chat-message-input-renderer id="nested"></yt-live-chat-message-input-renderer>
+      </yt-live-chat-restricted-participation-renderer>
+      <yt-live-chat-message-input-renderer id="composer"></yt-live-chat-message-input-renderer>
+      <div id="input-panel"></div>`
+    const layout = readChatLayout(doc.body)
+    expect(layout.content?.id).toBe('active')
+    expect(layout.chrome.visible).toEqual([doc.getElementById('header'), doc.body.lastElementChild])
+    doc.body.lastElementChild?.remove()
+    expect(readChatLayout(doc.body).chrome.visible.map(element => element.id)).toEqual(['header', 'signin', 'restricted', 'composer'])
+  })
+
+  it('reads shared layout ancestors once per update and picks up synchronous visibility changes', () => {
+    const { iframe, doc } = createIframeDocument()
+    const view = doc.defaultView
+    if (!view) throw new Error('Missing iframe view')
+    doc.body.innerHTML = `
+      <yt-live-chat-renderer>
+        <yt-live-chat-header-renderer></yt-live-chat-header-renderer>
+        <yt-live-chat-item-list-renderer></yt-live-chat-item-list-renderer>
+        <div id="input-panel"></div>
+      </yt-live-chat-renderer>`
+    const renderer = doc.body.firstElementChild as HTMLElement
+    const lease = createChatChromeLease()
+    try {
+      lease.sync(iframe, 'collapsed')
+      const readStyle = vi.spyOn(view, 'getComputedStyle')
+      const query = vi.spyOn(doc.body, 'querySelectorAll')
+      lease.sync(iframe, 'collapsed')
+      expect(doc.body).toHaveClass(IFRAME_CHAT_ONLY_CLASS)
+      expect(readStyle.mock.calls.filter(([element]) => element === renderer)).toHaveLength(1)
+      expect(readStyle.mock.calls.filter(([element]) => element === doc.body)).toHaveLength(1)
+      expect(query).not.toHaveBeenCalledWith(chatChromeSelector)
+
+      renderer.style.display = 'none'
+      lease.sync(iframe, 'collapsed')
+      expect(doc.body).not.toHaveClass(IFRAME_CHAT_ONLY_CLASS)
+      renderer.style.display = ''
+      lease.sync(iframe, 'collapsed')
+      expect(doc.body).toHaveClass(IFRAME_CHAT_ONLY_CLASS)
+    } finally {
+      lease.release()
+    }
+  })
+
   it('resolves chrome and purchase controls once on attachment and measures both edges before writing heights', () => {
     const { iframe, doc } = createIframeDocument()
     const header = doc.createElement('yt-live-chat-header-renderer')
@@ -41,7 +96,8 @@ describe('chat chrome mutation work', () => {
       expect(input.style.getPropertyValue(IFRAME_CHAT_ONLY_TARGET_HEIGHT_VAR)).toBe('64px')
       expect(inputRead).toHaveBeenCalledBefore(headerWrite)
       expect(offerRead).toHaveBeenCalledOnce()
-      expect(query.mock.calls.filter(([value]) => value === chatChromeSelector)).toHaveLength(1)
+      expect(query.mock.calls.filter(([value]) => value === '#input-panel')).toHaveLength(1)
+      expect(inputRead).toHaveBeenCalledOnce()
     } finally {
       lease.release()
     }

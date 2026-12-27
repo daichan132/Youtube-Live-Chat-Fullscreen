@@ -11,23 +11,30 @@ const isVisible = (element: Element, rect: DOMRect) => {
   return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0'
 }
 
-export const collectPlayerObstacles = (player: HTMLElement, settingsOpen: boolean): PlayerObstacle[] => {
+export const queryPlayerObstacleTargets = (player: HTMLElement) =>
+  playerObstacleSources.flatMap(({ kind, probe }) =>
+    queryAllProbes<HTMLElement>(player, probe).elements.map(element => ({ kind, element })),
+  )
+
+export const collectPlayerObstacles = (
+  player: HTMLElement,
+  settingsOpen: boolean,
+  targets = queryPlayerObstacleTargets(player),
+): PlayerObstacle[] => {
   const playerRect = player.getBoundingClientRect()
   const obstacles: PlayerObstacle[] = []
-  for (const { kind, probe } of playerObstacleSources) {
-    for (const element of queryAllProbes<HTMLElement>(player, probe).elements) {
-      const rect = element.getBoundingClientRect()
-      if (!isVisible(element, rect)) continue
-      obstacles.push({
-        kind,
-        rect: {
-          x: rect.left - playerRect.left,
-          y: rect.top - playerRect.top,
-          width: rect.width,
-          height: rect.height,
-        },
-      })
-    }
+  for (const { kind, element } of targets) {
+    const rect = element.getBoundingClientRect()
+    if (!isVisible(element, rect)) continue
+    obstacles.push({
+      kind,
+      rect: {
+        x: rect.left - playerRect.left,
+        y: rect.top - playerRect.top,
+        width: rect.width,
+        height: rect.height,
+      },
+    })
   }
 
   if (settingsOpen) {

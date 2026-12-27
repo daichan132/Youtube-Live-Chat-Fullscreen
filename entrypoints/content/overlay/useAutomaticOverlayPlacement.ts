@@ -1,6 +1,6 @@
 import { type RefObject, useCallback, useRef, useState } from 'react'
 import type { GeometryReferenceSize, PixelChatGeometry } from '@/shared/settings/chatGeometry'
-import { collectPlayerObstacles, type PlayerObstacle } from '../platform/youtube/collectPlayerObstacles'
+import { collectPlayerObstacles, type PlayerObstacle, queryPlayerObstacleTargets } from '../platform/youtube/collectPlayerObstacles'
 import { playerObstacleBoundarySelector } from '../platform/youtube/selectorCatalog'
 import { chooseAutoSafePlacement, shouldApplyAutoSafePlacement } from './autoSafeArea'
 import type { OverlayInteractionState } from './useOverlayInteraction'
@@ -10,11 +10,37 @@ type ObstacleSnapshot = {
   viewport: GeometryReferenceSize
   settingsOpen: boolean
   obstacles: PlayerObstacle[]
-  signature: string
 }
 
-const nodeMatchesOrContainsPlayerObstacle = (node: Node) =>
-  node instanceof Element && (node.matches(playerObstacleBoundarySelector) || node.querySelector(playerObstacleBoundarySelector) !== null)
+type ObstacleTargets = ReturnType<typeof queryPlayerObstacleTargets>
+
+const equalObstacles = (current: PlayerObstacle[], previous: PlayerObstacle[] | undefined) =>
+  previous?.length === current.length &&
+  current.every(({ kind, rect }, index) => {
+    const other = previous[index]
+    return (
+      other?.kind === kind &&
+      other.rect.x === rect.x &&
+      other.rect.y === rect.y &&
+      other.rect.width === rect.width &&
+      other.rect.height === rect.height
+    )
+  })
+
+const changedElementsInclude = (mutation: MutationRecord, matches?: (element: Element) => boolean) => {
+  for (const nodes of [mutation.addedNodes, mutation.removedNodes]) {
+    for (const node of nodes) if (node instanceof Element && (!matches || matches(node))) return true
+  }
+  return false
+}
+
+const matchesOrContainsPlayerObstacle = (element: Element) =>
+  element.matches(playerObstacleBoundarySelector) || element.querySelector(playerObstacleBoundarySelector) !== null
+
+// Every obstacle selector tests a descendant's own classes. Player state and
+// replacement text can affect the bounds without changing the set of targets.
+const changesObstacleTargets = (mutation: MutationRecord, player: HTMLElement) =>
+  mutation.type === 'childList' ? changedElementsInclude(mutation) : mutation.attributeName === 'class' && mutation.target !== player
 
 const mutationTargetTouchesPlayerObstacle = (target: Node, player: HTMLElement) => {
   const element = target instanceof Element ? target : target.parentElement
@@ -34,7 +60,7 @@ export const mutationTouchesPlayerObstacle = (mutation: MutationRecord, player: 
     )
   }
   if (mutationTargetTouchesPlayerObstacle(mutation.target, player)) return true
-  return [...mutation.addedNodes, ...mutation.removedNodes].some(nodeMatchesOrContainsPlayerObstacle)
+  return changedElementsInclude(mutation, matchesOrContainsPlayerObstacle)
 }
 
 export const useAutomaticOverlayPlacement = ({
@@ -69,11 +95,14 @@ export const useAutomaticOverlayPlacement = ({
   const [autoPlacementComplete, setAutoPlacementComplete] = useState(false)
   const obstacleSnapshotRef = useRef<ObstacleSnapshot | null>(null)
 
-  const measureObstacles = useCallback((): ObstacleSnapshot | null => {
-    if (!playerElement) return null
-    const obstacles = collectPlayerObstacles(playerElement, settingsOpen)
-    return { player: playerElement, viewport, settingsOpen, obstacles, signature: JSON.stringify(obstacles) }
-  }, [playerElement, settingsOpen, viewport])
+  const measureObstacles = useCallback(
+    (targets?: ObstacleTargets): ObstacleSnapshot | null => {
+      if (!playerElement) return null
+      const obstacles = collectPlayerObstacles(playerElement, settingsOpen, targets)
+      return { player: playerElement, viewport, settingsOpen, obstacles }
+    },
+    [playerElement, settingsOpen, viewport],
+  )
 
   const reset = useCallback(() => {
     autoRepositionedRef.current = false
@@ -82,27 +111,24 @@ export const useAutomaticOverlayPlacement = ({
   }, [pinned, playerElement])
 
   const observe = useCallback(() => {
-    if (!playerElement || pinned || autoPlacementComplete) return
+    if (!playerElement || pinned || autoPlacementComplete || typeof MutationObserver === 'undefined') return
     let scheduledFrame: number | null = null
-    const mutationObserver =
-      pinned || typeof MutationObserver === 'undefined'
-        ? null
-        : new MutationObserver(mutations => {
-            if (!mutations.some(mutation => mutationTouchesPlayerObstacle(mutation, playerElement))) return
-            if (scheduledFrame !== null) return
-            scheduledFrame = requestAnimationFrame(() => {
-              scheduledFrame = null
-              const snapshot = measureObstacles()
-              if (!snapshot) return
-              const previous = obstacleSnapshotRef.current
-              obstacleSnapshotRef.current = snapshot
-              // Playback updates progress and time inside the controls even
-              // when their occupied area stays fixed. Publish only new bounds.
-              if (snapshot.signature === previous?.signature) return
-              setObstacleRevision(revision => revision + 1)
-            })
-          })
-    mutationObserver?.observe(playerElement, {
+    let targets: ObstacleTargets | undefined
+    const mutationObserver = new MutationObserver(mutations => {
+      // Invalidate even when an earlier mutation already scheduled a frame.
+      if (targets && mutations.some(mutation => changesObstacleTargets(mutation, playerElement))) targets = undefined
+      if (scheduledFrame !== null || !mutations.some(mutation => mutationTouchesPlayerObstacle(mutation, playerElement))) return
+      scheduledFrame = requestAnimationFrame(() => {
+        scheduledFrame = null
+        targets ??= queryPlayerObstacleTargets(playerElement)
+        const snapshot = measureObstacles(targets)
+        if (!snapshot) return
+        const previous = obstacleSnapshotRef.current
+        obstacleSnapshotRef.current = snapshot
+        if (!equalObstacles(snapshot.obstacles, previous?.obstacles)) setObstacleRevision(revision => revision + 1)
+      })
+    })
+    mutationObserver.observe(playerElement, {
       attributes: true,
       attributeFilter: ['aria-hidden', 'class', 'hidden', 'style'],
       characterData: true,
@@ -110,7 +136,7 @@ export const useAutomaticOverlayPlacement = ({
       subtree: true,
     })
     return () => {
-      mutationObserver?.disconnect()
+      mutationObserver.disconnect()
       if (scheduledFrame !== null) cancelAnimationFrame(scheduledFrame)
     }
   }, [pinned, playerElement, autoPlacementComplete, measureObstacles])

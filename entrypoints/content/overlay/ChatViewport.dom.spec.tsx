@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import { Provider } from 'jotai'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CHAT_PROFILE } from '@/shared/settings/defaults'
@@ -82,5 +82,43 @@ describe('ChatViewport', () => {
     rerender(<ChatViewport loading visible />)
     expect(container.querySelector<HTMLElement>('[data-ylc-chat-viewport]')?.style.opacity).toBe('0')
     expect(container.querySelector('[data-ylc-loading-overlay]')).not.toBeNull()
+  })
+
+  it('resolves a loaded iframe once for focus and offers, clearing only focus on inaccessible navigation', async () => {
+    const focus = vi.fn()
+    const purchase = vi.fn()
+    const { container, unmount } = renderWithStore(
+      <ChatViewport loading={false} visible onInputFocusChange={focus} onPurchaseActivityChange={purchase} />,
+      store,
+    )
+    const carrier = container.querySelector<HTMLElement>('[data-ylc-iframe-carrier]')
+    if (!carrier) throw new Error('Missing iframe carrier')
+    const iframe = document.createElement('iframe')
+    carrier.append(iframe)
+    const chat = iframe.contentDocument
+    if (!chat) throw new Error('Missing chat document')
+    const offer = chat.createElement('ytd-sponsorships-gift-offer-renderer')
+    const input = chat.createElement('input')
+    chat.body.append(offer, input)
+    vi.spyOn(chat, 'hasFocus').mockReturnValue(true)
+    vi.spyOn(offer, 'getBoundingClientRect').mockReturnValue({ width: 360, height: 400 } as DOMRect)
+    const findFrame = vi.spyOn(carrier, 'querySelector')
+    act(() => {
+      iframe.dispatchEvent(new Event('load'))
+      input.focus()
+    })
+    expect(findFrame).toHaveBeenCalledOnce()
+    expect(focus).toHaveBeenLastCalledWith(true)
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(purchase).toHaveBeenLastCalledWith(true)
+
+    Object.defineProperty(iframe, 'contentDocument', { configurable: true, get: () => null })
+    act(() => iframe.dispatchEvent(new Event('load')))
+    expect(focus).toHaveBeenLastCalledWith(false)
+    expect(purchase).toHaveBeenLastCalledWith(true)
+    unmount()
+    expect(purchase).toHaveBeenLastCalledWith(false)
   })
 })

@@ -54,6 +54,34 @@ afterEach(() => {
 })
 
 describe('YouTube archive control observation', () => {
+  it('checks each control area once without confusing document order and fallback priority', () => {
+    const host = createHost()
+    const container = document.createElement('div')
+    container.id = 'chat-container'
+    host.before(container)
+    const early = sidebarButton(container, 'Show chat')
+    const preferred = sidebarButton(host, 'Show chat')
+    const { player, button } = playerButton('Show chat')
+    player.insertAdjacentHTML(
+      'afterbegin',
+      '<button-view-model><button aria-pressed="false" aria-label="Chat replay"></button></button-view-model>',
+    )
+    const outside = player.firstElementChild?.firstElementChild
+    const searches = vi.spyOn(document, 'querySelectorAll')
+
+    const result = collectArchiveChatControls(host)
+    expect(result.sidebar?.element).toBe(preferred)
+    expect(result.sidebar?.probeId).toBe('chat.archive.sidebar.v1.1')
+    expect(result.player?.element).toBe(button)
+    expect(result.player?.probeId).toBe('chat.archive.player.v2.1')
+    expect(result.replay?.element).toBe(outside)
+    expect(result.replay?.probeId).toBe('chat.archive.player.v2.4')
+    expect(searches.mock.calls.length).toBeLessThanOrEqual(3)
+
+    preferred.remove()
+    expect(collectArchiveChatControls(host).sidebar?.element).toBe(early)
+  })
+
   it('prefers a laid-out control and carries provenance without losing separate replay evidence', () => {
     const host = createHost()
     const visible = sidebarButton(host, 'Show chat')

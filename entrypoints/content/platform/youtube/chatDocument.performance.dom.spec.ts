@@ -15,14 +15,22 @@ describe('chat availability observation', () => {
       '<yt-live-chat-renderer><yt-live-chat-item-list-renderer></yt-live-chat-item-list-renderer></yt-live-chat-renderer>',
     )
     const query = vi.spyOn(doc, 'querySelector')
+    const tags = vi.spyOn(doc, 'getElementsByTagName')
     const bodyText = vi.spyOn(doc.body, 'textContent', 'get')
 
     for (let index = 0; index < 100; index += 1) {
       expect(observeLiveChatDocument(doc)).toEqual({ ready: true, unavailable: false })
     }
 
-    expect(query.mock.calls.length).toBeLessThanOrEqual(300)
+    expect(query).not.toHaveBeenCalled()
+    expect(tags.mock.calls).toHaveLength(300)
     expect(bodyText).not.toHaveBeenCalled()
+
+    const unavailable = doc.createElement('yt-live-chat-unavailable-message-renderer')
+    doc.body.append(unavailable)
+    expect(observeLiveChatDocument(doc)).toEqual({ ready: true, unavailable: true })
+    unavailable.remove()
+    expect(observeLiveChatDocument(doc)).toEqual({ ready: true, unavailable: false })
 
     // YouTube can replace a ready replay with a localized error document.
     doc.body.innerHTML = '<yt-live-chat-message-renderer>チャットは利用できません</yt-live-chat-message-renderer>'

@@ -9,19 +9,15 @@ import {
 } from '@/shared/settings/storageKeys'
 import {
   chatSettingsStateAtom,
+  commitGeometryAtom,
   EMPTY_MESSAGES,
   editorSessionStateAtom,
   effectiveProfileAtom,
   globalSettingsStateAtom,
   localeStateAtom,
-} from '@/shared/state/atoms'
-import {
-  commitGeometryAtom,
-  commitStylePatchAtom,
-  finishStyleGestureAtom,
-  previewStylePatchAtom,
   setThemeModeAtom,
-} from '@/shared/state/commands'
+} from '@/shared/state/atoms'
+import { commitStylePatchAtom, finishStyleGestureAtom, previewStylePatchAtom } from '@/shared/state/commands'
 import { type AppRuntime, createAppRuntime } from './createAppRuntime'
 
 const deferred = () => {

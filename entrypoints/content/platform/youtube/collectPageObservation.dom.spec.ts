@@ -1,7 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { YLC_OWNED_ATTR, YLC_SOURCE_ATTR, YLC_SOURCE_LIVE } from '@/entrypoints/content/chat/shared/iframeDom'
 import { collectPageObservation } from './collectPageObservation'
-import { archivePlayerChatToggleProbe, archiveSidebarOpenControlProbe, nativeChatHostProbe, nativeChatIframeProbe } from './selectorCatalog'
+import {
+  archivePlayerChatToggleProbe,
+  archivePlayerControlGroups,
+  archiveSidebarOpenControlProbe,
+  nativeChatHostProbe,
+  nativeChatIframeProbe,
+  nativeChatOpenSlotProbe,
+} from './selectorCatalog'
 
 describe('collectPageObservation', () => {
   afterEach(() => {
@@ -50,7 +57,12 @@ describe('collectPageObservation', () => {
       </ytd-live-chat-frame>`
     const query = vi.spyOn(document, 'querySelectorAll')
     expect(collectPageObservation().targets.archiveOpenControl).toBeNull()
-    for (const selector of [...archiveSidebarOpenControlProbe.selectors, ...archivePlayerChatToggleProbe.selectors]) {
+    for (const selector of [
+      ...nativeChatOpenSlotProbe.selectors,
+      ...archivePlayerControlGroups.map(group => group.root),
+      ...archiveSidebarOpenControlProbe.selectors,
+      ...archivePlayerChatToggleProbe.selectors,
+    ]) {
       expect(query).not.toHaveBeenCalledWith(selector)
     }
   })

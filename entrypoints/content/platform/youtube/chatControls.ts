@@ -1,6 +1,8 @@
 import { getCurrentLiveChatHost, isChatHostForCurrentVideo } from '../../chat/shared/iframeDom'
 import {
   archivePlayerChatToggleProbe,
+  archivePlayerControlGroups,
+  archiveSidebarButtonSelector,
   archiveSidebarOpenControlProbe,
   chatControlMetadataBoundaryProbe,
   closestProbe,
@@ -77,12 +79,26 @@ const isControlVisible = (element: HTMLElement) => {
   return style.display !== 'none' && style.visibility !== 'hidden' && element.getClientRects().length > 0
 }
 
-const collectControls = (probe: SelectorProbe, host: HTMLElement, requireChatLabel: boolean) => {
+// Search small native subtrees, retaining the catalog's fallback order and
+// document order within each fallback. SPA handoffs can leave multiple roots.
+const sidebarTargets = (slots: HTMLElement[]) => {
+  if (slots.length === 0) return []
+  const candidates = slots.flatMap(slot => [slot, ...slot.querySelectorAll<HTMLElement>(archiveSidebarButtonSelector)])
+  return archiveSidebarOpenControlProbe.selectors.map(selector => candidates.filter(target => target.matches(selector)))
+}
+
+const playerTargets = () =>
+  archivePlayerControlGroups.flatMap(({ root, selectors }) => {
+    const roots = [...document.querySelectorAll<HTMLElement>(root)]
+    return selectors.map(selector => roots.flatMap(element => [...element.querySelectorAll<HTMLElement>(selector)]))
+  })
+
+const collectControls = (probe: SelectorProbe, targets: HTMLElement[][], host: HTMLElement, requireChatLabel: boolean) => {
   const seen = new Set<HTMLElement>()
   const controls: ArchiveChatControl[] = []
   let hasDisabledControl = false
-  for (const [index, selector] of probe.selectors.entries()) {
-    for (const target of document.querySelectorAll<HTMLElement>(selector)) {
+  for (const [index, group] of targets.entries()) {
+    for (const target of group) {
       // Resolve an icon-button wrapper to its actual control. Otherwise a
       // disabled child skipped by one selector could reappear as its wrapper.
       const buttons = target.matches('button') ? [target] : [...target.querySelectorAll<HTMLElement>('button')]
@@ -115,20 +131,22 @@ const preferVisible = (controls: readonly ArchiveChatControl[]) => controls.find
 export const collectArchiveChatControls = (host: YouTubeLiveChatFrameElement | null = getCurrentLiveChatHost()) => {
   // Neither sidebar nor player controls are actionable without a current native host.
   if (!host) return { sidebar: null, player: null, native: null, replay: null, fallbackHost: null, canOpen: false }
-  const sidebarResult = collectControls(archiveSidebarOpenControlProbe, host, false)
-  const playerResult = collectControls(archivePlayerChatToggleProbe, host, true)
+  const slots = queryAllProbes<HTMLElement>(document, nativeChatOpenSlotProbe).elements
+  const sidebarResult = collectControls(archiveSidebarOpenControlProbe, sidebarTargets(slots), host, false)
+  const playerResult = collectControls(archivePlayerChatToggleProbe, playerTargets(), host, true)
   const sidebar = preferVisible(sidebarResult.controls)
   const player = preferVisible(playerResult.controls)
   const native = sidebar ?? player
   const replay =
     preferVisible(sidebarResult.controls.filter(control => control.replay)) ??
     preferVisible(playerResult.controls.filter(control => control.replay))
-  const slots = queryAllProbes<HTMLElement>(host, nativeChatOpenSlotProbe).elements
-  const hasSlotControl = slots.some(slot => slot.matches(clickableSelector) || slot.querySelector(clickableSelector) !== null)
+  const hasHostToggle = typeof host.onShowHideChat === 'function'
+  const hostSlots = hasHostToggle ? queryAllProbes<HTMLElement>(host, nativeChatOpenSlotProbe).elements : []
+  const hasSlotControl = hostSlots.some(slot => slot.matches(clickableSelector) || slot.querySelector(clickableSelector) !== null)
   // A host method supports text-only/unfinished YouTube UI. It is not a way
   // to bypass a known disabled control that the adapter deliberately rejected.
   const fallbackHost =
-    typeof host.onShowHideChat === 'function' &&
+    hasHostToggle &&
     !hasSlotControl &&
     !sidebarResult.hasDisabledControl &&
     !playerResult.hasDisabledControl &&
@@ -141,6 +159,6 @@ export const collectArchiveChatControls = (host: YouTubeLiveChatFrameElement | n
     native,
     replay,
     fallbackHost,
-    canOpen: native !== null || Boolean(fallbackHost && slots.some(slot => (slot.textContent?.trim().length ?? 0) > 0)),
+    canOpen: native !== null || Boolean(fallbackHost && hostSlots.some(slot => (slot.textContent?.trim().length ?? 0) > 0)),
   }
 }

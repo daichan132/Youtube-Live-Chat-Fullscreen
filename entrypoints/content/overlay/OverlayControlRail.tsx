@@ -14,8 +14,7 @@ import {
 import { TbAdjustmentsHorizontal, TbArrowsMove, TbGripVertical } from '@/shared/components/icons'
 import { CHAT_PANEL_LAYER } from '@/shared/constants/zIndex'
 import { useLocaleCode, useLocaleDirection, useT } from '@/shared/i18n/react'
-import { effectiveProfileAtom } from '@/shared/state'
-import { getControlPalette } from './controlPalette'
+import { controlPaletteAtom } from './controlPalette'
 import { OverlayPlacementPanel } from './OverlayPlacementPanel'
 import { useOverlayMenuDismiss } from './useOverlayMenuDismiss'
 import { useOverlayTooltipDismiss } from './useOverlayTooltipDismiss'
@@ -85,8 +84,7 @@ export const OverlayControlRail = ({
   canMoveBy,
   canResizeBy,
 }: OverlayControlRailProps) => {
-  const { backgroundColor, fontColor } = useAtomValue(effectiveProfileAtom).appearance
-  const controlPalette = getControlPalette(backgroundColor, fontColor)
+  const controlPalette = useAtomValue(controlPaletteAtom)
   const t = useT()
   const localeCode = useLocaleCode()
   const direction = useLocaleDirection()

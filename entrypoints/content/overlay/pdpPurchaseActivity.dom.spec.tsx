@@ -6,7 +6,7 @@ import {
 } from '@/entrypoints/content/features/YTDLiveChatIframe/constants/styleContract'
 import { hasOpenChatPurchaseUI } from '../chat/shared/chatPurchaseActivity'
 import { createChatChromeLease } from '../runtime/resources/ChatChromeLease'
-import { useChatPurchaseActivity } from './useChatPurchaseActivity'
+import { useChatActivity } from './useChatActivity'
 
 const disposals: Array<() => void> = []
 const settleMutations = async () => {
@@ -53,7 +53,7 @@ describe('native PDP purchase presentation', () => {
     const { carrier, iframe, body } = createCarrier()
     mountPdpFlow(body)
     const onChange = vi.fn()
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
     const chrome = createChatChromeLease()
     disposals.push(() => chrome.release())
 
@@ -71,7 +71,7 @@ describe('native PDP purchase presentation', () => {
     vi.spyOn(collection, 'getBoundingClientRect').mockReturnValue({ width: 360, height: 400 } as DOMRect)
     body.append(collection)
     const onChange = vi.fn()
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
     expect(onChange).toHaveBeenLastCalledWith(true)
     onChange.mockClear()
 
@@ -89,7 +89,7 @@ describe('native PDP purchase presentation', () => {
     const { carrier, body } = createCarrier()
     const { main, footer } = mountPdpFlow(body)
     const onChange = vi.fn()
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
     expect(onChange).toHaveBeenLastCalledWith(true)
     onChange.mockClear()
 
@@ -113,7 +113,7 @@ describe('native PDP purchase presentation', () => {
     }
     const onChange = vi.fn()
 
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
 
     expect(hasOpenChatPurchaseUI(body)).toBe(false)
     expect(onChange).toHaveBeenLastCalledWith(false)
@@ -125,7 +125,7 @@ describe('native PDP purchase presentation', () => {
       <yt-gift-message-view-model><div id="content"><yt-attributed-string id="message-v2">Gift sent</yt-attributed-string></div></yt-gift-message-view-model>`
     const onChange = vi.fn()
 
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
 
     expect(hasOpenChatPurchaseUI(body)).toBe(false)
     expect(onChange).toHaveBeenLastCalledWith(false)

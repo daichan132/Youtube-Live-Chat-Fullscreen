@@ -38,7 +38,7 @@ export const chatPurchaseInputProbe = {
 // Chat chrome uses these same native tags for layout and purchase visibility.
 export const chatChromeHeaderSelector = 'yt-live-chat-header-renderer'
 export const chatChromeInputPanelId = 'input-panel'
-const chatChromeInputPanelSelector = `#${chatChromeInputPanelId}`
+export const chatChromeInputPanelSelector = `#${chatChromeInputPanelId}`
 export const chatChromeInputFallbackTags: readonly string[] = [
   chatMessageInputTag,
   chatRestrictedParticipationTag,
@@ -85,7 +85,15 @@ export const nativeChatIframeProbe = {
   probeId: 'chat.iframe.v2',
   selectors: ['#chatframe', 'ytd-live-chat-frame iframe.ytd-live-chat-frame'],
 } as const
-export const chatRendererProbe = { probeId: 'chat.renderer.v1', selectors: ['yt-live-chat-renderer'] } as const
+// Readiness checks use live tag collections. Keep their names and the selectors
+// used for mutation boundaries and diagnostics in sync.
+export const chatDocumentTags = {
+  renderer: 'yt-live-chat-renderer',
+  itemList: 'yt-live-chat-item-list-renderer',
+  unavailable: 'yt-live-chat-unavailable-message-renderer',
+  status: 'yt-live-chat-message-renderer',
+} as const
+export const chatRendererProbe = { probeId: 'chat.renderer.v1', selectors: [chatDocumentTags.renderer] } as const
 export const chatBaseStylesheetProbe = {
   probeId: 'chat.base-stylesheet.v1',
   selectors: ['link#base-css[rel~="stylesheet"]'],
@@ -94,20 +102,20 @@ export const collapsedPinnedMessageContentProbe = {
   probeId: 'chat.pinned-message-content.v1',
   selectors: [`yt-live-chat-banner-renderer ${chatTextMessageTag}[in-collapsed-banner] #content`],
 } as const
-export const chatItemListRendererProbe = { probeId: 'chat.item-list.v1', selectors: ['yt-live-chat-item-list-renderer'] } as const
+export const chatItemListRendererProbe = { probeId: 'chat.item-list.v1', selectors: [chatDocumentTags.itemList] } as const
 export const chatMessageScrollerProbe = {
   probeId: 'chat.message-scroller.v1',
-  selectors: ['yt-live-chat-item-list-renderer #item-scroller'],
+  selectors: [`${chatDocumentTags.itemList} #item-scroller`],
 } as const
 export const chatMessageItemProbe = {
   probeId: 'chat.message-item.v1',
-  selectors: ['yt-live-chat-item-list-renderer #items > *'],
+  selectors: [`${chatDocumentTags.itemList} #items > *`],
 } as const
 export const chatUnavailableMessageProbe = {
   probeId: 'chat.unavailable-message.v1',
-  selectors: ['yt-live-chat-unavailable-message-renderer'],
+  selectors: [chatDocumentTags.unavailable],
 } as const
-export const chatStatusMessageProbe = { probeId: 'chat.status-message.v1', selectors: ['yt-live-chat-message-renderer'] } as const
+export const chatStatusMessageProbe = { probeId: 'chat.status-message.v1', selectors: [chatDocumentTags.status] } as const
 export const fullscreenButtonProbe = { probeId: 'controls.fullscreen.v1', selectors: ['button.ytp-fullscreen-button'] } as const
 export const liveTimeDisplayProbe = {
   probeId: 'player.live-time.v1',
@@ -188,25 +196,22 @@ export const runtimeBoundarySelector = [
   fullBleedPanels,
   ...playerLiveUiBoundaryProbe.selectors,
 ].join(', ')
+const sidebarButtons = ['button', 'yt-icon-button']
+const sidebarSlots = [nativeChatHostProbe.selectors[0], chatContainerProbe.selectors[0]].map(
+  root => `${root} ${nativeChatOpenSlotProbe.selectors[0]}`,
+)
+export const archiveSidebarButtonSelector = sidebarButtons.join(', ')
 export const archiveSidebarOpenControlProbe = {
   probeId: 'chat.archive.sidebar.v1',
-  selectors: [
-    'ytd-live-chat-frame #show-hide-button button',
-    'ytd-live-chat-frame #show-hide-button yt-icon-button',
-    '#chat-container #show-hide-button button',
-    '#chat-container #show-hide-button yt-icon-button',
-    'ytd-live-chat-frame #show-hide-button',
-    '#chat-container #show-hide-button',
-  ],
+  selectors: [...sidebarSlots.flatMap(slot => sidebarButtons.map(button => `${slot} ${button}`)), ...sidebarSlots],
 } as const
+export const archivePlayerControlGroups = [rightControlsProbe.selectors[0], playerProbe.selectors[0]].map(root => ({
+  root,
+  selectors: ['toggle-button-view-model', 'button-view-model'].map(model => `${root} ${model} button[aria-pressed="false"]`),
+}))
 export const archivePlayerChatToggleProbe = {
   probeId: 'chat.archive.player.v2',
-  selectors: [
-    '.ytp-right-controls toggle-button-view-model button[aria-pressed="false"]',
-    '.ytp-right-controls button-view-model button[aria-pressed="false"]',
-    '#movie_player toggle-button-view-model button[aria-pressed="false"]',
-    '#movie_player button-view-model button[aria-pressed="false"]',
-  ],
+  selectors: archivePlayerControlGroups.flatMap(group => group.selectors),
 } as const
 
 export const youtubeSelectorCatalog = {
@@ -275,6 +280,6 @@ export const queryAllProbes = <T extends Element>(root: ParentNode, probe: Selec
   return { elements: [...elements], probeIds }
 }
 
-export const chatTextRowSelector = `${chatItemListRendererProbe.selectors[0]} #items > ${chatTextMessageTag}`
+export const chatTextRowSelector = `${chatDocumentTags.itemList} #items > ${chatTextMessageTag}`
 export const chatAuthorHandleSelector = 'yt-live-chat-author-chip #author-name'
 export const chatComposerSelector = chatMessageInputTag

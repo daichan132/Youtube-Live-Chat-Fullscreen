@@ -1,5 +1,5 @@
 import { useAtomValue } from 'jotai'
-import { useEffect } from 'react'
+import { memo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { PersistenceNotice } from '@/shared/components/PersistenceNotice'
 import { CONTENT_UI_LAYER } from '@/shared/constants/zIndex'
@@ -15,12 +15,9 @@ const OVERLAY_STYLE = {
 } as const
 
 export const Content = () => {
-  const themeMode = useAtomValue(themeModeAtom)
-  const resolvedThemeMode = useResolvedThemeMode(themeMode)
   const enabled = useAtomValue(ytdLiveChatEnabledAtom)
   const effectiveProfile = useAtomValue(effectiveProfileAtom)
   const chatRuntime = useChatRuntimeInstance()
-  const runtimeView = useChatRuntime()
 
   useEffect(() => {
     chatRuntime.start()
@@ -34,6 +31,15 @@ export const Content = () => {
   useEffect(() => {
     chatRuntime.setProfile(effectiveProfile)
   }, [chatRuntime, effectiveProfile])
+
+  return <ContentView />
+}
+
+// The runtime needs every preview. The portals subscribe to their own visual inputs.
+const ContentView = memo(function ContentView() {
+  const themeMode = useAtomValue(themeModeAtom)
+  const resolvedThemeMode = useResolvedThemeMode(themeMode)
+  const runtimeView = useChatRuntime()
 
   const liveChatPortal =
     runtimeView.showOverlay && runtimeView.overlayRoot
@@ -60,4 +66,4 @@ export const Content = () => {
       {switchPortal}
     </>
   )
-}
+})

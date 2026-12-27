@@ -10,7 +10,6 @@ import {
   YLC_SOURCE_ATTR,
   YLC_SOURCE_LIVE,
 } from '@/entrypoints/content/chat/shared/iframeDom'
-import { isAccessibleNode } from '@/entrypoints/content/chat/shared/isAccessibleNode'
 import {
   closestProbe,
   matchesProbe,
@@ -45,6 +44,7 @@ import {
   restoreBorrowedDocumentStyle,
   restoreBorrowedIframeStyle,
 } from './borrowedIframeStyleSnapshot'
+import { getStyleDocument } from './iframeInitializer'
 
 type BorrowedRestoreState = {
   originalParent: ParentNode | null
@@ -75,17 +75,9 @@ const legacyChatOnlyHeightVariables = [
   '--extension-chat-only-sign-in-height',
 ] as const
 
-const getIframeDocument = (iframe: HTMLIFrameElement) => {
-  try {
-    return iframe.contentDocument
-  } catch {
-    return null
-  }
-}
-
 const captureDocumentStyle = (iframe: HTMLIFrameElement, restore: BorrowedRestoreState) => {
-  const doc = getIframeDocument(iframe)
-  if (!isAccessibleNode(doc) || !doc.documentElement || !doc.head || !doc.body || restore.documentStyles.has(doc)) return false
+  const doc = getStyleDocument(iframe)
+  if (!doc || restore.documentStyles.has(doc)) return false
   restore.documentStyles.set(doc, captureBorrowedDocumentStyle(doc))
   return true
 }
@@ -137,8 +129,8 @@ const moveBorrowedIframe = (iframe: HTMLIFrameElement, parent: ParentNode, refer
 }
 
 const cleanupBorrowedDocument = (iframe: HTMLIFrameElement, restore: BorrowedRestoreState) => {
-  const doc = getIframeDocument(iframe)
-  if (!isAccessibleNode(doc) || !doc.documentElement || !doc.head || !doc.body) return
+  const doc = getStyleDocument(iframe)
+  if (!doc) return
   const snapshot = restore.documentStyles.get(doc)
   if (snapshot) restoreBorrowedDocumentStyle(doc, snapshot)
   doc.body.classList.remove(

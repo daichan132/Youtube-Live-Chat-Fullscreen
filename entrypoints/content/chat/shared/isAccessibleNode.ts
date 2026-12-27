@@ -7,3 +7,13 @@ export const isAccessibleNode = <T extends Node>(node: T | null | undefined): no
     return false
   }
 }
+
+/** A navigation can deny access or return a wrapper that Firefox has already revoked. */
+export const getAccessibleIframeDocument = (iframe: HTMLIFrameElement | null) => {
+  try {
+    const doc = iframe?.contentDocument
+    return isAccessibleNode(doc) ? doc : null
+  } catch {
+    return null
+  }
+}

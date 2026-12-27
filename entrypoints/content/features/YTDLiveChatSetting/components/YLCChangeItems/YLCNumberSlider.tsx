@@ -4,8 +4,8 @@ import { useCallback, useId, useMemo } from 'react'
 import type { TranslationKey } from '@/shared/i18n/generated/translationTypes'
 import { useT } from '@/shared/i18n/react'
 import { APPEARANCE_NUMBER_LIMITS, type AppearanceNumberKey } from '@/shared/settings/appearanceLimits'
-import { effectiveAppearanceAtoms } from '@/shared/state'
 import { editorSessionStateAtom } from '@/shared/state/atoms'
+import { effectiveAppearanceAtoms } from '@/shared/state/profileSelectors'
 import { useStyleHistoryCommands } from '../../styleHistoryCommands'
 
 export type NumberSliderSettingKey = AppearanceNumberKey

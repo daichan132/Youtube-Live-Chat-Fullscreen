@@ -15,7 +15,9 @@ The popup, content script, and settings page each own a separate Jotai store and
 | Serialized writes, bounded retry, notifications and bulk import | `shared/settings/repository.ts` |
 | Backup input validation and normalized output types | `shared/settings/backup.ts` |
 | Connecting persistence to context-owned state | `shared/runtime/createAppRuntime.ts` |
-| Committed settings, editing drafts and history | `shared/state/atoms.ts`, `commands.ts` |
+| Committed settings, draft state and shared updates | `shared/state/atoms.ts` |
+| Background, text color, blur and idle visibility | `shared/state/overlaySelectors.ts` |
+| Editor controls, gestures, presets and history | `shared/state/profileSelectors.ts`, `commands.ts` |
 
 Compatibility decoding does not belong in the interactive write queue. The repository keeps its queue implementation direct; this is not a generic persistence framework.
 
@@ -75,7 +77,9 @@ Appearance and locale notifications carry an optional `SettingsCommitSource`. A 
 
 Draft profile values, active gestures, undo history and redo history live only in memory. Previewing a gesture does not save settings. Committing an appearance change writes one appearance envelope; committing geometry writes only the geometry envelope.
 
-The settings UI's `styleHistoryCommands` adapter delegates profile and patch commits to the shared command atoms. Starting a different UI gesture first finishes the previous one; patch and preset commits use the same history rules whether invoked by the UI or directly through the store.
+The settings UI imports editor commands and field selectors directly. Keep these modules out of `shared/state/index.ts` because their top-level calls create atoms when the module loads. Video pages and the popup only need the shared updates. The overlay and editor use the same four presentation selectors, with value comparisons for colors that normalization recreates.
+
+The settings UI's `styleHistoryCommands` adapter delegates profile and patch commits to the editor command atoms. Starting a different UI gesture first finishes the previous one. Patch and preset commits use the same history rules whether invoked by the UI or directly through the store.
 
 The embedded settings page forwards its draft profile through a source- and origin-checked `postMessage` bridge. The content store holds it in `settingsPreviewStateAtom`, outside persistence and history, so the chat and overlay paint during a slider or color gesture. Preview messages are coalesced to one per animation frame. The final profile remains visible until its matching Storage value arrives; an earlier gesture's delayed save cannot roll it back. Closing, reloading, or removing the settings iframe clears the preview. Authoritative external appearance changes are forwarded by the settings store through the same channel.
 

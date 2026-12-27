@@ -13,18 +13,18 @@ import {
 } from '@/shared/settings/repository'
 import {
   chatSettingsStateAtom,
+  clearStyleHistoryAtom,
   globalSettingsStateAtom,
   hydrateAppAtom,
   localeStateAtom,
   localeStateFromMessages,
   replaceExternalAppearanceAtom,
-  replaceExternalEnabledAtom,
   replaceExternalGeometryAtom,
   replaceExternalLocaleAtom,
-  replaceExternalThemeAtom,
   replacePersistenceStatusAtom,
+  setThemeModeAtom,
+  setYTDLiveChatEnabledAtom,
 } from '@/shared/state/atoms'
-import { clearStyleHistoryAtom } from '@/shared/state/commands'
 
 export type AppRuntime = {
   store: Store
@@ -160,7 +160,7 @@ export const createAppRuntime = async (
           pendingEnabled = value
           return
         }
-        applyExternal(() => store.set(replaceExternalEnabledAtom, value))
+        applyExternal(() => store.set(setYTDLiveChatEnabledAtom, value))
       },
       onTheme: value => {
         if (disposed) return
@@ -168,7 +168,7 @@ export const createAppRuntime = async (
           pendingTheme = value
           return
         }
-        applyExternal(() => store.set(replaceExternalThemeAtom, value))
+        applyExternal(() => store.set(setThemeModeAtom, value))
       },
       onAppearance: (value, source) => {
         if (disposed) return

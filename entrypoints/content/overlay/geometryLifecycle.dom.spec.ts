@@ -9,7 +9,10 @@ import { chatSettingsStateAtom } from '@/shared/state/atoms'
 import { collectPlayerObstacles } from '../platform/youtube/collectPlayerObstacles'
 import { useOverlayGeometry } from './useOverlayGeometry'
 
-vi.mock('../platform/youtube/collectPlayerObstacles', () => ({ collectPlayerObstacles: vi.fn(() => []) }))
+vi.mock('../platform/youtube/collectPlayerObstacles', () => ({
+  collectPlayerObstacles: vi.fn(() => []),
+  queryPlayerObstacleTargets: vi.fn(() => []),
+}))
 afterEach(() => vi.restoreAllMocks())
 const setup = (pinned = true) => {
   const store = createStore()

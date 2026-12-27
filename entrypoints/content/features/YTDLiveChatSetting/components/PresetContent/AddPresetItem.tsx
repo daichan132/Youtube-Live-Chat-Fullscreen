@@ -4,7 +4,8 @@ import { useStyleHistoryCommands } from '@/entrypoints/content/features/YTDLiveC
 import { TbPlus } from '@/shared/components/icons'
 import { useT } from '@/shared/i18n/react'
 import { MAX_CUSTOM_PRESETS } from '@/shared/settings/persistConfig'
-import { addPresetAtom, presetsAtom } from '@/shared/state'
+import { presetsAtom } from '@/shared/state'
+import { addPresetAtom } from '@/shared/state/commands'
 
 export const AddPresetItem = ({ onCreated }: { onCreated?: (id: string) => void }) => {
   const presets = useAtomValue(presetsAtom)

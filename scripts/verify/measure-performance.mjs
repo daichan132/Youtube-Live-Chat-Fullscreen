@@ -94,13 +94,18 @@ try {
         if (${JSON.stringify(instrumentation)} === 'none') return true
         const counts = {
           bodyQueries: 0, bodyTagLookups: 0, descendantQueries: 0, selectorMatches: 0, cssWrites: 0,
-          bodyTextReads: 0, iframeDocumentQueries: 0, topDocumentQueries: 0,
+          bodyTextReads: 0, iframeDocumentQueries: 0, iframeDocumentTagLookups: 0, topDocumentQueries: 0,
           topElementQueries: 0, topSelectorMatches: 0, topRectReads: 0, iframeComputedStyleCalls: 0,
         }
         const tags = doc.body.getElementsByTagName
         Object.defineProperty(doc.body, 'getElementsByTagName', { configurable: true, value(...args) {
           counts.bodyTagLookups++
           return tags.apply(this, args)
+        } })
+        const documentTags = doc.getElementsByTagName
+        Object.defineProperty(doc, 'getElementsByTagName', { configurable: true, value(...args) {
+          counts.iframeDocumentTagLookups++
+          return documentTags.apply(this, args)
         } })
         for (const method of ['querySelector', 'querySelectorAll']) {
           const query = doc.body[method]
@@ -171,6 +176,7 @@ try {
         void doc.body.textContent
         doc.querySelector('yt-live-chat-renderer')
         doc.querySelectorAll('yt-live-chat-renderer')
+        void doc.getElementsByTagName('yt-live-chat-renderer').item(0)
         document.querySelector('body')
         document.querySelectorAll('body')
         const topProbe = document.createElement('div')
@@ -183,7 +189,8 @@ try {
         doc.body.style.setProperty('--ylc-performance-probe', '1')
         doc.body.style.removeProperty('--ylc-performance-probe')
         if (counts.bodyQueries !== 2 || counts.bodyTagLookups !== 1 || counts.descendantQueries !== 1 || counts.selectorMatches !== 1 ||
-            counts.bodyTextReads !== 1 || counts.iframeDocumentQueries !== 2 || counts.topDocumentQueries !== 2 ||
+            counts.bodyTextReads !== 1 || counts.iframeDocumentQueries !== 2 || counts.iframeDocumentTagLookups !== 1 ||
+            counts.topDocumentQueries !== 2 ||
             counts.topElementQueries !== 1 || counts.topSelectorMatches !== 1 || counts.topRectReads !== 1 ||
             counts.cssWrites !== 1 || counts.iframeComputedStyleCalls !== 2) {
           throw new Error('Performance counters did not attach to both document realms: ' + JSON.stringify(counts))

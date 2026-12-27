@@ -2,7 +2,7 @@ import { useAtomValue } from 'jotai'
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { useDocumentFocus } from '@/entrypoints/content/hooks/watchYouTubeUI/useDocumentFocus'
 import { CHAT_PANEL_LAYER } from '@/shared/constants/zIndex'
-import { effectiveProfileAtom } from '@/shared/state'
+import { idleVisibilityAtom } from '@/shared/state/overlaySelectors'
 import { ChatSurface } from './ChatSurface'
 import { getControlRailLayout } from './controlRailLayout'
 import { OverlayControlRail } from './OverlayControlRail'
@@ -37,13 +37,13 @@ export const OverlayFrame = ({
   onChatVisibilityChange,
   onInteractionStateChange,
 }: OverlayFrameProps) => {
-  const profile = useAtomValue(effectiveProfileAtom)
+  const idleVisibility = useAtomValue(idleVisibilityAtom)
   const documentFocused = useDocumentFocus()
   const interaction = useOverlayInteraction({
     initialDisplayOnMount,
     settingsOpen,
     documentFocused,
-    alwaysVisible: chatInputFocused || purchaseActive || profile.display.idleVisibility === 'always-visible',
+    alwaysVisible: chatInputFocused || purchaseActive || idleVisibility === 'always-visible',
   })
   const [referenceElement, setReferenceElement] = useState<HTMLDivElement | null>(null)
   const [controlRailSize, setControlRailSize] = useState({ length: 130, thickness: CONTROL_RAIL_HEIGHT })

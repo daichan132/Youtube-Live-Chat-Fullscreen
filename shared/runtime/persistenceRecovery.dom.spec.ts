@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CHAT_SETTINGS } from '@/shared/settings/migrateSettings'
 import { createSettingsRepository, type SettingsRepository } from '@/shared/settings/repository'
-import { chatSettingsStateAtom, EMPTY_MESSAGES, localeStateAtom, persistenceStatusAtom } from '@/shared/state/atoms'
 import {
+  chatSettingsStateAtom,
   commitGeometryAtom,
-  commitStylePatchAtom,
-  deletePresetAtom,
-  reorderPresetsAtom,
+  EMPTY_MESSAGES,
+  localeStateAtom,
+  persistenceStatusAtom,
   setThemeModeAtom,
   setYTDLiveChatEnabledAtom,
-  updatePresetNameAtom,
-} from '@/shared/state/commands'
+} from '@/shared/state/atoms'
+import { commitStylePatchAtom, deletePresetAtom, reorderPresetsAtom, updatePresetNameAtom } from '@/shared/state/commands'
 import { type AppRuntime, createAppRuntime } from './createAppRuntime'
 
 const sessions: { runtime: AppRuntime; repository: SettingsRepository }[] = []

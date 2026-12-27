@@ -2,14 +2,15 @@ import { act, render } from '@testing-library/react'
 import { Provider } from 'jotai'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CHAT_PROFILE } from '@/shared/settings/defaults'
-import { globalSettingsStateAtom } from '@/shared/state/atoms'
+import { globalSettingsStateAtom, settingsPreviewStateAtom } from '@/shared/state/atoms'
 import { createTestStore, resetTestState } from '@/shared/state/testUtils'
 import { Content } from './Content'
 import type { ChatRuntime, RuntimeView } from './runtime/ChatRuntime'
 import { ChatRuntimeProvider } from './runtime/ChatRuntimeContext'
+import { YTDLiveChat } from './YTDLiveChat'
 
 // The overlay and the switch have their own tests. Here only their place matters.
-vi.mock('./YTDLiveChat', () => ({ YTDLiveChat: ({ loading }: { loading: boolean }) => <p>chat {loading ? 'loading' : 'ready'}</p> }))
+vi.mock('./YTDLiveChat', () => ({ YTDLiveChat: vi.fn(({ loading }: { loading: boolean }) => <p>chat {loading ? 'loading' : 'ready'}</p>) }))
 vi.mock('./features/YTDLiveChatSwitch', () => ({ YTDLiveChatSwitch: () => <button type='button'>switch</button> }))
 
 const hidden: RuntimeView = {
@@ -75,6 +76,23 @@ describe('Content', () => {
     expect(second.start).toHaveBeenCalledOnce()
     expect(second.setEnabled).toHaveBeenLastCalledWith(true)
     expect(second.setProfile).toHaveBeenLastCalledWith(DEFAULT_CHAT_PROFILE)
+  })
+
+  it('sends font previews to the iframe without rendering the chat portal again', () => {
+    const overlayRoot = document.createElement('div').attachShadow({ mode: 'open' })
+    const runtime = createRuntime({ ...hidden, status: 'active', mode: 'live', showOverlay: true, overlayRoot })
+    const { store } = renderContent(runtime)
+    expect(overlayRoot.textContent).toBe('chat ready')
+    const initialRenders = vi.mocked(YTDLiveChat).mock.calls.length
+    for (const fontSize of [15, 18, 20]) {
+      const profile = structuredClone(DEFAULT_CHAT_PROFILE)
+      profile.appearance.fontSize = fontSize
+      act(() => store.set(settingsPreviewStateAtom, { profile, active: true }))
+      expect(runtime.setProfile).toHaveBeenLastCalledWith(profile)
+    }
+    act(() => store.set(settingsPreviewStateAtom, null))
+    expect(runtime.setProfile).toHaveBeenLastCalledWith(DEFAULT_CHAT_PROFILE)
+    expect(YTDLiveChat).toHaveBeenCalledTimes(initialRenders)
   })
 
   it('draws the chat and the switch only in the places that the runtime prepared', () => {

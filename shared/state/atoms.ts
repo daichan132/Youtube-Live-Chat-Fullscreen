@@ -5,7 +5,7 @@ import { isRTL } from '@/shared/i18n/rtl'
 import { areChatAppearanceSettingsEqual, areChatGeometriesEqual, areChatProfilesEqual } from '@/shared/settings/equality'
 import { DEFAULT_CHAT_SETTINGS } from '@/shared/settings/migrateSettings'
 import type { ChatGeometry, ChatProfile, ChatSettings, GlobalSettings } from '@/shared/settings/model'
-import { normalizeChatSettings } from '@/shared/settings/normalizeSettings'
+import { normalizeChatGeometry, normalizeChatSettings } from '@/shared/settings/normalizeSettings'
 import type { ChatAppearanceSettings, PersistenceStatus } from '@/shared/settings/repository'
 
 type EditorSession = {
@@ -24,12 +24,15 @@ export const globalSettingsStateAtom = atom<GlobalSettings>({
 
 export const chatSettingsStateAtom = atom<ChatSettings>(normalizeChatSettings(DEFAULT_CHAT_SETTINGS, DEFAULT_CHAT_SETTINGS))
 
-export const editorSessionStateAtom = atom<EditorSession>({
+const createEditorSession = (): EditorSession => ({
   draftProfile: null,
   past: [],
   future: [],
   activeGesture: null,
 })
+
+export const editorSessionStateAtom = atom(createEditorSession())
+export const clearStyleHistoryAtom = atom(null, (_get, set) => set(editorSessionStateAtom, createEditorSession()))
 
 // The embedded settings page owns its editor. Its preview changes only the
 // content presentation; it never becomes a saved setting or an undo entry here.
@@ -73,16 +76,16 @@ export const hydrateAppAtom = atom(null, (_get, set, snapshot: AppHydration) => 
   })
   set(chatSettingsStateAtom, normalizeChatSettings(snapshot.chat, DEFAULT_CHAT_SETTINGS))
   set(localeStateAtom, snapshot.locale)
-  set(editorSessionStateAtom, { draftProfile: null, past: [], future: [], activeGesture: null })
+  set(clearStyleHistoryAtom)
   set(settingsPreviewStateAtom, null)
 })
 
-export const replaceExternalEnabledAtom = atom(null, (get, set, enabled: boolean) => {
+export const setYTDLiveChatEnabledAtom = atom(null, (get, set, enabled: boolean) => {
   const current = get(globalSettingsStateAtom)
   if (current.ytdLiveChat !== enabled) set(globalSettingsStateAtom, { ...current, ytdLiveChat: enabled })
 })
 
-export const replaceExternalThemeAtom = atom(null, (get, set, themeMode: GlobalSettings['themeMode']) => {
+export const setThemeModeAtom = atom(null, (get, set, themeMode: GlobalSettings['themeMode']) => {
   const current = get(globalSettingsStateAtom)
   if (current.themeMode !== themeMode) set(globalSettingsStateAtom, { ...current, themeMode })
 })
@@ -95,9 +98,15 @@ export const replaceExternalAppearanceAtom = atom(null, (get, set, next: ChatApp
   const profileChanged = !areChatProfilesEqual(current.profile, next.profile)
   set(chatSettingsStateAtom, { ...current, profile: profileChanged ? next.profile : current.profile, presets: next.presets })
   // Preset-only updates do not conflict with a draft of the current profile.
-  if (profileChanged) {
-    set(editorSessionStateAtom, { draftProfile: null, past: [], future: [], activeGesture: null })
-  }
+  if (profileChanged) set(clearStyleHistoryAtom)
+})
+
+export const commitGeometryAtom = atom(null, (get, set, input: ChatGeometry) => {
+  const current = get(chatSettingsStateAtom)
+  const geometry = normalizeChatGeometry(input, current.geometry)
+  if (areChatGeometriesEqual(current.geometry, geometry)) return false
+  set(chatSettingsStateAtom, { ...current, geometry })
+  return true
 })
 
 export const replaceExternalGeometryAtom = atom(null, (get, set, geometry: ChatGeometry) => {

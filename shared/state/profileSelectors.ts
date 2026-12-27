@@ -1,19 +1,19 @@
 import { atom } from 'jotai'
 import { selectAtom } from 'jotai/utils'
 import { LEGACY_DEFAULT_MEMBERSHIP_NAME_COLOR } from '@/shared/settings/defaults'
-import { areMembershipColorsEqual, areRGBAEqual } from '@/shared/settings/equality'
+import { areMembershipColorsEqual } from '@/shared/settings/equality'
 import { effectiveProfileAtom } from './atoms'
+import { backgroundColorAtom, blurAtom, fontColorAtom, idleVisibilityAtom } from './overlaySelectors'
 
-// Profile normalization recreates colors during a gesture. Compare their values
-// so an unrelated slider preview does not update every color control.
+// Only the settings editor needs the full set of controls keyed by field.
 export const effectiveAppearanceAtoms = {
-  backgroundColor: selectAtom(effectiveProfileAtom, profile => profile.appearance.backgroundColor, areRGBAEqual),
-  fontColor: selectAtom(effectiveProfileAtom, profile => profile.appearance.fontColor, areRGBAEqual),
+  backgroundColor: backgroundColorAtom,
+  fontColor: fontColorAtom,
   membershipNameColor: selectAtom(effectiveProfileAtom, profile => profile.appearance.membershipNameColor, areMembershipColorsEqual),
   fontFamily: atom(get => get(effectiveProfileAtom).appearance.fontFamily),
   fontSize: atom(get => get(effectiveProfileAtom).appearance.fontSize),
   textShadow: atom(get => get(effectiveProfileAtom).appearance.textShadow),
-  blur: atom(get => get(effectiveProfileAtom).appearance.blur),
+  blur: blurAtom,
   spacing: atom(get => get(effectiveProfileAtom).appearance.spacing),
   showUserName: atom(get => get(effectiveProfileAtom).appearance.showUserName),
   showUserIcon: atom(get => get(effectiveProfileAtom).appearance.showUserIcon),
@@ -23,7 +23,7 @@ export const effectiveAppearanceAtoms = {
 }
 
 export const effectiveDisplayAtoms = {
-  idleVisibility: atom(get => get(effectiveProfileAtom).display.idleVisibility),
+  idleVisibility: idleVisibilityAtom,
   contentMode: atom(get => get(effectiveProfileAtom).display.contentMode),
 }
 

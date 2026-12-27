@@ -1,14 +1,7 @@
 import { createStore } from 'jotai/vanilla'
 import { describe, expect, it } from 'vitest'
-import { chatSettingsStateAtom } from '@/shared/state/atoms'
-import {
-  addPresetAtom,
-  commitGeometryAtom,
-  commitProfileAtom,
-  deletePresetAtom,
-  reorderPresetsAtom,
-  updatePresetNameAtom,
-} from '@/shared/state/commands'
+import { chatSettingsStateAtom, commitGeometryAtom } from '@/shared/state/atoms'
+import { addPresetAtom, commitProfileAtom, deletePresetAtom, reorderPresetsAtom, updatePresetNameAtom } from '@/shared/state/commands'
 import { DEFAULT_CHAT_SETTINGS } from './migrateSettings'
 
 describe('chat settings commands', () => {

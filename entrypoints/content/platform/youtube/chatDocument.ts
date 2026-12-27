@@ -1,10 +1,4 @@
-import {
-  chatItemListRendererProbe,
-  chatRendererProbe,
-  chatStatusMessageProbe,
-  chatUnavailableMessageProbe,
-  queryFirstProbe,
-} from './selectorCatalog'
+import { chatDocumentTags } from './selectorCatalog'
 
 export const getLiveChatDocument = (iframe: HTMLIFrameElement) => {
   try {
@@ -29,15 +23,14 @@ const hasUnavailableText = (doc: Document) => {
 }
 
 export const observeLiveChatDocument = (doc: Document) => {
-  const unavailable = queryFirstProbe(doc, chatUnavailableMessageProbe).element !== null
-  const renderer = queryFirstProbe(doc, chatRendererProbe).element
-  const itemList = queryFirstProbe(doc, chatItemListRendererProbe).element
-  const ready = Boolean(renderer && itemList)
+  const hasTag = (tag: string) => doc.getElementsByTagName(tag).item(0) !== null
+  const renderer = hasTag(chatDocumentTags.renderer)
+  const ready = renderer && hasTag(chatDocumentTags.itemList)
   // Ready chat messages can quote unavailable text. Skip their accumulated
   // body text while retaining plain error pages before the item list is ready.
   return {
     ready,
     unavailable:
-      unavailable || (!ready && ((!renderer && queryFirstProbe(doc, chatStatusMessageProbe).element !== null) || hasUnavailableText(doc))),
+      hasTag(chatDocumentTags.unavailable) || (!ready && ((!renderer && hasTag(chatDocumentTags.status)) || hasUnavailableText(doc))),
   }
 }

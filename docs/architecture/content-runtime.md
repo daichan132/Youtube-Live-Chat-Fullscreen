@@ -74,13 +74,15 @@ DOM nodes never enter diagnostic reports or pure model transitions.
 
 Chat availability uses structural error renderers first. When both the normal chat renderer and its item list are ready, it does not read the accumulated message text: viewer posts are not evidence that chat is disabled. Loading documents without a ready item list retain the plain error-text fallback.
 
-`chatDocument.ts` owns document access and `observeLiveChatDocument`, which returns readiness and availability from one set of structural queries per observation. It does not cache document results across reconciliations, so a replaced renderer or a newly mounted error is visible on the next pass. Live/archive classification belongs to `collectPageObservation`; there is no separate page-wide playable-chat or inline player-response parser.
+`chatDocument.ts` owns document access and `observeLiveChatDocument`. Each observation checks the first entry in the browser's live tag collections for the renderer, message list and unavailable state. A newly mounted error takes effect even beside a ready list. The text fallback runs only while the list is unready, so a viewer quoting an error cannot disable an active chat. Live/archive classification belongs to `collectPageObservation`.
 
 ## Selectors and page observation
 
 YouTube selectors used for runtime compatibility live in `platform/youtube/selectorCatalog.ts` as named probes. A probe has a stable diagnostic ID and an ordered fallback list. `queryFirstProbe` reports the first matched fallback; `queryAllProbes` deduplicates nodes found by multiple candidates.
 
 [`collectPageObservation`](../../entrypoints/content/platform/youtube/collectPageObservation.ts) shares the route, player data, native hosts, and iframe candidates within one pass. Archive controls need a host for the current video. The next observation and any action after a page event read fresh evidence. For each iframe, the document, its URL and referrer, and the frame source must still match before the adapter can reuse parsed URL data. The host and declared video attributes remain live.
+
+[`chatControls.ts`](../../entrypoints/content/platform/youtube/chatControls.ts) locates the sidebar slots, right controls and player roots once per observation, then searches those subtrees. YouTube can retain several roots during navigation. Keep the catalog's fallback order and diagnostic IDs, with document order as the tie breaker within each fallback. Check visibility, disabled state and the current host again before acting.
 
 Compatibility fingerprints identify each probe using its catalog ID followed by the candidate suffix. A live-time or live-badge probe is separate evidence and cannot stand in for a missing player probe. Fingerprint code derives these IDs from the catalog rather than maintaining broader prefix strings.
 

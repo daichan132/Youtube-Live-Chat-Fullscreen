@@ -4,7 +4,7 @@ import { getIframeStyles } from '@/entrypoints/content/features/YTDLiveChatIfram
 import {
   ensureNativeChatStylesReady,
   ensureStyleInjected,
-  getIframeDocument,
+  getStyleDocument,
 } from '@/entrypoints/content/features/YTDLiveChatIframe/utils/iframeInitializer'
 import { applyChatProfileToDocument } from '@/entrypoints/content/style/applyStylePatch'
 import type { ChatProfile } from '@/shared/settings/model'
@@ -190,8 +190,8 @@ export class ResourceReconciler {
       this.loadListenerIframe = lease.iframe
     }
 
-    const doc = getIframeDocument(lease.iframe)
-    if (!doc?.documentElement || !doc.head || !doc.body) return false
+    const doc = getStyleDocument(lease.iframe)
+    if (!doc) return false
     try {
       if (doc.location?.href === 'about:blank' && !getIframeDocumentHref(lease.iframe)) return false
     } catch {
@@ -205,7 +205,7 @@ export class ResourceReconciler {
     ensureStyleInjected(doc, getIframeStyles())
     // add() writes the class attribute even when present, waking both chat observers.
     doc.body.classList.toggle(IFRAME_CHAT_BODY_CLASS, true)
-    const applied = this.applyProfile(lease)
+    const applied = this.applyProfile(lease, doc)
     this.syncChatChrome()
     return applied
   }
@@ -337,17 +337,18 @@ export class ResourceReconciler {
     this.loadListenerIframe = null
   }
 
-  private applyProfile(lease: ChatIframeLease) {
+  private applyProfile(lease: ChatIframeLease, initializedDocument?: Document) {
     if (!this.profile || lease.state !== 'attached') return false
-    const doc = getIframeDocument(lease.iframe)
-    if (!doc?.documentElement || !doc.head || !doc.body) return false
+    const doc = initializedDocument ?? getStyleDocument(lease.iframe)
+    if (!doc) return false
     try {
       if (doc.location?.href === 'about:blank') return false
     } catch {
       // A real document can deny location access; contentDocument remains enough.
     }
-    // A profile update can reach a replacement document before its load event.
-    if (lease.ownership === 'borrowed') lease.captureDocumentStyle()
+    // Initialization already captured this document before injecting styles.
+    // A standalone profile update can reach a replacement before its load event.
+    if (!initializedDocument && lease.ownership === 'borrowed') lease.captureDocumentStyle()
     applyChatProfileToDocument(doc, this.profile)
     this.memberFilter.sync(doc.body, this.profile.appearance.hideRegularMessages)
     return true

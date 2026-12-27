@@ -21,7 +21,7 @@ import {
 } from '@/shared/components/icons'
 import { Switch } from '@/shared/components/Switch'
 import { useT } from '@/shared/i18n/react'
-import { effectiveAppearanceAtoms, effectiveDisplayAtoms, membershipNameUsesDefaultColorAtom } from '@/shared/state'
+import { effectiveAppearanceAtoms, effectiveDisplayAtoms, membershipNameUsesDefaultColorAtom } from '@/shared/state/profileSelectors'
 import { cn } from '@/shared/utils/cn'
 import { useStyleHistoryCommands } from '../styleHistoryCommands'
 import { FontFamilyInput } from './YLCChangeItems/FontFamilyInput'

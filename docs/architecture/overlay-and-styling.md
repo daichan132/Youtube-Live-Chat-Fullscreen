@@ -50,7 +50,9 @@ Use the opaque chat hues for the rail. If the chat ink fails 3:1 contrast at res
 
 ### Editor and window focus
 
-[Chat input focus](../../entrypoints/content/overlay/useChatInputFocus.ts) observes enabled native editors without reading their drafts. A focused editor keeps chat visible after hover ends and keeps the header and input expanded in always-visible messages-only mode. Leaving the editor restores ordinary idle behavior. The same observer serves both decisions. Editing leaves movement controls and purchase sizing alone.
+[`useChatActivity`](../../entrypoints/content/overlay/useChatActivity.ts) follows the carrier, iframe, document and body once for both editor focus and purchase visibility. Replacing a body detaches both subscriptions before the new ones start. Focus clears immediately. An existing offer can stay open through loading in the same document or an inaccessible payment navigation in the same iframe.
+
+[Chat input focus](../../entrypoints/content/overlay/observeChatInputFocus.ts) observes enabled native editors without reading their drafts. A focused editor keeps chat visible after hover ends and keeps the header and input expanded in always-visible messages-only mode. Leaving the editor restores ordinary idle behavior. The same observer serves both decisions. Editing leaves movement controls and purchase sizing alone.
 
 Focus events select the active element and its ancestors for observation. This catches changes to editability and removal without a blur event. New rows elsewhere in the chat do not trigger focus checks. A separate observer watches for replacement of the document body.
 
@@ -102,11 +104,15 @@ Automatic placement applies only to unpinned geometry while no gesture or draft 
 
 [Automatic placement](../../entrypoints/content/overlay/useAutomaticOverlayPlacement.ts) observes obstacles and their visibility boundaries, including parents. It measures at most once per animation frame, skips unrelated playback updates and avoids re-rendering for unchanged rectangles. Player or chat geometry changes also trigger a decision. A successful move or pin stops obstacle observation while player measurement continues. Keep measurement, legacy migration and placement in order in `useOverlayGeometry` and separate from chat-runtime reconciliation.
 
+The observer can reuse candidate elements for text, style and player state updates. It measures their current visibility and bounds on each scheduled frame. Each selector depends only on a descendant's own classes. Changing a descendant's class or adding or removing an element discards the candidates even when a frame is already queued. If a new selector depends on an ancestor or another attribute, update both the observer and the invalidation check.
+
 ## Settings previews and committed styles
 
 The [settings controls](settings-controls.md) own the editable draft. [useSettingsStylePreview](../../entrypoints/settings/useSettingsStylePreview.ts) sends that profile from the settings iframe to [SettingsFrame](../../entrypoints/content/settings/SettingsFrame.tsx) once per animation frame.
 
 The receiver checks the message source, allowed origin, and profile schema. The preview is transient and remains visible until the matching Storage commit arrives, so an earlier save cannot overwrite a later gesture. Closing or reloading the settings frame clears it. Committed settings converge through Storage; see [Settings, state, and storage](settings-and-state.md) for ordering and failure behavior.
+
+[`Content`](../../entrypoints/content/Content.tsx) forwards every effective profile to the runtime. The portal view subscribes to the runtime view and theme. The overlay frame reads idle visibility, the viewport reads background and blur, and the loading bubble and controls share a color palette. Font and spacing previews can therefore reach the iframe without rendering the whole overlay.
 
 ### Applying a profile
 
@@ -171,6 +177,8 @@ When adding a property, update [`YLC_DOCUMENT_STYLE_PROPERTIES`](../../entrypoin
 ### Chat-only transitions
 
 Chat-only mode collapses the header and input through [`ChatChromeLease.ts`](../../entrypoints/content/runtime/resources/ChatChromeLease.ts). The lease resolves the visible elements once per update and reads both heights before writing either target. These measurements and the transition classes establish the animation's start height. Preserve header overflow outside chat-only mode so YouTube's chat-mode menu remains visible.
+
+[`readChatLayout`](../../entrypoints/content/chat/shared/chatChromeVisibility.ts) checks each shared ancestor once during a synchronous layout read. It discards those results before presentation changes. The first visible input panel takes precedence over top-level fallback inputs in document order. Native purchase visibility checks opacity independently so that a transparent offer cannot hold the chat open.
 
 When chat-only chrome is collapsed, the renderer leaves 12 px at both vertical edges, outside its native content pages and message scroller. On hover, each edge with a rendered header or input animates to zero padding over the same 260 ms as that native chrome; a replay without an input keeps its bottom inset, and a headerless replay keeps both. `ChatChromeLease` measures which edges have chrome and owns their padding targets separately from temporary measurement classes, so measurement does not switch padding or box sizing. The `chat-only-mode` class keeps border-box sizing throughout hover. Chat-only presentation is owned by the currently visible native message list, independent of page names, IDs or selection classes. Hiding, removing or replacing that content releases measurements, padding and transition state; reappearance acquires the visible content and measures its current chrome. Native class/style/hidden/ARIA/inert changes on content or chrome ancestors and transition settlement invalidate that ownership. Changes within the same visible chat remeasure only its chrome, preserving the existing expand/collapse animation. Ordinary message updates do not trigger content visibility scans. Purchase UI uses the full viewport, and exiting chat-only mode or releasing the document removes the padding targets and mode class.
 

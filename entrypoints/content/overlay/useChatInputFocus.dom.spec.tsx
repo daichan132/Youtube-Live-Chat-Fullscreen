@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useChatInputFocus } from './useChatInputFocus'
+import { useChatActivity } from './useChatActivity'
 
 const required = <T,>(value: T | null) => {
   if (!value) throw new Error('The local focus fixture is incomplete.')
@@ -27,7 +27,7 @@ const settleMutation = async () =>
     await Promise.resolve()
   })
 
-describe('useChatInputFocus', () => {
+describe('Chat input focus', () => {
   let carrier: HTMLDivElement
   beforeEach(() => {
     carrier = document.createElement('div')
@@ -43,7 +43,7 @@ describe('useChatInputFocus', () => {
   it('holds visibility for native contenteditable, input and textarea focus, then releases for a normal button', () => {
     const { chat, editable, input } = createChat(carrier)
     const onChange = vi.fn()
-    const { unmount } = renderHook(() => useChatInputFocus(carrier, onChange))
+    const { unmount } = renderHook(() => useChatActivity(carrier, { onInputFocusChange: onChange }))
     act(() => editable.focus())
     expect(onChange).toHaveBeenLastCalledWith(true)
     act(() => input.focus())
@@ -60,7 +60,7 @@ describe('useChatInputFocus', () => {
   it('does not hold for read-only, disabled, non-text controls or non-editable content', () => {
     const { chat, editable, input } = createChat(carrier)
     const onChange = vi.fn()
-    const { unmount } = renderHook(() => useChatInputFocus(carrier, onChange))
+    const { unmount } = renderHook(() => useChatActivity(carrier, { onInputFocusChange: onChange }))
     input.readOnly = true
     act(() => input.focus())
     input.readOnly = false
@@ -80,7 +80,7 @@ describe('useChatInputFocus', () => {
   it('samples each transient iframe blur once after focus settles and never polls', () => {
     const { chat, editable, hasFocus } = createChat(carrier)
     const onChange = vi.fn()
-    const { unmount } = renderHook(() => useChatInputFocus(carrier, onChange))
+    const { unmount } = renderHook(() => useChatActivity(carrier, { onInputFocusChange: onChange }))
     act(() => editable.focus())
     for (let blur = 0; blur < 2; blur++) {
       hasFocus.mockReturnValue(false)
@@ -99,7 +99,7 @@ describe('useChatInputFocus', () => {
   it('releases removed focused content and reacts when the active editable becomes read-only', async () => {
     const { editable, input } = createChat(carrier)
     const onChange = vi.fn()
-    const { unmount } = renderHook(() => useChatInputFocus(carrier, onChange))
+    const { unmount } = renderHook(() => useChatActivity(carrier, { onInputFocusChange: onChange }))
     act(() => input.focus())
     expect(onChange).toHaveBeenLastCalledWith(true)
     input.readOnly = true
@@ -122,7 +122,7 @@ describe('useChatInputFocus', () => {
     composer.append(input)
     chat.body.append(composer, list)
     const onChange = vi.fn()
-    const { unmount } = renderHook(() => useChatInputFocus(carrier, onChange))
+    const { unmount } = renderHook(() => useChatActivity(carrier, { onInputFocusChange: onChange }))
     const active = vi.spyOn(chat, 'activeElement', 'get')
     for (const editing of [false, true]) {
       if (editing) {
@@ -150,7 +150,7 @@ describe('useChatInputFocus', () => {
   it('rebinds a replacement iframe and ignores deferred callbacks from the old document', async () => {
     const old = createChat(carrier)
     const onChange = vi.fn()
-    const { unmount } = renderHook(() => useChatInputFocus(carrier, onChange))
+    const { unmount } = renderHook(() => useChatActivity(carrier, { onInputFocusChange: onChange }))
     act(() => old.editable.focus())
     expect(onChange).toHaveBeenLastCalledWith(true)
     old.iframe.remove()
@@ -172,7 +172,7 @@ describe('useChatInputFocus', () => {
   it('releases focus when the body is replaced and listens to the replacement body', async () => {
     const { chat, editable } = createChat(carrier)
     const onChange = vi.fn()
-    const { unmount } = renderHook(() => useChatInputFocus(carrier, onChange))
+    const { unmount } = renderHook(() => useChatActivity(carrier, { onInputFocusChange: onChange }))
     act(() => editable.focus())
     const next = chat.createElement('body')
     next.innerHTML = '<textarea></textarea>'
@@ -187,7 +187,7 @@ describe('useChatInputFocus', () => {
   it('clears inaccessible navigation and removes listeners and deferred work on release', () => {
     const { iframe, chat, editable, hasFocus } = createChat(carrier)
     const onChange = vi.fn()
-    const { unmount } = renderHook(() => useChatInputFocus(carrier, onChange))
+    const { unmount } = renderHook(() => useChatActivity(carrier, { onInputFocusChange: onChange }))
     act(() => editable.focus())
     expect(onChange).toHaveBeenLastCalledWith(true)
     Object.defineProperty(iframe, 'contentDocument', {
@@ -229,7 +229,7 @@ describe('useChatInputFocus', () => {
     )
     const addListener = vi.spyOn(window, 'addEventListener')
     const removeListener = vi.spyOn(window, 'removeEventListener')
-    const { unmount } = renderHook(() => useChatInputFocus(carrier, onChange))
+    const { unmount } = renderHook(() => useChatActivity(carrier, { onInputFocusChange: onChange }))
     const parentFocusHandlers = addListener.mock.calls.filter(([type]) => type === 'focus' || type === 'blur')
     act(() => old.editable.focus())
     expect(onChange).toHaveBeenLastCalledWith(true)
@@ -273,7 +273,7 @@ describe('useChatInputFocus', () => {
   it('treats an already revoked replacement as inaccessible and later follows a live document', () => {
     const old = createChat(carrier)
     const onChange = vi.fn()
-    const { unmount } = renderHook(() => useChatInputFocus(carrier, onChange))
+    const { unmount } = renderHook(() => useChatActivity(carrier, { onInputFocusChange: onChange }))
     act(() => old.editable.focus())
     expect(onChange).toHaveBeenLastCalledWith(true)
     const nextCarrier = document.createElement('div')

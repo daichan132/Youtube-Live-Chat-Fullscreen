@@ -1,12 +1,10 @@
+import { getAccessibleIframeDocument } from '@/entrypoints/content/chat/shared/isAccessibleNode'
 import { chatBaseStylesheetProbe, queryAllProbes } from '@/entrypoints/content/platform/youtube/selectorCatalog'
 import { IFRAME_STYLE_MARKER_ATTR } from '../constants/styleContract'
 
-export const getIframeDocument = (iframe: HTMLIFrameElement) => {
-  try {
-    return iframe.contentDocument ?? null
-  } catch {
-    return null
-  }
+export const getStyleDocument = (iframe: HTMLIFrameElement) => {
+  const doc = getAccessibleIframeDocument(iframe)
+  return doc?.documentElement && doc.head && doc.body ? doc : null
 }
 
 /** Keep an unstyled native document behind the loader; never reload its browsing context. */

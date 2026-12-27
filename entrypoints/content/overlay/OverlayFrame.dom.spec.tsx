@@ -1,11 +1,15 @@
 import { act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createStore } from 'jotai/vanilla'
+import { Profiler } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CHAT_PROFILE } from '@/shared/settings/defaults'
 import type { ChatGeometryV2 } from '@/shared/settings/model'
-import { chatSettingsStateAtom } from '@/shared/state/atoms'
+import { chatSettingsStateAtom, settingsPreviewStateAtom } from '@/shared/state/atoms'
 import { renderWithStore } from '@/shared/state/testUtils'
+import { ChatRuntimeImpl } from '../runtime/ChatRuntime'
+import { ChatRuntimeProvider } from '../runtime/ChatRuntimeContext'
+import { ChatViewport } from './ChatViewport'
 import { OverlayFrame } from './OverlayFrame'
 
 vi.mock('@/entrypoints/content/hooks/watchYouTubeUI/useDocumentFocus', () => ({ useDocumentFocus: () => true }))
@@ -28,6 +32,36 @@ describe('OverlayFrame', () => {
   afterEach(() => {
     Object.defineProperty(window, 'innerWidth', { value: originalViewport.width, writable: true, configurable: true })
     Object.defineProperty(window, 'innerHeight', { value: originalViewport.height, writable: true, configurable: true })
+  })
+
+  it('leaves the frame, controls and background alone for iframe-only previews, but paints background changes', () => {
+    const previewStore = createStore()
+    previewStore.set(chatSettingsStateAtom, store.get(chatSettingsStateAtom))
+    const onRender = vi.fn()
+    const { container } = renderWithStore(
+      <ChatRuntimeProvider runtime={new ChatRuntimeImpl()}>
+        <Profiler id='overlay' onRender={onRender}>
+          <OverlayFrame>
+            <ChatViewport loading={false} visible />
+          </OverlayFrame>
+        </Profiler>
+      </ChatRuntimeProvider>,
+      previewStore,
+    )
+    const background = container.querySelector<HTMLElement>('[data-ylc-chat-background]')
+    expect(background?.style.backgroundColor).toBe('rgb(255, 255, 255)')
+    onRender.mockClear()
+    const profile = structuredClone(DEFAULT_CHAT_PROFILE)
+    profile.appearance.spacing = 8
+    act(() => previewStore.set(settingsPreviewStateAtom, { profile, active: true }))
+    expect(onRender).not.toHaveBeenCalled()
+
+    const tinted = structuredClone(profile)
+    tinted.appearance.backgroundColor = { r: 20, g: 30, b: 40, a: 0.6 }
+    act(() => previewStore.set(settingsPreviewStateAtom, { profile: tinted, active: true }))
+    expect(background?.style.backgroundColor).toBe('rgba(20, 30, 40, 0.6)')
+    act(() => previewStore.set(settingsPreviewStateAtom, null))
+    expect(background?.style.backgroundColor).toBe('rgb(255, 255, 255)')
   })
 
   it('previews pointer movement and commits the displayed position only when released', async () => {

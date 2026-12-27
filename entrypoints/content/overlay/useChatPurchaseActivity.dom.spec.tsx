@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useChatPurchaseActivity } from './useChatPurchaseActivity'
+import { useChatActivity } from './useChatActivity'
 
 const ownedElements: HTMLElement[] = []
 const settleMutation = async () => {
@@ -43,12 +43,12 @@ afterEach(() => {
   for (const element of ownedElements.splice(0)) element.remove()
 })
 
-describe('useChatPurchaseActivity', () => {
+describe('Chat purchase activity', () => {
   it('reads the native offer already in the carrier iframe and follows its visibility', async () => {
     const { carrier, body } = createCarrier()
     const offer = mountNativeOffer(body)
     const onChange = vi.fn()
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
 
     expect(onChange).toHaveBeenLastCalledWith(true)
 
@@ -66,7 +66,7 @@ describe('useChatPurchaseActivity', () => {
     const oldOffer = mountNativeOffer(oldBody)
     oldOffer.hidden = !initiallyOpen
     const onChange = vi.fn()
-    const { unmount } = renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    const { unmount } = renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
     expect(onChange).toHaveBeenLastCalledWith(initiallyOpen)
     const doc = oldBody.ownerDocument
     const nextBody = doc.createElement('body')
@@ -101,7 +101,7 @@ describe('useChatPurchaseActivity', () => {
     const { carrier, body: oldBody } = createCarrier()
     const oldOffer = mountNativeOffer(oldBody)
     const onChange = vi.fn()
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
     expect(onChange).toHaveBeenLastCalledWith(true)
     const nextBody = oldBody.ownerDocument.createElement('body')
     const loading = mountNativeLoading(nextBody)
@@ -126,7 +126,7 @@ describe('useChatPurchaseActivity', () => {
     mountNativeLoading(body)
     const onChange = vi.fn()
 
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
 
     expect(onChange).toHaveBeenLastCalledWith(false)
     expect(onChange).not.toHaveBeenCalledWith(true)
@@ -137,7 +137,7 @@ describe('useChatPurchaseActivity', () => {
     mountNativeOffer(body)
     const doc = body.ownerDocument
     const onChange = vi.fn()
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
     expect(onChange).toHaveBeenLastCalledWith(true)
     onChange.mockClear()
 
@@ -160,7 +160,7 @@ describe('useChatPurchaseActivity', () => {
     const { carrier, iframe, body } = createCarrier()
     mountNativeOffer(body)
     const onChange = vi.fn()
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
     expect(onChange).toHaveBeenLastCalledWith(true)
     const replacement = createCarrier()
     const nextDocument = replacement.body.ownerDocument
@@ -184,7 +184,7 @@ describe('useChatPurchaseActivity', () => {
     const { carrier, iframe, body } = createCarrier()
     mountNativeOffer(body)
     const onChange = vi.fn()
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
     expect(onChange).toHaveBeenLastCalledWith(true)
     const replacement = createCarrier()
     mountNativeLoading(replacement.body)
@@ -212,7 +212,7 @@ describe('useChatPurchaseActivity', () => {
     const doc = body.ownerDocument
     body.remove()
     const onChange = vi.fn()
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
     expect(onChange).toHaveBeenLastCalledWith(false)
     const nextBody = doc.createElement('body')
     mountNativeOffer(nextBody)
@@ -228,7 +228,7 @@ describe('useChatPurchaseActivity', () => {
     const oldOffer = mountNativeOffer(oldBody)
     const replacement = createCarrier()
     const onChange = vi.fn()
-    renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
     expect(onChange).toHaveBeenLastCalledWith(true)
 
     // Model a native reload at the browser document boundary; both bodies are
@@ -254,7 +254,7 @@ describe('useChatPurchaseActivity', () => {
     const { carrier, body: oldBody } = createCarrier()
     const oldOffer = mountNativeOffer(oldBody)
     const onChange = vi.fn()
-    const { unmount } = renderHook(() => useChatPurchaseActivity(carrier, onChange))
+    const { unmount } = renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
     expect(onChange).toHaveBeenLastCalledWith(true)
 
     const nextIframe = document.createElement('iframe')
@@ -288,7 +288,7 @@ describe('useChatPurchaseActivity', () => {
       const { carrier, iframe, body } = createCarrier()
       const offer = mountNativeOffer(body)
       const onChange = vi.fn()
-      renderHook(() => useChatPurchaseActivity(carrier, onChange))
+      renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
       expect(onChange).toHaveBeenLastCalledWith(true)
       Object.defineProperty(iframe, 'contentDocument', {
         configurable: true,
@@ -323,7 +323,7 @@ it('holds an open purchase when the next document is already revoked, then follo
   const { carrier, iframe, body } = createCarrier()
   const oldOffer = mountNativeOffer(body)
   const onChange = vi.fn()
-  const { unmount } = renderHook(() => useChatPurchaseActivity(carrier, onChange))
+  const { unmount } = renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
   expect(onChange).toHaveBeenLastCalledWith(true)
   const dead = createCarrier().body.ownerDocument
   const replacement = createCarrier()
@@ -377,7 +377,7 @@ it('ignores a queued document callback after Firefox revokes its wrapper', () =>
   const { carrier, body } = createCarrier()
   const doc = body.ownerDocument
   const onChange = vi.fn()
-  const { unmount } = renderHook(() => useChatPurchaseActivity(carrier, onChange))
+  const { unmount } = renderHook(() => useChatActivity(carrier, { onPurchaseActivityChange: onChange }))
   expect(callbacks).toHaveLength(1)
   const dead = () => {
     throw new TypeError("can't access dead object")

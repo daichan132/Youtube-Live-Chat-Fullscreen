@@ -1,31 +1,11 @@
 import { atom } from 'jotai'
-import { areChatGeometriesEqual, areChatProfilesEqual, arePresetListsEqual } from '@/shared/settings/equality'
-import type { ChatGeometry, ChatProfile, GlobalSettings, PresetEntry } from '@/shared/settings/model'
-import { normalizeChatGeometry, normalizeChatProfile, normalizePresetEntry } from '@/shared/settings/normalizeSettings'
+import { areChatProfilesEqual, arePresetListsEqual } from '@/shared/settings/equality'
+import type { ChatProfile, PresetEntry } from '@/shared/settings/model'
+import { normalizeChatProfile, normalizePresetEntry } from '@/shared/settings/normalizeSettings'
 import { MAX_CUSTOM_PRESETS, MAX_PRESET_NAME_LENGTH } from '@/shared/settings/persistConfig'
-import { chatSettingsStateAtom, editorSessionStateAtom, globalSettingsStateAtom, profileAtom } from './atoms'
+import { chatSettingsStateAtom, editorSessionStateAtom, profileAtom } from './atoms'
 
 const HISTORY_LIMIT = 50
-
-const createEditorReset = () => ({ draftProfile: null, past: [], future: [], activeGesture: null })
-
-export const setThemeModeAtom = atom(null, (get, set, themeMode: GlobalSettings['themeMode']) => {
-  const current = get(globalSettingsStateAtom)
-  if (current.themeMode !== themeMode) set(globalSettingsStateAtom, { ...current, themeMode })
-})
-
-export const setYTDLiveChatEnabledAtom = atom(null, (get, set, enabled: boolean) => {
-  const current = get(globalSettingsStateAtom)
-  if (current.ytdLiveChat !== enabled) set(globalSettingsStateAtom, { ...current, ytdLiveChat: enabled })
-})
-
-export const commitGeometryAtom = atom(null, (get, set, input: ChatGeometry) => {
-  const current = get(chatSettingsStateAtom)
-  const geometry = normalizeChatGeometry(input, current.geometry)
-  if (areChatGeometriesEqual(current.geometry, geometry)) return false
-  set(chatSettingsStateAtom, { ...current, geometry })
-  return true
-})
 
 export const commitProfileAtom = atom(null, (get, set, input: ChatProfile) => {
   const chat = get(chatSettingsStateAtom)
@@ -180,5 +160,3 @@ export const redoStyleAtom = atom(null, (get, set) => {
   })
   return true
 })
-
-export const clearStyleHistoryAtom = atom(null, (_get, set) => set(editorSessionStateAtom, createEditorReset()))

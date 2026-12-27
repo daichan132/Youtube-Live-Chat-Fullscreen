@@ -490,6 +490,77 @@ describe('useOverlayGeometry', () => {
     expect(store.get(chatSettingsStateAtom).geometry).not.toEqual(original)
   })
 
+  it.each(['class', 'replacement'] as const)(
+    'reuses targets for playback ticks and discovers a %s change before a queued frame',
+    async change => {
+      setLayout({ x: 100, y: 50 }, { width: 300, height: 200 }, false)
+      const controls = document.createElement('div')
+      controls.className = 'ytp-chrome-bottom'
+      const bounds = vi.spyOn(controls, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 460, 500, 40))
+      const time = document.createTextNode('0')
+      controls.append(time)
+      const placeholder = document.createElement('div')
+      player.append(controls, placeholder)
+      const original = store.get(chatSettingsStateAtom).geometry
+      renderGeometryHook()
+      const tick = async (value: string) => {
+        await act(async () => {
+          time.data = value
+          controls.style.setProperty('--progress', value)
+        })
+      }
+      await tick('1')
+      await flushAnimationFrame()
+      const query = vi.spyOn(player, 'querySelectorAll')
+      bounds.mockClear()
+      await tick('2')
+      await flushAnimationFrame()
+      expect(bounds).toHaveBeenCalledOnce()
+      expect(query).not.toHaveBeenCalled()
+      expect(store.get(chatSettingsStateAtom).geometry).toEqual(original)
+
+      await tick('3')
+      await act(async () => {
+        const caption = change === 'class' ? placeholder : document.createElement('div')
+        caption.className = 'caption-window'
+        caption.getBoundingClientRect = () => new DOMRect(100, 50, 300, 200)
+        if (change === 'replacement') placeholder.replaceWith(caption)
+      })
+      await flushAnimationFrame()
+      expect(query).toHaveBeenCalled()
+      expect(store.get(chatSettingsStateAtom).geometry).not.toEqual(original)
+    },
+  )
+
+  it.each(['player class', 'caption text'] as const)(
+    'remeasures existing captions after a %s change without finding them again',
+    async change => {
+      setLayout({ x: 100, y: 50 }, { width: 300, height: 200 }, false)
+      const caption = document.createElement('div')
+      caption.className = 'caption-window'
+      caption.textContent = 'initial'
+      const bounds = vi.spyOn(caption, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 460, 500, 40))
+      player.append(caption)
+      const original = store.get(chatSettingsStateAtom).geometry
+      renderGeometryHook()
+      await act(async () => {
+        caption.style.opacity = '0.9'
+      })
+      await flushAnimationFrame()
+      expect(store.get(chatSettingsStateAtom).geometry).toEqual(original)
+
+      const query = vi.spyOn(player, 'querySelectorAll')
+      bounds.mockReturnValue(new DOMRect(100, 50, 300, 200))
+      await act(async () => {
+        if (change === 'player class') player.classList.add('ytp-autohide')
+        else caption.textContent = 'longer caption'
+      })
+      await flushAnimationFrame()
+      expect(query).not.toHaveBeenCalled()
+      expect(store.get(chatSettingsStateAtom).geometry).not.toEqual(original)
+    },
+  )
+
   it('does not remeasure obstacles for unrelated playback attribute updates', async () => {
     setLayout({ x: 100, y: 50 }, { width: 300, height: 200 }, false)
     const progress = document.createElement('div')

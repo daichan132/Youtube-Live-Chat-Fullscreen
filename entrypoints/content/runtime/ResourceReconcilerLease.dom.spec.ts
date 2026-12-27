@@ -103,9 +103,11 @@ describe('ResourceReconciler', () => {
     resources.createIframe({ kind: 'available', videoId: 'video-1', mode: 'live', source: { kind: 'live_borrow', iframe } }, 1)
     try {
       expect(resources.initializeIframe(scope, vi.fn())).toBe(false)
+      expect(lease.captureDocumentStyle).not.toHaveBeenCalled()
       expect(doc.querySelector('style[data-ylc-style-injected]')).toBeNull()
       rules.push({} as CSSRule)
       expect(resources.initializeIframe(scope, vi.fn())).toBe(true)
+      expect(lease.captureDocumentStyle).toHaveBeenCalledOnce()
       expect(doc.querySelectorAll('style[data-ylc-style-injected]')).toHaveLength(1)
       rules.length = 0
       expect(resources.initializeIframe(scope, vi.fn())).toBe(true)
@@ -114,6 +116,31 @@ describe('ResourceReconciler', () => {
     } finally {
       resources.clear()
       scope.dispose()
+    }
+  })
+
+  it('captures a replacement document before a preview arrives ahead of load and ignores revoked documents', () => {
+    const iframe = document.createElement('iframe')
+    const replacement = document.implementation.createHTMLDocument('chat')
+    const { lease } = createFakeLease(iframe)
+    const resources = new ResourceReconciler({ createLease: () => lease })
+    resources.createIframe({ kind: 'available', videoId: 'video-1', mode: 'live', source: { kind: 'live_borrow', iframe } }, 1)
+    lease.attach(document.createElement('div'))
+    Object.defineProperty(iframe, 'contentDocument', { configurable: true, value: replacement })
+    const write = vi.spyOn(replacement.documentElement.style, 'setProperty')
+    try {
+      resources.setProfile(DEFAULT_CHAT_PROFILE)
+      expect(lease.captureDocumentStyle).toHaveBeenCalledBefore(write)
+      const revoked = new Proxy({} as Document, {
+        get() {
+          throw new TypeError('revoked document')
+        },
+      })
+      Object.defineProperty(iframe, 'contentDocument', { configurable: true, value: revoked })
+      expect(() => resources.setProfile(DEFAULT_CHAT_PROFILE)).not.toThrow()
+      expect(lease.captureDocumentStyle).toHaveBeenCalledOnce()
+    } finally {
+      resources.clear()
     }
   })
 

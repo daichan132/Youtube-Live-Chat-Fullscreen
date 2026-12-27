@@ -9,7 +9,10 @@ import { chatSettingsStateAtom } from '@/shared/state/atoms'
 import { collectPlayerObstacles, type PlayerObstacle } from '../platform/youtube/collectPlayerObstacles'
 import { useOverlayGeometry } from './useOverlayGeometry'
 
-vi.mock('../platform/youtube/collectPlayerObstacles', () => ({ collectPlayerObstacles: vi.fn(() => []) }))
+vi.mock('../platform/youtube/collectPlayerObstacles', () => ({
+  collectPlayerObstacles: vi.fn(() => []),
+  queryPlayerObstacleTargets: vi.fn(() => []),
+}))
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => {
@@ -134,7 +137,7 @@ describe('automatic placement work during player updates', () => {
     const initialMeasurements = vi.mocked(collectPlayerObstacles).mock.calls.length
 
     rerender({ settingsOpen: true, interactionState: 'idle' })
-    expect(collectPlayerObstacles).toHaveBeenLastCalledWith(expect.any(HTMLElement), true)
+    expect(collectPlayerObstacles).toHaveBeenLastCalledWith(expect.any(HTMLElement), true, undefined)
     expect(collectPlayerObstacles).toHaveBeenCalledTimes(initialMeasurements + 1)
 
     act(resize)

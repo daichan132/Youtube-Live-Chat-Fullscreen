@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DEFAULT_CHAT_SETTINGS } from '@/shared/settings/migrateSettings'
-import { chatSettingsStateAtom, editorSessionStateAtom } from '@/shared/state/atoms'
-import { clearStyleHistoryAtom } from '@/shared/state/commands'
+import { chatSettingsStateAtom, clearStyleHistoryAtom, editorSessionStateAtom } from '@/shared/state/atoms'
 import { createTestStore } from '@/shared/state/testUtils'
 import { createStyleHistoryCommands } from './styleHistoryCommands'
 
