@@ -44,6 +44,8 @@ Use the layer constants in [`zIndex.ts`](../../shared/constants/zIndex.ts) for s
 
 [Overlay interaction](../../entrypoints/content/overlay/useOverlayInteraction.ts) combines hover, focus, gestures, idle state and settings visibility. Keep the controls visible during a drag or resize. Visible keyboard focus or an open placement menu holds the controls and chat on screen. Returning focus to the settings button after a pointer click allows normal hiding until the first key press.
 
+Only auto-hide mode hints that the chat viewport will change opacity. Always-visible presets leave layer allocation to the browser, including after switching from Transparent back to Standard. The [idle preset test](../../e2e/scenarios/chat/presetIdle.fixture.spec.ts) checks the painted message with the player controls hidden for both live and replay chat.
+
 The first activity after idle schedules a frame to reveal chat. Continued activity only updates the timestamp used by the pending one-second idle timer.
 
 Use the opaque chat hues for the rail. If the chat ink fails 3:1 contrast at rest or on hover, use whichever of black and white has stronger minimum contrast. Buttons have their own focus rings. Tooltips and placement use the interface theme, and forced colors use system colors. The rail sets its own language and direction without changing YouTube's documents.

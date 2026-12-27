@@ -2,7 +2,7 @@ import { useAtomValue } from 'jotai'
 import { type CSSProperties, useCallback, useId, useState } from 'react'
 import { CHAT_PANEL_LAYER } from '@/shared/constants/zIndex'
 import { useT } from '@/shared/i18n/react'
-import { backgroundColorAtom, blurAtom } from '@/shared/state/overlaySelectors'
+import { backgroundColorAtom, blurAtom, idleVisibilityAtom } from '@/shared/state/overlaySelectors'
 import { useChatRuntimeInstance } from '../runtime/ChatRuntimeContext'
 import { controlPaletteAtom } from './controlPalette'
 import { type ChatActivityHandlers, useChatActivity } from './useChatActivity'
@@ -43,6 +43,8 @@ export const ChatViewport = ({ loading, visible, purchaseActive = false, ...acti
   useChatActivity(carrier, activity)
   const backgroundColor = useAtomValue(backgroundColorAtom)
   const blur = useAtomValue(blurAtom)
+  // An always-visible chat does not need a permanent opacity layer over the video.
+  const autoHide = useAtomValue(idleVisibilityAtom) === 'auto-hide'
   const showLoading = loading && !purchaseActive
   const chatVisible = visible && !showLoading
   const backdropFilter = blur > 0 ? `blur(${blur}px)` : 'none'
@@ -61,8 +63,8 @@ export const ChatViewport = ({ loading, visible, purchaseActive = false, ...acti
       />
       <div
         data-ylc-chat-viewport
-        className='relative h-full w-full overflow-hidden rounded-chat transition-opacity duration-320 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity]'
-        style={{ opacity: chatVisible ? 1 : 0 }}
+        className='relative h-full w-full overflow-hidden rounded-chat transition-opacity duration-320 ease-[cubic-bezier(0.22,1,0.36,1)]'
+        style={{ opacity: chatVisible ? 1 : 0, willChange: autoHide ? 'opacity' : undefined }}
       >
         <div id={carrierId} ref={setCarrierRef} data-ylc-iframe-carrier className='absolute inset-0' />
       </div>

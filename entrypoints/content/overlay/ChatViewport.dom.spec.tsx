@@ -73,6 +73,22 @@ describe('ChatViewport', () => {
     expect(background?.style.backdropFilter).toBe('blur(12px)')
   })
 
+  it('releases the opacity hint when a preset restores Show When Idle', () => {
+    const { container } = renderWithStore(<ChatViewport loading={false} visible />, store)
+    const viewport = container.querySelector<HTMLElement>('[data-ylc-chat-viewport]')
+    const settings = store.get(chatSettingsStateAtom)
+    expect(viewport?.style.willChange).toBe('')
+    act(() => {
+      store.set(chatSettingsStateAtom, {
+        ...settings,
+        profile: { ...settings.profile, display: { ...settings.profile.display, idleVisibility: 'auto-hide' } },
+      })
+    })
+    expect(viewport?.style.willChange).toBe('opacity')
+    act(() => store.set(chatSettingsStateAtom, settings))
+    expect(viewport?.style.willChange).toBe('')
+  })
+
   it('keeps an open native offer visible without covering it with the loading overlay', () => {
     const { container, rerender } = renderWithStore(<ChatViewport loading visible purchaseActive />, store)
     expect(container.querySelector<HTMLElement>('[data-ylc-chat-viewport]')?.style.opacity).toBe('1')
